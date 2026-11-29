@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const EditCore = createRequire(import.meta.url)('../js/edit-core.js');
 const raw = readFileSync(process.argv[2] || 0, 'utf8'), m = raw.match(/```json\s*([\s\S]*?)```/), b = JSON.parse(m ? m[1] : raw);
-const ORDER = { add: 0, text: 1, remove: 2 }, missed = [];
+const ORDER = { add: 0, style: 1, text: 2, remove: 3 }, missed = [];
 for (const f of [...new Set(b.changes.map(c => c.src).filter(Boolean))]) {
   const r = EditCore.apply(readFileSync(f, 'utf8'), b.changes.filter(c => c.src === f).sort((x, y) => ORDER[x.type] - ORDER[y.type]));
   if (r.done.length) writeFileSync(f, r.text);

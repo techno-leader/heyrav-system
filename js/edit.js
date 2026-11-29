@@ -10,22 +10,34 @@
      toolbar    tools (text, remove, add, note) and actions, as icons with tooltips
      panel      the same widget grown upward: review the changes, sign in,
                 raise a pull request and watch it happen, all in place.
+   Move (V): click a block to select it, drag to move it, drag a handle to resize it - smart
+   guides snap to its parent and siblings; Shift locks the axis or keeps proportions, Alt resizes
+   from the centre, Cmd/Ctrl drags without snapping and clicks to select deeper. Arrows nudge
+   (Shift: 10px), Enter selects inside, Shift+Enter the parent, Tab the next sibling, Delete
+   removes, a double click edits the words, Esc lets go. Moves and sizes are style edits.
    Text: click any text, demos included, and type; Enter or Esc finishes.
    Remove: point at a block (↑ ↓ grow or shrink the pick), click or Enter to strike it out, again to bring it back.
    Add: the same pick; click or Enter adds a paragraph after it.
    Blocks are what the page lays out as blocks, so it works on any site, whatever its tags.
    Text that the page's own script writes has no text in the page file: the editor says so and offers a note. Note: drag a box (or press Enter) and write.
-   Keys while the toolbar is open: T R A C pick a tool (C is a comment, the note tool), Esc closes the panel.
+   Keys while the toolbar is open: V T R A C pick a tool (C is a comment, the note tool), Esc closes the panel.
    A note: Opt/Alt+Return (or Cmd+Return) saves it and folds it to a chip; Esc undoes this
    edit and folds it; Enter on the chip opens it, arrows move it, Delete removes it.
    The scope (CFG.scope) may name several roots - header, main, footer - read in page order.
-   Everything autosaves on this device (localStorage "hr-edits"). */
+   Everything autosaves on this device (localStorage "hr-edits").
+   Any website: loaded by the bookmarklet (window.HR_EDIT = { any: 1 }) the editor works on whatever
+   page it is on. There is no page file or repository there, so elements are known by their path
+   from <body>, nothing asks to sign in, and the edits leave by Copy for agent, with CSS selectors. */
 (function () {
   if (window.__hrEdit) return; window.__hrEdit = 1;
   const doc = document, html = doc.documentElement, IC = window.HR_ED_ICONS || {};
   const meta = n => (doc.querySelector(`meta[name="${n}"]`) || {}).content || '';
   /* each site says where its pages come from (window.HR_EDIT); the design system is the default */
-  const CFG = Object.assign({ owner: 'techno-leader', repo: 'heyrav-system', base: 'main', site: 'system.heyrav.in', scope: '.d-doc', skip: '', src: meta('d-src'), slug: meta('d-slug') || 'index', root: meta('d-root') || '/', css: '' }, window.HR_EDIT || {});
+  // where this script was served from: the system's stylesheet is beside it, on any site
+  const HOME = (() => { try { return new URL('../', doc.currentScript.src).href; } catch { return 'https://system.heyrav.in/'; } })();
+  const ANY = !!(window.HR_EDIT && window.HR_EDIT.any);
+  const CFG = Object.assign({ owner: 'techno-leader', repo: 'heyrav-system', base: 'main', site: 'system.heyrav.in', scope: '.d-doc', skip: '', src: meta('d-src'), slug: meta('d-slug') || 'index', root: meta('d-root') || '/', css: '' },
+    ANY ? { repo: '', site: location.host, scope: 'body', src: '', slug: location.pathname, root: HOME, css: HOME + 'heyrav.css' } : {}, window.HR_EDIT || {});
   const OWNER = CFG.owner, REPO = CFG.repo, BASE = CFG.base, KEY = 'hr-edits', UNLOCK = 'hr-edit';
   const root = CFG.root, SRC = CFG.src, SLUG = CFG.slug;
   const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
@@ -59,6 +71,7 @@
      assistive tech, and anything fixed or sticky inside an editable root (bars, docks, progress) */
   const chromeCache = new WeakMap();
   function chrome(el) {
+    if (ANY) return false;
     if (chromeCache.has(el)) return chromeCache.get(el);
     let v = !!el.closest('nav,[role="navigation"],[aria-hidden="true"]');
     if (!v) { const r = rootOf(el); for (let e = el; e && e !== r; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') { v = true; break; } } }
@@ -90,7 +103,23 @@
   .ed-zone{position:absolute;box-sizing:border-box;border:1.5px dashed var(--ed-acc);border-radius:var(--ed-rxs);pointer-events:none;opacity:0;transition:opacity .15s}
   .ed-zone.on{opacity:1}.ed-zone.peek{opacity:.6}
   .ed-draw{position:fixed;inset:0;z-index:2147482995;cursor:crosshair}
-  .ed-box{position:fixed;z-index:2147482996;border:2px dashed var(--ed-acc);border-radius:var(--ed-rmd);pointer-events:none}`;
+  .ed-box{position:fixed;z-index:2147482996;border:2px dashed var(--ed-acc);border-radius:var(--ed-rmd);pointer-events:none}
+  /* move: hover outline, selection with eight handles and its size, smart guides */
+  html.ed-on.ed-t-move .ed-can{outline:0}
+  html.ed-on.ed-t-move body{-webkit-user-select:none;user-select:none}
+  html.ed-on.ed-t-move body *{cursor:default!important}
+  html.ed-on.ed-t-move [contenteditable="true"],html.ed-on.ed-t-move [contenteditable="true"] *{-webkit-user-select:text;user-select:text;cursor:text!important}
+  .ed-hb,.ed-sel{position:fixed;left:0;top:0;z-index:2147482985;box-sizing:border-box;border:1px solid var(--ed-acc);pointer-events:none}
+  .ed-hb[hidden],.ed-sel[hidden],.ed-guide[hidden]{display:none}
+  .ed-sel{z-index:2147482986}
+  .ed-sel i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;box-sizing:border-box;background:#fff;border:1px solid var(--ed-acc);pointer-events:auto}
+  .ed-sel i::before{content:"";position:absolute;inset:-6px}
+  .ed-sel i[data-h="nw"]{left:0;top:0;cursor:nwse-resize!important}.ed-sel i[data-h="n"]{left:50%;top:0;cursor:ns-resize!important}
+  .ed-sel i[data-h="ne"]{left:100%;top:0;cursor:nesw-resize!important}.ed-sel i[data-h="e"]{left:100%;top:50%;cursor:ew-resize!important}
+  .ed-sel i[data-h="se"]{left:100%;top:100%;cursor:nwse-resize!important}.ed-sel i[data-h="s"]{left:50%;top:100%;cursor:ns-resize!important}
+  .ed-sel i[data-h="sw"]{left:0;top:100%;cursor:nesw-resize!important}.ed-sel i[data-h="w"]{left:0;top:50%;cursor:ew-resize!important}
+  .ed-sel b{position:absolute;left:50%;top:100%;margin-top:8px;transform:translateX(-50%);padding:1px 6px;border-radius:var(--ed-rxs);background:var(--ed-acc);color:#fff;font:500 11px/16px var(--ed-sans);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ed-guide{position:fixed;left:0;top:0;z-index:2147482987;pointer-events:none;background:var(--ed-dng)}`;
   doc.head.append(css);
   /* the widget lives in a shadow root with the design system's own stylesheet, so it looks the same on any site and nothing leaks either way */
   const WCSS = `
@@ -125,10 +154,10 @@
   .ed-tip .kbd{margin:0 0 0 var(--s-2);background:none;color:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--paper) 35%,transparent)}
   @media (prefers-reduced-motion:reduce){.ed-tip{transition:opacity var(--d-fast)}.ed-tip .say{animation:none}}
   .ed .kbd{position:static;margin-left:var(--s-2)}
-  .ed-saved{display:grid;place-items:center;width:28px;color:var(--ink-3)}
-  .ed-saved.pulse .icon{animation:ed-pulse var(--d-slow) var(--ease-out)}
-  @keyframes ed-pulse{40%{transform:scale(1.25);color:var(--accent)}}
-  @media (max-width:440px){.ed .ed-savedwrap,.ed .ed-sep{display:none!important}.ed-bar{gap:0}.ed-bar .btn-icon{width:40px;min-height:40px}.ed-bar .seg button{width:40px;min-height:calc(40px - 2 * var(--seg-pad,3px))}}
+  /* the count on Review is the saved state: it bumps each time something is saved */
+  .ed-n.bump{animation:ed-bump var(--d-slow) var(--ease-out)}
+  @keyframes ed-bump{40%{transform:scale(1.25)}}
+  @media (max-width:440px){.ed .ed-sep{display:none!important}.ed-bar{gap:0}.ed-bar .btn-icon{width:40px;min-height:40px}.ed-bar .seg button{width:40px;min-height:calc(40px - 2 * var(--seg-pad,3px))}}
   .ed-msg{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-3) var(--s-2) var(--s-4);border-bottom:1px solid var(--line);width:min(560px,calc(100vw - 2 * var(--s-4)));box-sizing:border-box}
   .ed-msg[hidden]{display:none}
   .ed-msg p{margin:0;flex:1;min-width:0;color:var(--ink-2);line-height:1.45}
@@ -160,11 +189,15 @@
   .ed-field input,.ed-panel textarea{font:14px var(--mono);padding:var(--s-3);border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
   .ed-panel textarea{min-height:30vh}
   .ed a{color:inherit}
+  .ed-any{display:flex;flex-direction:column;gap:var(--s-2);padding-top:var(--s-3);border-top:1px solid var(--line)}
+  .ed-any .ed-row{justify-content:flex-start}
+  .ed-any .icon{width:18px;height:18px}
 `;
 
   /* ---------- the page as built, before any script touched it ---------- */
   function getPristine() {
     if (pristine) return Promise.resolve(pristine);
+    if (ANY) return Promise.resolve(pristine = doc.createElement('div')); // no page file: the live page is the baseline
     return fetch(location.pathname, { cache: 'no-cache' }).then(r => r.text()).then(t => {
       const d = new DOMParser().parseFromString(t, 'text/html'), w = d.createElement('div');
       (outermost([...d.querySelectorAll(CFG.scope)]).length ? outermost([...d.querySelectorAll(CFG.scope)]) : [d.body]).forEach(r => w.append(r));
@@ -176,7 +209,39 @@
   const list = (scope, tag) => [...scope.querySelectorAll(tag)].filter(e => !skipSel(e));
   const liveList = tag => scopeAll(tag).filter(e => !skipSel(e));
   const tagOf = el => el.tagName.toLowerCase() + (el.classList.contains('d-lede') ? '.d-lede' : '');
+  /* any site: an element is its path from <body> - a unique id, or its tag and place among the
+     same tags beside it (the editor's own new paragraphs not counted) */
+  const own = e => e.classList && e.classList.contains('ed-new');
+  function pathOf(el) {
+    const segs = [];
+    for (let e = el; e && e !== doc.body && e.nodeType === 1; e = e.parentElement) {
+      if (e.id && doc.querySelectorAll('#' + CSS.escape(e.id)).length === 1) { segs.unshift('#' + e.id); break; }
+      segs.unshift(e.tagName.toLowerCase() + ':' + ([...e.parentElement.children].filter(x => x.tagName === e.tagName && !own(x)).indexOf(e) + 1));
+    }
+    return segs.join('>');
+  }
+  function byPath(p) {
+    let cur = doc.body;
+    for (const sg of p.split('>')) {
+      if (sg[0] === '#') { cur = doc.getElementById(sg.slice(1)); if (!cur) return null; continue; }
+      const i = sg.lastIndexOf(':'), t = sg.slice(0, i), n = +sg.slice(i + 1);
+      cur = [...cur.children].filter(x => x.tagName.toLowerCase() === t && !own(x))[n - 1]; if (!cur) return null;
+    }
+    return cur === doc.body ? null : cur;
+  }
+  const cssPath = p => (p[0] === '#' ? '' : 'body > ') + p.split('>').map(sg => sg[0] === '#' ? sg : sg.replace(/:(\d+)$/, ':nth-of-type($1)')).join(' > ');
+  // the element as it was before any edit here: the live one, with this editor's own edits taken off
+  function pairAny(live) {
+    const ord = pathOf(live), p = live.cloneNode(true), cs = store.changes.filter(c => c.slug === SLUG && c.tag === '@' && c.ord === ord);
+    const t = cs.find(c => c.type === 'text'), st = cs.find(c => c.type === 'style');
+    if (t) p.innerHTML = t.before;
+    if (st) st.prev == null ? p.removeAttribute('style') : p.setAttribute('style', st.prev);
+    [p, ...p.querySelectorAll('[class]')].forEach(e => { [...e.classList].filter(k => k.startsWith('ed-')).forEach(k => e.classList.remove(k)); if (!e.classList.length) e.removeAttribute('class'); });
+    p.removeAttribute('contenteditable');
+    return { p, ord, tag: '@', outer: '', nth: 0 };
+  }
   function pairFor(live) {
+    if (ANY) return pairAny(live);
     const tag = tagOf(live), L = liveList(tag), P = list(pristine, tag), t = norm(live.textContent);
     const same = P.filter(p => norm(p.textContent) === t), liveSame = L.filter(l => norm(l.textContent) === t);
     const p = same.length ? same[Math.max(0, liveSame.indexOf(live))] || same[0] : P[L.indexOf(live)];
@@ -185,6 +250,7 @@
     return { p, ord: P.indexOf(p), tag, outer, nth };
   }
   function liveFor(tag, ord) {
+    if (tag === '@') return byPath(ord);
     const P = list(pristine, tag), p = P[ord]; if (!p) return null;
     const L = liveList(tag), t = norm(p.textContent), same = P.filter(q => norm(q.textContent) === t), liveSame = L.filter(l => norm(l.textContent) === t);
     return liveSame[same.indexOf(p)] || L[ord] || null;
@@ -241,7 +307,7 @@
     finishEdit();
     const pr = pairFor(el); if (scripted(el, pr)) return refuse(el, 'this text');
     const ch = find('text', pr.tag, pr.ord);
-    el.innerHTML = ch ? ch.after : pr.p.innerHTML;
+    if (ch) el.innerHTML = ch.after; else if (!ANY) el.innerHTML = pr.p.innerHTML; // on any site the page's own nodes stay, listeners and all
     el.contentEditable = 'true'; el.spellcheck = true; editing = el; el.__pair = pr; el.focus();
   }
   function finishEdit() {
@@ -256,10 +322,11 @@
      an edit there would be overwritten, a removal could break the script. Say so, offer a note. */
   function scripted(el, pr) {
     if (!pr) return true;
+    if (ANY) return false;
     if (find('text', pr.tag, pr.ord) || find('remove', pr.tag, pr.ord)) return false;
     return norm(el.textContent) !== norm(pr.p.textContent);
   }
-  function refuse(el, what) { say(`The page's script writes ${what}, so it isn't in the page file. Leave a comment and Claude will change it in the script.`, el); snd('error'); }
+  function refuse(el, what) { say(`The page's script writes ${what}, so it isn't in the page file. Leave a comment and the agent will change it in the script.`, el); snd('error'); }
   function toggleRemove(el) {
     const pr = pairFor(el); if (scripted(el, pr)) return refuse(el, 'this block'); const ch = find('remove', pr.tag, pr.ord);
     if (ch) { store.changes.splice(store.changes.indexOf(ch), 1); el.classList.remove('ed-gone'); snd('undo'); }
@@ -300,6 +367,146 @@
     else if (tool === 'add') addAfter(el.closest('li') ? el.closest('ul,ol') : el);
     drawPick();
   }
+
+  /* ---------- move (V) ----------
+     Like a design tool on the live page. A click selects the block under the pointer (a picture,
+     a drawing, a video, or the smallest box that holds it); dragging moves it, the eight handles
+     resize it. A move is a translate, a size is a width and height - style edits like any other,
+     saved, undone, reviewed and sent the same way. */
+  const ovl = c => { const d = doc.createElement('div'); d.className = c; d.hidden = true; d.setAttribute('aria-hidden', 'true'); return d; };
+  const hbox = ovl('ed-hb'), sbox = ovl('ed-sel'), gx = ovl('ed-guide'), gy = ovl('ed-guide');
+  sbox.innerHTML = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map(h => `<i data-h="${h}"></i>`).join('') + '<b></b>';
+  const SKIPM = '.d-pn,.d-toc,.snav,.ed-host,.ed-note,.ed-notes,.ed-draw,.ed-box,.ed-inline,.ed-sel,.ed-hb,.ed-new,script,style,noscript' + (CFG.skip ? ',' + CFG.skip : '');
+  const MEDIA = 'img,picture,video,canvas,iframe,svg';
+  let selEl = null, hovEl = null, dragging = false;
+  const movable = e => { const r = rootOf(e); if (!r || e === r || e.closest(SKIPM) || chrome(e)) return false; const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).display !== 'contents'; };
+  function moveTarget(t) {
+    for (let e = t; e && e.nodeType === 1; e = e.parentElement) {
+      if (e.ownerSVGElement) continue; // a part of a drawing: the drawing moves
+      const r = rootOf(e); if (!r || e === r) return null;
+      if ((e.matches(MEDIA) || isBlock(e)) && movable(e)) return e.parentElement && e.parentElement.tagName === 'PICTURE' ? e.parentElement : e;
+    }
+    return null;
+  }
+  const isMove = () => tool === 'move' && state === 'bar';
+  const place = (el, r) => Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  function drawSel() {
+    if (!selEl || !selEl.isConnected || !isMove()) sbox.hidden = true;
+    else { const r = selEl.getBoundingClientRect(); place(sbox, r); sbox.querySelector('b').textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`; sbox.hidden = false; }
+    if (!hovEl || hovEl === selEl || dragging || !hovEl.isConnected || !isMove()) hbox.hidden = true;
+    else { place(hbox, hovEl.getBoundingClientRect()); hbox.hidden = false; }
+  }
+  function setSel(el) { selEl = el; if (el) hovEl = null; drawSel(); }
+  // the translate an element has now, from the site or from an earlier move
+  const curT = el => { const v = getComputedStyle(el).translate; if (!v || v === 'none') return [0, 0]; const [x, y] = v.split(' '); return [parseFloat(x) || 0, parseFloat(y) || 0]; };
+  const px = v => Math.round(v * 10) / 10 + 'px';
+  const what = el => el.matches(MEDIA) || el.tagName === 'PICTURE' ? `${el.tagName.toLowerCase()}${el.getAttribute('alt') ? ` "${el.getAttribute('alt')}"` : ''}` : (norm(el.textContent).slice(0, 80) || el.tagName.toLowerCase());
+  // a style edit: what was set, laid over the element's own style attribute
+  function applyStyle(el, c) { c.live == null ? el.removeAttribute('style') : el.setAttribute('style', c.live); Object.entries(c.style).forEach(([k, v]) => el.style.setProperty(k, v)); }
+  // live0: the element's style attribute from before this gesture touched it
+  function setStyle(el, props, live0 = el.getAttribute('style')) {
+    // a drawing or a demo the page file cannot match is still known by its path: it moves, and the agent places it
+    const pr = pairFor(el) || pairAny(el);
+    let c = find('style', pr.tag, pr.ord);
+    if (!c) { c = { id: uid(), slug: SLUG, src: SRC, type: 'style', kind: '', tag: pr.tag, ord: pr.ord, outer: pr.outer, nth: pr.nth, prev: pr.p.getAttribute('style'), live: live0, style: {}, was: what(el), at: Date.now() }; store.changes.push(c); }
+    if (/^0px( 0px)?$/.test(props.translate || '')) props.translate = null;
+    Object.entries(props).forEach(([k, v]) => { if (v === undefined) return; if (v === null) delete c.style[k]; else c.style[k] = v; });
+    applyStyle(el, c);
+    if (!Object.keys(c.style).length) store.changes.splice(store.changes.indexOf(c), 1);
+    save(); return true;
+  }
+  /* smart guides: the moving box's edges and centre snap to its parent's and its siblings' */
+  function snapTargets(el) {
+    const xs = [], ys = [], p = el.parentElement; if (!p) return { xs, ys, span: null };
+    const add = r => { xs.push(r.left, r.left + r.width / 2, r.right); ys.push(r.top, r.top + r.height / 2, r.bottom); };
+    const pr = p.getBoundingClientRect(); add(pr);
+    [...p.children].forEach(c => { if (c === el || !seen(c)) return; const r = c.getBoundingClientRect(); if (r.width && r.height) add(r); });
+    return { xs, ys, span: pr };
+  }
+  function snap(r, dx, dy, T) {
+    const near = (vals, cand) => { let b = null; for (const v of vals) for (const c of cand) { const d = v - c; if (Math.abs(d) <= 5 && (!b || Math.abs(d) < Math.abs(b.d))) b = { d, v }; } return b; };
+    const bx = near(T.xs, [r.left + dx, r.left + r.width / 2 + dx, r.right + dx]), by = near(T.ys, [r.top + dy, r.top + r.height / 2 + dy, r.bottom + dy]);
+    return { dx: dx + (bx ? bx.d : 0), dy: dy + (by ? by.d : 0), x: bx && bx.v, y: by && by.v };
+  }
+  function guides(g, T, r) {
+    if (!g) { gx.hidden = gy.hidden = true; return; }
+    const top = Math.min(T.span ? T.span.top : r.top, r.top), bot = Math.max(T.span ? T.span.bottom : r.bottom, r.bottom);
+    const lft = Math.min(T.span ? T.span.left : r.left, r.left), rgt = Math.max(T.span ? T.span.right : r.right, r.right);
+    if (g && g.x != null) { place(gx, { left: g.x, top, width: 1, height: bot - top }); gx.hidden = false; } else gx.hidden = true;
+    if (g && g.y != null) { place(gy, { left: lft, top: g.y, width: rgt - lft, height: 1 }); gy.hidden = false; } else gy.hidden = true;
+  }
+  // a pointer drag: one frame per animation frame, the end saved as one step
+  function track(e, frame, end) {
+    let raf = 0, last = e, moved = false; const x0 = e.clientX, y0 = e.clientY;
+    const mv = ev => { last = ev; if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 3) return; moved = true; dragging = true; if (!raf) raf = requestAnimationFrame(() => { raf = 0; frame(last, last.clientX - x0, last.clientY - y0); }); };
+    const up = () => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); cancelAnimationFrame(raf);
+      if (moved) { frame(last, last.clientX - x0, last.clientY - y0); end(); } dragging = false; guides(null); drawSel(); };
+    addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true);
+  }
+  function startMove(e, el) {
+    const [tx0, ty0] = curT(el), r0 = el.getBoundingClientRect(), T = snapTargets(el), live0 = el.getAttribute('style'); let ok = true;
+    track(e, (ev, dx, dy) => {
+      if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+      const g = ev.metaKey || ev.ctrlKey ? { dx, dy } : snap(r0, dx, dy, T);
+      el.style.translate = `${px(tx0 + g.dx)} ${px(ty0 + g.dy)}`; guides(g, T, el.getBoundingClientRect()); drawSel();
+    }, () => { const [tx, ty] = curT(el); ok = setStyle(el, { translate: tx || ty ? `${px(tx)} ${px(ty)}` : null }, live0); if (ok) { commit(); snd('tick'); } });
+  }
+  function startResize(e, h) {
+    const el = selEl; if (!el) return;
+    const cs = getComputedStyle(el), r0 = el.getBoundingClientRect(), [tx0, ty0] = curT(el), n = v => parseFloat(v) || 0, live0 = el.getAttribute('style');
+    const exW = cs.boxSizing === 'border-box' ? 0 : n(cs.paddingLeft) + n(cs.paddingRight) + n(cs.borderLeftWidth) + n(cs.borderRightWidth);
+    const exH = cs.boxSizing === 'border-box' ? 0 : n(cs.paddingTop) + n(cs.paddingBottom) + n(cs.borderTopWidth) + n(cs.borderBottomWidth);
+    const ax = h.includes('w') ? -1 : h.includes('e') ? 1 : 0, ay = h.includes('n') ? -1 : h.includes('s') ? 1 : 0, ratio = r0.width / Math.max(1, r0.height);
+    const flexed = el.parentElement && /flex|grid/.test(getComputedStyle(el.parentElement).display);
+    const set = {};
+    track(e, (ev, dx, dy) => {
+      const k = ev.altKey ? 2 : 1;
+      let w = ax ? r0.width + ax * dx * k : r0.width, hh = ay ? r0.height + ay * dy * k : r0.height;
+      if (ev.shiftKey) { if (ax && ay) { if (w / r0.width > hh / r0.height) hh = w / ratio; else w = hh * ratio; } else if (ax) hh = w / ratio; else if (ay) w = hh * ratio; }
+      w = Math.max(8, Math.round(w)); hh = Math.max(8, Math.round(hh));
+      const wSet = ax || (ev.shiftKey && ay), hSet = ay || (ev.shiftKey && ax);
+      if (wSet) Object.assign(set, { width: px(w - exW), 'max-width': 'none', 'min-width': '0px' });
+      if (hSet) Object.assign(set, { height: px(hh - exH), 'max-height': 'none', 'min-height': '0px' });
+      if (flexed) set.flex = 'none';
+      Object.entries(set).forEach(([p, v]) => el.style.setProperty(p, v));
+      // the edge that is not being dragged stays put, wherever the layout moves the box
+      el.style.translate = `${px(tx0)} ${px(ty0)}`; const r = el.getBoundingClientRect();
+      const wantL = ev.altKey ? r0.left + (r0.width - r.width) / 2 : ax < 0 ? r0.right - r.width : r0.left;
+      const wantT = ev.altKey ? r0.top + (r0.height - r.height) / 2 : ay < 0 ? r0.bottom - r.height : r0.top;
+      set.translate = `${px(tx0 + wantL - r.left)} ${px(ty0 + wantT - r.top)}`; el.style.translate = set.translate; drawSel();
+    }, () => { if (setStyle(el, set, live0)) { commit(); snd('tick'); } });
+  }
+  function nudge(el, dx, dy) { const [tx, ty] = curT(el), x = tx + dx, y = ty + dy; setStyle(el, { translate: x || y ? `${px(x)} ${px(y)}` : null }); drawSel(); }
+  // walking the page as a tree: into the first child, out to the parent, across to a sibling
+  function childOf(el) { for (const c of el.querySelectorAll('*')) { if (c.ownerSVGElement) continue; if (movable(c) && moveTarget(c) === c) return c; } return null; }
+  function parentOf(el) { for (let e = el.parentElement; e; e = e.parentElement) { const r = rootOf(e); if (!r || e === r) return null; if (movable(e) && (isBlock(e) || e.matches(MEDIA))) return e; } return null; }
+  function siblingOf(el, d) { const p = el.parentElement; if (!p) return null; const sib = [...p.children].filter(c => c === el || (movable(c) && (isBlock(c) || c.matches(MEDIA)))); const i = sib.indexOf(el); return sib[(i + d + sib.length) % sib.length]; }
+  function selectBy(el) { if (!el) return; setSel(el); snd('select'); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); drawSel(); }
+  addEventListener('pointerdown', e => {
+    if (!isMove() || e.button !== 0) return;
+    const path = e.composedPath ? e.composedPath() : [e.target];
+    if (path.some(x => x === host || (x.classList && (x.classList.contains('ed-note') || x.classList.contains('ed-notes'))))) return;
+    if (editing && editing.contains(e.target)) return;
+    const h = e.target.closest && e.target.closest('.ed-sel i');
+    if (h) { e.preventDefault(); e.stopPropagation(); return startResize(e, h.dataset.h); }
+    const t = visibleAt(e.target, e.clientX, e.clientY); if (!t || !rootOf(t)) return;
+    let el = null;
+    if (selEl && !(e.metaKey || e.ctrlKey)) { const r = selEl.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) el = selEl; }
+    el = el || moveTarget(t);
+    e.preventDefault(); e.stopPropagation();
+    if (!el) return setSel(null);
+    if (el !== selEl) { setSel(el); snd('select'); }
+    startMove(e, el);
+  }, true);
+  // the page's own clicks (links, buttons, sliders) wait while things are being moved
+  addEventListener('click', e => { if (!isMove() || (e.composedPath && e.composedPath().includes(host))) return; const t = e.target; if (!t.closest || t.closest('.ed-note,.ed-notes') || (editing && editing.contains(t)) || !rootOf(t)) return; e.preventDefault(); e.stopPropagation(); }, true);
+  addEventListener('dragstart', e => { if (isMove()) e.preventDefault(); }, true);
+  addEventListener('dblclick', e => { if (!isMove()) return; const el = textTarget(visibleAt(e.target, e.clientX, e.clientY)); if (el) { e.preventDefault(); setSel(null); startEdit(el); } }, true);
+  let movRaf = 0, movPt = null;
+  addEventListener('pointermove', e => { if (!isMove() || dragging) return; movPt = e; if (movRaf) return;
+    movRaf = requestAnimationFrame(() => { movRaf = 0; const ev = movPt; if (!(ev.target instanceof Element)) return; if (ev.composedPath && ev.composedPath().includes(host)) { hovEl = null; return drawSel(); }
+      const t = visibleAt(ev.target, ev.clientX, ev.clientY); hovEl = t && rootOf(t) ? moveTarget(t) : null; drawSel(); }); }, { passive: true, capture: true });
+  addEventListener('scroll', () => drawSel(), { passive: true, capture: true }); addEventListener('resize', () => drawSel());
 
   /* ---------- notes ----------
      A note has two parts. The box you drag on the page is only its boundary: a dashed line round
@@ -475,13 +682,12 @@
   W.innerHTML = `<div class="ed-panel" hidden></div><div class="ed-msg" role="status" hidden><p></p><button type="button" class="btn btn-quiet btn-sm" data-x="msgnote">${icon('chat-circle')}Leave a comment here</button></div><div class="ed-bar">
     <span class="tip" data-off><button type="button" class="btn btn-quiet btn-icon" data-act="open" aria-label="Edit this page">${icon('pencil-simple')}<span class="ed-n"></span></button><span role="tooltip">Edit this page</span></span>
     <div class="seg" role="group" aria-label="Tool" data-on>
-      ${[['text', 'text-t', 'Edit text', 'T'], ['remove', 'eraser', 'Remove a block', 'R'], ['add', 'plus', 'Add a paragraph after', 'A'], ['note', 'chat-circle', 'Comment', 'C']].map(([k, ic, l, kb]) => `<span class="tip"><button type="button" data-tool="${k}" aria-pressed="false" aria-label="${l}">${icon(ic)}</button><span role="tooltip">${l}<span class="kbd">${kb}</span></span></span>`).join('')}
+      ${[['move', 'navigation-arrow', 'Move and resize', 'V'], ['text', 'text-t', 'Edit text', 'T'], ['remove', 'eraser', 'Remove a block', 'R'], ['add', 'plus', 'Add a paragraph after', 'A'], ['note', 'chat-circle', 'Comment', 'C']].map(([k, ic, l, kb]) => `<span class="tip"><button type="button" data-tool="${k}" aria-pressed="false" aria-label="${l}">${icon(ic)}</button><span role="tooltip">${l}<span class="kbd">${kb}</span></span></span>`).join('')}
     </div>
     <span class="ed-sep" data-on></span>
-    <span class="tip ed-savedwrap" data-on><span class="ed-saved" role="status">${icon('cloud-check')}</span><span role="tooltip" data-saved>Saved on this device</span></span>
     <span data-on>${tipBtn('data-act="review" aria-expanded="false"', 'list-checks', 'Review changes', '', '<span class="ed-n"></span>')}</span>
     <span data-on>${tipBtn('data-act="copy"', 'copy', 'Copy for agent')}</span>
-    <span data-on>${tipBtn('data-act="pr" aria-expanded="false"', 'git-pull-request', 'Raise a pull request')}</span>
+    ${REPO ? `<span data-on>${tipBtn('data-act="pr" aria-expanded="false"', 'git-pull-request', 'Raise a pull request')}</span>` : ''}
     <span class="ed-sep" data-on></span>
     <span data-on data-keep>${tipBtn('data-act="close"', 'caret-down', 'Collapse', 'Esc')}</span>
   </div>`;
@@ -530,20 +736,25 @@
       W.querySelectorAll('[data-on]').forEach(e => e.hidden = s === 'off'); W.querySelector('[data-off]').hidden = s !== 'off';
       html.classList.toggle('ed-on', s !== 'off'); ls.set('hr-edit-on', s === 'off' ? '0' : '1');
       W.querySelector('[data-act="review"]').setAttribute('aria-expanded', String(s === 'review'));
-      W.querySelector('[data-act="pr"]').setAttribute('aria-expanded', String(s === 'pr'));
+      const prB = W.querySelector('[data-act="pr"]'); if (prB) prB.setAttribute('aria-expanded', String(s === 'pr'));
       const P = { review: renderReview, pr: renderPR, signin: renderSignin, copy: renderCopy }[s];
       panel.hidden = !P; if (P) { panel.innerHTML = ''; P(panel); panel.scrollTop = 0; }
     });
-    if (s === 'off') { finishEdit(); noteLayer(false); hush(); setPick(null, true); doc.querySelectorAll('.ed-can').forEach(e => e.classList.remove('ed-can')); doc.querySelectorAll('.ed-note,.ed-zone').forEach(e => e.remove()); noteHosts.clear(); }
+    if (s === 'off') { finishEdit(); noteLayer(false); hush(); setPick(null, true); setSel(null); doc.querySelectorAll('.ed-can').forEach(e => e.classList.remove('ed-can')); doc.querySelectorAll('.ed-note,.ed-zone').forEach(e => e.remove()); noteHosts.clear(); }
     else if (!html.classList.contains('ed-ready')) { html.classList.add('ed-ready'); getPristine().then(() => { mark(); restore(); }); window.clarity && window.clarity('stop'); }
     else if (!doc.querySelector('.ed-can')) { mark(); store.notes.filter(n => n.slug === SLUG && !doc.querySelector(`.ed-note[data-id="${n.id}"]`)).forEach(n => drawNote(n)); }
   }
   function setTool(t, heard) { finishEdit(); if (heard && t !== tool) snd('select'); tool = t; html.className = html.className.replace(/\bed-t-\w+/g, '').trim() + ' ed-t-' + t;
-    W.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t))); noteLayer(t === 'note'); if (t !== 'remove' && t !== 'add') setPick(null, true); else drawPick(); }
+    W.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t))); noteLayer(t === 'note'); if (t !== 'remove' && t !== 'add') setPick(null, true); else drawPick();
+    if (t !== 'move') { hovEl = null; } drawSel(); }
   function counts() { const n = store.changes.length + store.notes.filter(x => norm(x.text)).length;
     W.querySelectorAll('.ed-n').forEach(e => e.textContent = n ? String(n) : '');
-    const s = W.querySelector('.ed-saved'); s.classList.remove('pulse'); void s.offsetWidth; s.classList.add('pulse');
-    W.querySelector('[data-saved]').textContent = n ? `${store.changes.length} change${store.changes.length === 1 ? '' : 's'}${store.notes.length ? `, ${store.notes.filter(x => norm(x.text)).length} notes` : ''} saved on this device` : 'Nothing changed yet';
+    // what is saved here is said by Review itself: its count, its tip and its name
+    const nc = store.changes.length, nn = store.notes.filter(x => norm(x.text)).length, pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+    const said = n ? `${[nc ? pl(nc, 'change') : '', nn ? pl(nn, 'note') : ''].filter(Boolean).join(', ')} saved on this device` : 'Nothing changed yet';
+    const rv = W.querySelector('[data-act="review"]'), rt = rv.parentElement.querySelector('[role="tooltip"]');
+    rt.textContent = n ? `Review: ${said}` : 'Review changes'; rv.setAttribute('aria-label', n ? `Review changes, ${said}` : 'Review changes'); retip(rv.parentElement);
+    const b = rv.querySelector('.ed-n'); b.classList.remove('bump'); void b.offsetWidth; if (n) b.classList.add('bump');
     if (state === 'review') { const t = panel.scrollTop; panel.innerHTML = ''; renderReview(panel); panel.scrollTop = t; } }
   function mark() {
     scopeAll(BLOCK + ',' + TEXT).forEach(e => { if (!inSkip(e) && !e.closest('.d-stage')) e.classList.add('ed-can'); });
@@ -554,13 +765,17 @@
   let restored = false;
   function restore() {
     if (!restored) { restored = true;
-      for (const c of mine()) { const el = liveFor(c.tag, c.ord), p = list(pristine, c.tag)[c.ord];
-        if (!el || !p || (c.type === 'text' ? p.innerHTML : p.outerHTML) !== c.before) { c.stale = true; continue; } delete c.stale;
-        if (c.type === 'text') { el.innerHTML = c.after; el.classList.add('ed-changed'); } else if (c.type === 'remove') el.classList.add('ed-gone'); else placeNew(el, c); } }
+      for (const c of mine()) { const el = liveFor(c.tag, c.ord), p = c.tag === '@' ? el : list(pristine, c.tag)[c.ord];
+        if (!el || !p || (c.tag !== '@' && (c.type === 'text' ? p.innerHTML : p.outerHTML) !== (c.type === 'style' ? c.outer : c.before))) { c.stale = true; continue; } delete c.stale;
+        lay(el, c); } }
     store.notes.filter(n => n.slug === SLUG).forEach(n => drawNote(n)); save();
     clearTimeout(cT); lastSnap = JSON.stringify(store); // what was saved before is where undo starts, not a step
   }
 
+  function lay(el, c) {
+    if (c.type === 'text') { el.innerHTML = c.after; el.classList.add('ed-changed'); } else if (c.type === 'remove') el.classList.add('ed-gone');
+    else if (c.type === 'style') applyStyle(el, c); else placeNew(el, c);
+  }
   function applySnap(json) {
     clearTimeout(cT);
     if (editing) { editing.removeAttribute('contenteditable'); editing = null; }
@@ -568,29 +783,37 @@
     store = JSON.parse(json);
     for (const c of mine()) {                              // then the snapshot laid on it
       const el = liveFor(c.tag, c.ord); if (!el || c.stale) continue;
-      if (c.type === 'text') { el.innerHTML = c.after; el.classList.add('ed-changed'); } else if (c.type === 'remove') el.classList.add('ed-gone'); else placeNew(el, c);
+      lay(el, c);
     }
     doc.querySelectorAll('.ed-note,.ed-zone').forEach(e => e.remove()); noteHosts.clear();
     store.notes.filter(n => n.slug === SLUG).forEach(n => drawNote(n));
-    ls.set(KEY, JSON.stringify(store)); lastSnap = json; counts(); paintUndo(); drawPick();
+    ls.set(KEY, JSON.stringify(store)); lastSnap = json; counts(); paintUndo(); drawPick(); drawSel();
   }
   function undo() { commit(); if (!past.length) return say('Nothing to undo.'); future.push(lastSnap); applySnap(past.pop()); snd('undo'); }
   function redo() { commit(); if (!future.length) return say('Nothing to redo.'); past.push(lastSnap); applySnap(future.pop()); snd('expand'); }
   function paintUndo() {}
 
   /* ---------- panel states ---------- */
-  const pageName = s => s === 'index' ? 'Introduction' : s.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
-  const TYPE_IC = { text: 'text-t', remove: 'eraser', add: 'plus' };
+  const pageName = s => ANY ? location.host + s : s === 'index' ? 'Introduction' : s.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+  const TYPE_IC = { text: 'text-t', remove: 'eraser', add: 'plus', style: 'navigation-arrow' };
+  const decl = c => Object.entries(c.style || {}).map(([k, v]) => `${k}: ${v}`).join('; ');
+  // a move and a size in words: moved 12, -40 · 320 × 180
+  const moved = c => { const st = c.style || {}, t = st.translate ? st.translate.split(' ').map(v => Math.round(parseFloat(v))) : null;
+    return [t ? `moved ${t[0]}, ${t[1] || 0}` : '', st.width || st.height ? `sized ${st.width ? Math.round(parseFloat(st.width)) : 'auto'} × ${st.height ? Math.round(parseFloat(st.height)) : 'auto'}` : ''].filter(Boolean).join(' · ') || 'restyled'; };
   function renderReview(p) {
     const ch = store.changes, notes = store.notes.filter(n => norm(n.text));
     p.innerHTML = `<div class="ed-head"><h2>Changes</h2><div class="ed-row">${token ? `<button type="button" class="btn btn-quiet btn-sm" data-x="forget">Forget token</button>` : ''}${ch.length || notes.length ? `<button type="button" class="btn btn-quiet btn-sm" data-x="clear">Clear all</button>` : ''}</div></div>` +
       (ch.length || notes.length ? '' : '<p>Nothing yet. Pick a tool below and click something on the page.</p>') +
       (ch.length ? `<ul class="ed-list">${ch.map(c => `<li data-id="${c.id}">${icon(TYPE_IC[c.type])}<div><b>${esc(pageName(c.slug))}</b>${
         c.type === 'text' ? `<small><span class="was">${esc(c.was.slice(0, 140))}</span></small><small class="now">${esc(strip(c.after).slice(0, 200))}</small>` :
-        c.type === 'remove' ? `<small class="was">${esc(c.was.slice(0, 160))}</small>` : `<small class="now">${esc(strip(c.after).slice(0, 200))}</small><small>after "${esc(c.was.slice(0, 60))}"</small>`}${c.stale ? '<small class="ed-err">The page changed since. Claude will place this one by hand.</small>' : ''}</div>
+        c.type === 'remove' ? `<small class="was">${esc(c.was.slice(0, 160))}</small>` :
+        c.type === 'style' ? `<small class="now">${esc(moved(c))}</small><small>${esc(c.was.slice(0, 120))}</small>` : `<small class="now">${esc(strip(c.after).slice(0, 200))}</small><small>after "${esc(c.was.slice(0, 60))}"</small>`}${c.stale ? '<small class="ed-err">The page changed since. The agent will place this one by hand.</small>' : ''}</div>
         <div class="acts">${c.slug !== SLUG ? `<a class="btn btn-quiet btn-icon btn-sm" href="${c.url || root + (c.slug === 'index' ? '' : c.slug + '/')}" aria-label="Open ${esc(pageName(c.slug))}">${icon('arrow-up-right')}</a>` : ''}<button type="button" class="btn btn-quiet btn-icon btn-sm" data-undo="${c.id}" aria-label="Undo">${icon('arrow-counter-clockwise')}</button></div></li>`).join('')}</ul>` : '') +
-      (notes.length ? `<ul class="ed-list">${notes.map(n => `<li>${icon('chat-circle')}<div><b>${esc(pageName(n.slug))} · under "${esc(n.near)}"</b><small class="now">${esc(n.text)}</small></div><div class="acts"></div></li>`).join('')}</ul>` : '');
+      (notes.length ? `<ul class="ed-list">${notes.map(n => `<li>${icon('chat-circle')}<div><b>${esc(pageName(n.slug))} · under "${esc(n.near)}"</b><small class="now">${esc(n.text)}</small></div><div class="acts"></div></li>`).join('')}</ul>` : '') +
+      // the same editor on any website: a bookmark that loads it into whatever page is open
+      (ANY ? '' : `<div class="ed-any"><p>Edit any website: drag this to the bookmarks bar, then click it on any page. Edits stay on that device and leave by Copy for agent.</p><div class="ed-row"><a class="btn btn-quiet btn-sm" href="${esc(BOOKMARKLET)}" data-x="anywhere">${icon('pencil-simple')}Edit anywhere</a></div></div>`);
   }
+  const BOOKMARKLET = `javascript:(function(){if(window.__hrEditOpen){window.__hrEditOpen();return}window.HR_EDIT={any:1};var s=document.createElement('script');s.src='${HOME}js/edit.bundle.js?t='+Date.now();s.onerror=function(){alert('This site does not allow outside scripts, so the editor cannot load here.')};document.body.appendChild(s)})()`;
   function renderCopy(p) { p.innerHTML = `<div class="ed-head"><h2>Copy this</h2></div><p>The browser did not allow copying. Select the text and copy it.</p><textarea readonly>${esc(panelData.text || '')}</textarea>`; }
   function tokenForm(p, title, lead, go) {
     p.innerHTML = `<div class="ed-head"><h2>${title}</h2></div><p>${lead}</p>
@@ -618,12 +841,15 @@
   const step = i => panel.querySelectorAll('.ed-steps li').forEach((li, j) => { li.className = j < i ? 'done' : j === i ? 'now' : ''; li.querySelector('svg').innerHTML = IC[j < i ? 'check' : 'cloud-check'] || ''; });
 
   /* ---------- actions ---------- */
-  function bundle() { return { site: CFG.site, repo: OWNER + '/' + REPO, made: new Date().toISOString(), changes: store.changes, notes: store.notes.filter(n => norm(n.text)) }; }
-  const line = c => `${c.slug}: ${c.type === 'text' ? `"${c.was}" -> "${strip(c.after)}"` : c.type === 'remove' ? `remove "${c.was}"` : `add after "${c.was}": "${strip(c.after)}"`}`;
+  function bundle() { return { site: CFG.site, url: ANY ? location.origin : undefined, repo: REPO ? OWNER + '/' + REPO : '', made: new Date().toISOString(), changes: store.changes, notes: store.notes.filter(n => norm(n.text)) }; }
+  const line = c => `${c.slug}${c.tag === '@' ? ` (${cssPath(c.ord)})` : ''}: ${c.type === 'text' ? `"${c.was}" -> "${strip(c.after)}"` : c.type === 'remove' ? `remove "${c.was}"` : c.type === 'style' ? `${moved(c)} "${c.was}" - ${decl(c)}` : `add after "${c.was}": "${strip(c.after)}"`}`;
   function copyForClaude(btn) {
     finishEdit(); const b = bundle();
-    const txt = `Copy edits for ${CFG.site} (${b.changes.length} changes, ${b.notes.length} notes). Apply them to the page files with scripts/apply-edits.mjs, do the notes by hand, build, check and open a PR.\n\n` +
-      b.changes.map((c, i) => `${i + 1}. ${line(c)}`).join('\n') + (b.notes.length ? '\n\nNotes:\n' + b.notes.map(n => `- ${n.slug}, under "${n.near}": ${n.text}`).join('\n') : '') + '\n\n```json\n' + JSON.stringify(b) + '\n```\n';
+    const styled = b.changes.filter(c => c.type === 'style' && c.tag === '@');
+    const txt = (ANY ? `Edits made on ${location.origin} in the page editor (${b.changes.length} changes, ${b.notes.length} notes). There is no page file here: make them in the site's own source. Each change names its element with a CSS selector.\n\n`
+      : `Copy edits for ${CFG.site} (${b.changes.length} changes, ${b.notes.length} notes). Apply them to the page files with scripts/apply-edits.mjs, do the notes by hand, build, check and open a PR.\n\n`) +
+      b.changes.map((c, i) => `${i + 1}. ${line(c)}`).join('\n') +
+      (styled.length ? '\n\nThe moves and sizes as CSS:\n```css\n' + styled.map(c => `${cssPath(c.ord)} { ${decl(c)}; }`).join('\n') + '\n```' : '') + (b.notes.length ? '\n\nNotes:\n' + b.notes.map(n => `- ${n.slug}, under "${n.near}": ${n.text}`).join('\n') : '') + '\n\n```json\n' + JSON.stringify(b) + '\n```\n';
     const tip = btn.parentElement.querySelector('[role="tooltip"]');
     const ok = () => { snd('copy'); btn.innerHTML = icon('check'); tip.textContent = 'Copied for agent'; retip(tip.parentElement); setTimeout(() => { btn.innerHTML = icon('copy'); tip.textContent = 'Copy for agent'; retip(tip.parentElement); }, 1800); };
     navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt).then(ok, () => setState('copy', { text: txt })) : setState('copy', { text: txt });
@@ -638,7 +864,7 @@
   }
   const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
   const b64enc = s => { const b = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < b.length; i += 0x8000) o += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(o); };
-  const ORDER = { add: 0, text: 1, remove: 2 };
+  const ORDER = { add: 0, style: 1, text: 2, remove: 3 };
   async function runPR(b) {
     finishEdit(); const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, ''), branch = 'copy-edits/' + stamp; let done = [], missed = [];
     snd('send');
@@ -666,7 +892,7 @@
     const b = e.target.closest('button,a'); if (!b) return;
     if (b.dataset.tool) { setTool(b.dataset.tool, true); if (state !== 'bar') setState('bar'); return; }
     const act = b.dataset.act, x = b.dataset.x;
-    if (act === 'open') { snd('open'); setState(ls.get(UNLOCK) ? 'bar' : 'signin'); setTool(tool); }
+    if (act === 'open') { snd('open'); setState(ANY || ls.get(UNLOCK) ? 'bar' : 'signin'); setTool(tool); }
     if (act === 'close') snd(state === 'bar' ? 'close' : 'collapse'), state === 'bar' ? setState('off') : setState('bar');
     if (act === 'review') snd(state === 'review' ? 'collapse' : 'expand'), setState(state === 'review' ? 'bar' : 'review');
     if (act === 'pr') snd(state === 'pr' ? 'collapse' : 'expand'), setState(state === 'pr' ? 'bar' : 'pr', { run: true });
@@ -677,13 +903,16 @@
     if (x === 'keep') { snd('collapse'); setState('bar'); }
     if (x === 'wipe') { snd('delete'); store.changes.slice().forEach(undoLive); store = { v: 1, changes: [], notes: [] }; doc.querySelectorAll('.ed-note,.ed-zone').forEach(n => n.remove()); noteHosts.clear(); save(); setState('bar'); }
     if (x === 'retry') setState('pr', { run: true });
+    if (x === 'anywhere') { e.preventDefault(); say('Drag Edit anywhere to the bookmarks bar; clicking it there opens this editor on any page.'); }
     if (x === 'msgnote' && msgFor) { const r = msgFor.getBoundingClientRect(), q = norm(msgFor.textContent); hush(); newNote(r.left + scrollX, r.top + scrollY, r.width, r.height, q ? `On “${q.length > 90 ? q.slice(0, 88).trim() + '…' : q}”: ` : ''); }
   });
   function forget() { token = null; ls.del('hr-edit-token'); }
   function undoLive(c) { if (c.slug !== SLUG || !pristine) return;
     if (c.type === 'add') { const n = doc.querySelector(`.ed-new[data-ed-id="${c.id}"]`); n && n.remove(); return; }
     const el = liveFor(c.tag, c.ord); if (!el) return;
-    if (c.type === 'text') { el.innerHTML = c.before; el.classList.remove('ed-changed'); } else el.classList.remove('ed-gone'); }
+    if (c.type === 'text') { el.innerHTML = c.before; el.classList.remove('ed-changed'); }
+    else if (c.type === 'style') { c.live == null ? el.removeAttribute('style') : el.setAttribute('style', c.live); drawSel(); }
+    else el.classList.remove('ed-gone'); }
 
   doc.addEventListener('click', e => {
     if (state === 'off' || state === 'signin') return; if (e.target.closest && e.target.closest('.ed-note,.ed-draw,.ed-notes,.ed-host')) return;
@@ -722,7 +951,15 @@
       if (e.key === 'Enter') { e.preventDefault(); applyPick(); return; }
       if (e.key === 'Escape') { e.preventDefault(); setPick(null, true); return; }
     }
-    const k = { t: 'text', r: 'remove', a: 'add', c: 'note' }[e.key.toLowerCase()]; if (k) { e.preventDefault(); setTool(k, true); }
+    if (tool === 'move' && state === 'bar' && selEl) {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (d) { e.preventDefault(); const n = e.shiftKey ? 10 : 1; nudge(selEl, d[0] * n, d[1] * n); return; }
+      if (e.key === 'Enter') { e.preventDefault(); selectBy(e.shiftKey ? parentOf(selEl) : childOf(selEl)); return; }
+      if (e.key === 'Tab') { e.preventDefault(); selectBy(siblingOf(selEl, e.shiftKey ? -1 : 1)); return; }
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); toggleRemove(selEl); drawSel(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); setSel(null); snd('collapse'); return; }
+    }
+    const k = { v: 'move', t: 'text', r: 'remove', a: 'add', c: 'note' }[e.key.toLowerCase()]; if (k) { e.preventDefault(); setTool(k, true); }
     if (e.key === 'Enter' && tool === 'note' && state === 'bar') { e.preventDefault(); newNote(scrollX + innerWidth * .2, scrollY + innerHeight * .3, innerWidth * .3, 96); return; }
     if (e.key === 'Escape') { e.preventDefault(); snd(state === 'bar' ? 'close' : 'collapse'); state === 'bar' ? setState('off') : setState('bar'); }
   });
@@ -731,10 +968,12 @@
 
   /* ---------- start ---------- */
   function boot() {
-    if (!roots().length) return; SR.append(W); doc.body.append(host, pickBox); counts(); setTool('text');
+    if (!roots().length) return; SR.append(W); doc.body.append(host, pickBox, hbox, sbox, gx, gy); counts(); setTool('text');
+    window.__hrEditOpen = () => { setState(state === 'off' ? 'bar' : 'off'); };
     const wants = /(^|[#&?])edit($|[&=])/.test(location.hash + location.search);
     if (wants && location.hash === '#edit') history.replaceState(null, '', location.pathname + location.search);
-    if (!ls.get(UNLOCK)) setState(wants ? 'signin' : 'off');
+    if (ANY) setState('bar');
+    else if (!ls.get(UNLOCK)) setState(wants ? 'signin' : 'off');
     else setState(wants || ls.get('hr-edit-on') === '1' ? 'bar' : 'off');
   }
   doc.readyState === 'loading' ? doc.addEventListener('DOMContentLoaded', boot) : boot();

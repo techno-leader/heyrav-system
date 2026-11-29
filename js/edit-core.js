@@ -4,8 +4,10 @@
 
    Works on the system's src/*.html (many <page> blocks per file) and on a
    site's plain HTML files (the whole file is the page).
-   A change is { slug, src, type: 'text'|'remove'|'add', kind: 'h1'|'lede'|'',
-   before, after }. `before` is the built HTML of the element (inner HTML for
+   A change is { slug, src, type: 'text'|'remove'|'add'|'style', kind: 'h1'|'lede'|'',
+   before, after }. A style change (a move or a size from the editor's Move tool) has
+   `outer` (the element's built HTML) and `style` ({ property: value }), merged into the
+   element's style attribute. `before` is the built HTML of the element (inner HTML for
    text, outer HTML for remove and add), `after` the new inner HTML (text) or
    the new element's HTML (add). Built HTML matches the source for prose;
    anything that was generated (demos, icons, token tables) cannot be found
@@ -21,6 +23,14 @@
     const re = new RegExp('<page\\s[^>]*slug="' + esc(slug) + '"[^>]*>([\\s\\S]*?)</page>'), m = re.exec(text);
     return m ? { start: m.index, open: m[0].indexOf('>') + 1, end: m.index + m[0].length - '</page>'.length } : null;
   }
+  // the element's opening tag with these declarations set in its style attribute
+  function withStyle(tag, props) {
+    const m = tag.match(/\sstyle="([^"]*)"/), d = new Map();
+    if (m) m[1].split(';').forEach(x => { const i = x.indexOf(':'); if (i > 0) d.set(x.slice(0, i).trim(), x.slice(i + 1).trim()); });
+    Object.entries(props || {}).forEach(([k, v]) => d.set(k, v));
+    const st = [...d].map(([k, v]) => k + ':' + v).join(';');
+    return m ? tag.replace(m[0], ' style="' + st + '"') : tag.replace(/\s*(\/?)>$/, ' style="' + st + '"$1>');
+  }
   function apply(text, changes) {
     const done = [], missed = [];
     for (const c of changes) {
@@ -35,6 +45,13 @@
         else if (name === 'h1') nt = tag.replace(/>$/, ' h1="' + attrText(c.after) + '">');
         if (nt == null) { missed.push(c); continue; }
         text = text.slice(0, r.start) + nt + text.slice(r.start + r.open); done.push(c); continue;
+      }
+      if (c.type === 'style') {
+        if (!c.outer) { missed.push(c); continue; }
+        const re = new RegExp(loose(c.outer).source, 'g'), hits = [...body.matchAll(re)], h = hits[Math.min(c.nth || 0, hits.length - 1)];
+        if (!h) { missed.push(c); continue; }
+        const a = bodyStart + h.index, open = h[0].indexOf('>') + 1;
+        text = text.slice(0, a) + withStyle(text.slice(a, a + open), c.style) + text.slice(a + open); done.push(c); continue;
       }
       let m = null;
       // short text (a button label, a word in a demo) can appear many times: find the element by its
