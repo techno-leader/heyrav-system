@@ -480,7 +480,7 @@
     <span class="ed-sep" data-on></span>
     <span class="tip ed-savedwrap" data-on><span class="ed-saved" role="status">${icon('cloud-check')}</span><span role="tooltip" data-saved>Saved on this device</span></span>
     <span data-on>${tipBtn('data-act="review" aria-expanded="false"', 'list-checks', 'Review changes', '', '<span class="ed-n"></span>')}</span>
-    <span data-on>${tipBtn('data-act="copy"', 'copy', 'Copy for Claude')}</span>
+    <span data-on>${tipBtn('data-act="copy"', 'copy', 'Copy for agent')}</span>
     <span data-on>${tipBtn('data-act="pr" aria-expanded="false"', 'git-pull-request', 'Raise a pull request')}</span>
     <span class="ed-sep" data-on></span>
     <span data-on data-keep>${tipBtn('data-act="close"', 'caret-down', 'Collapse', 'Esc')}</span>
@@ -625,7 +625,7 @@
     const txt = `Copy edits for ${CFG.site} (${b.changes.length} changes, ${b.notes.length} notes). Apply them to the page files with scripts/apply-edits.mjs, do the notes by hand, build, check and open a PR.\n\n` +
       b.changes.map((c, i) => `${i + 1}. ${line(c)}`).join('\n') + (b.notes.length ? '\n\nNotes:\n' + b.notes.map(n => `- ${n.slug}, under "${n.near}": ${n.text}`).join('\n') : '') + '\n\n```json\n' + JSON.stringify(b) + '\n```\n';
     const tip = btn.parentElement.querySelector('[role="tooltip"]');
-    const ok = () => { snd('copy'); btn.innerHTML = icon('check'); tip.textContent = 'Copied for Claude'; retip(tip.parentElement); setTimeout(() => { btn.innerHTML = icon('copy'); tip.textContent = 'Copy for Claude'; retip(tip.parentElement); }, 1800); };
+    const ok = () => { snd('copy'); btn.innerHTML = icon('check'); tip.textContent = 'Copied for agent'; retip(tip.parentElement); setTimeout(() => { btn.innerHTML = icon('copy'); tip.textContent = 'Copy for agent'; retip(tip.parentElement); }, 1800); };
     navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt).then(ok, () => setState('copy', { text: txt })) : setState('copy', { text: txt });
   }
   let lastHeaders = null;
@@ -634,7 +634,7 @@
   function explain(e) {
     if (/not accessible by personal access token/i.test(e.message)) return { title: 'This token can read the repository but not change it.', help: `On GitHub, open the token, and under Repository permissions set <b>Contents</b> and <b>Pull requests</b> to <b>Read and write</b>${e.need ? ` (GitHub asked for: ${esc(e.need)})` : ''}. Save it, then try again here with the same token.` };
     if (e.status === 401) return { title: 'GitHub did not accept this token.', help: 'It may have expired. On GitHub, open the token and choose Regenerate, then paste the new one here; it is remembered again.' };
-    return { title: e.message, help: 'Try again in a moment. If it keeps failing, use Copy for Claude instead.' };
+    return { title: e.message, help: 'Try again in a moment. If it keeps failing, use Copy for agent instead.' };
   }
   const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
   const b64enc = s => { const b = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < b.length; i += 0x8000) o += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(o); };
