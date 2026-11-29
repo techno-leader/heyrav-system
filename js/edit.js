@@ -111,24 +111,21 @@
   .ed-sep{width:1px;align-self:stretch;margin:var(--s-2) var(--s-1);background:var(--line)}
   .ed-n{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--ink);color:var(--paper);font:600 11px/18px var(--mono);text-align:center;pointer-events:none}
   .ed-n:empty{display:none}
-  /* the bar's tips speak through one shared tip: it slides to the next button, its width easing to
-     the new words, and the words come in letter by letter. Each button's own tip stays as its source. */
+  /* the bar's tips speak through one shared tip: the box morphs from one shape to the next - its
+     place, width and height easing together - and the new words blur in whole. Each button's own
+     tip stays as its source. */
   .ed .ed-bar .tip [role="tooltip"]{display:none}
   .ed-bar{position:relative}
   .ed-tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:3;box-sizing:border-box;padding:calc(6px * var(--space-k,1)) 10px;border-radius:var(--r-sm);background:var(--ink);color:var(--paper);font-size:var(--t-label);line-height:1.3;white-space:nowrap;overflow:hidden;pointer-events:none;opacity:0;
-    transition:opacity var(--d-fast) ease,translate var(--d-move) var(--ease-out),width var(--d-move) var(--ease-out)}
+    transition:opacity var(--d-fast) ease,translate var(--d-move) cubic-bezier(.42,0,.58,1),width var(--d-move) cubic-bezier(.42,0,.58,1),height var(--d-move) cubic-bezier(.42,0,.58,1)}
   .ed-tip.on{opacity:1}
   .ed-tip.jump{transition:opacity var(--d-fast) ease}
-  .ed-tip .ch{opacity:0;animation:ed-ch 260ms var(--ease-out) forwards;animation-delay:calc(var(--i) * 14ms)}
-  @keyframes ed-ch{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+  .ed-tip .say{display:inline-block;animation:ed-say var(--d-move) cubic-bezier(.42,0,.58,1) both}
+  @keyframes ed-say{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
   .ed-tip .kbd{margin:0 0 0 var(--s-2);background:none;color:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--paper) 35%,transparent)}
-  .ed-tip .ed-keys{display:block;margin-top:var(--s-1)}
-  .ed-tip .ed-keys .kbd{margin:0 2px 0 0}
-  @media (prefers-reduced-motion:reduce){.ed-tip{transition:opacity var(--d-fast)}.ed-tip .ch{animation:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){.ed-tip{transition:opacity var(--d-fast)}.ed-tip .say{animation:none}}
   .ed .kbd{position:static;margin-left:var(--s-2)}
   .ed-saved{display:grid;place-items:center;width:28px;color:var(--ink-3)}
-  .ed-keys{display:block;margin-top:var(--s-1);opacity:.85}
-  .ed-keys .kbd{margin:0 2px 0 0}
   .ed-saved.pulse .icon{animation:ed-pulse var(--d-slow) var(--ease-out)}
   @keyframes ed-pulse{40%{transform:scale(1.25);color:var(--accent)}}
   @media (max-width:440px){.ed .ed-savedwrap,.ed .ed-sep{display:none!important}.ed-bar{gap:0}.ed-bar .btn-icon{width:40px;min-height:40px}.ed-bar .seg button{width:40px;min-height:calc(40px - 2 * var(--seg-pad,3px))}}
@@ -492,25 +489,18 @@
   /* ---------- the shared tip ---------- */
   const tipEl = doc.createElement('div'); tipEl.className = 'ed-tip'; tipEl.setAttribute('aria-hidden', 'true'); bar.append(tipEl);
   let tipFor = null, tipT = 0;
-  // the tip's words, one span a letter (a key cap counts as one), each a little later than the last
-  function letters(src) {
-    let i = 0; const out = doc.createDocumentFragment();
-    const walk = (node, into) => node.childNodes.forEach(c => {
-      if (c.nodeType === 3) for (const ch of c.textContent) { const sp = doc.createElement('span'); sp.className = 'ch'; sp.style.setProperty('--i', i++); sp.textContent = ch; into.append(sp); }
-      else if (c.nodeType === 1) { const cl = c.cloneNode(false); if (c.classList.contains('kbd')) { cl.textContent = c.textContent; cl.classList.add('ch'); cl.style.setProperty('--i', i++); into.append(cl); } else { into.append(cl); walk(c, cl); } }
-    });
-    walk(src, out); return out;
-  }
+  // the tip's words, whole, in one span that blurs in each time they change
+  function words(src) { const sp = doc.createElement('span'); sp.className = 'say'; src.childNodes.forEach(c => sp.append(c.cloneNode(true))); return sp; }
   function showTip(t) {
     clearTimeout(tipT);
     if (state === 'review' || state === 'pr') return hideTip();
     const src = t.querySelector('[role="tooltip"]'); if (!src) return;
-    const was = tipEl.classList.contains('on'), prevW = tipEl.offsetWidth;
-    tipEl.style.width = 'auto'; tipEl.replaceChildren(letters(src)); const w = tipEl.offsetWidth;
+    const was = tipEl.classList.contains('on'), prevW = tipEl.offsetWidth, prevH = tipEl.offsetHeight;
+    tipEl.style.width = tipEl.style.height = 'auto'; tipEl.replaceChildren(words(src)); const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
     const bt = t.getBoundingClientRect(), br = bar.getBoundingClientRect();
     const x = Math.min(Math.max(bt.left + bt.width / 2 - br.left - w / 2, 8 - br.left), innerWidth - 8 - br.left - w);
-    if (!was || reduce()) { tipEl.classList.add('jump'); tipEl.style.width = w + 'px'; tipEl.style.translate = x + 'px 0'; void tipEl.offsetWidth; tipEl.classList.remove('jump'); }
-    else { tipEl.style.width = prevW + 'px'; void tipEl.offsetWidth; tipEl.style.width = w + 'px'; tipEl.style.translate = x + 'px 0'; }
+    if (!was || reduce()) { tipEl.classList.add('jump'); tipEl.style.width = w + 'px'; tipEl.style.height = h + 'px'; tipEl.style.translate = x + 'px 0'; void tipEl.offsetWidth; tipEl.classList.remove('jump'); }
+    else { tipEl.style.width = prevW + 'px'; tipEl.style.height = prevH + 'px'; void tipEl.offsetWidth; tipEl.style.width = w + 'px'; tipEl.style.height = h + 'px'; tipEl.style.translate = x + 'px 0'; }
     tipFor = t; tipEl.classList.add('on');
   }
   function hideTip() { clearTimeout(tipT); tipFor = null; tipEl.classList.remove('on'); }
@@ -553,7 +543,7 @@
   function counts() { const n = store.changes.length + store.notes.filter(x => norm(x.text)).length;
     W.querySelectorAll('.ed-n').forEach(e => e.textContent = n ? String(n) : '');
     const s = W.querySelector('.ed-saved'); s.classList.remove('pulse'); void s.offsetWidth; s.classList.add('pulse');
-    W.querySelector('[data-saved]').textContent = n ? `${store.changes.length} change${store.changes.length === 1 ? '' : 's'}${store.notes.length ? `, ${store.notes.filter(x => norm(x.text)).length} notes` : ''} saved on this device` : 'Nothing changed yet'; W.querySelector('[data-saved]').insertAdjacentHTML('beforeend', `<span class="ed-keys"><span class="kbd">${CMD}Z</span> undo <span class="kbd">${MAC ? '⇧⌘Z' : 'Ctrl Y'}</span> redo</span>`);
+    W.querySelector('[data-saved]').textContent = n ? `${store.changes.length} change${store.changes.length === 1 ? '' : 's'}${store.notes.length ? `, ${store.notes.filter(x => norm(x.text)).length} notes` : ''} saved on this device` : 'Nothing changed yet';
     if (state === 'review') { const t = panel.scrollTop; panel.innerHTML = ''; renderReview(panel); panel.scrollTop = t; } }
   function mark() {
     scopeAll(BLOCK + ',' + TEXT).forEach(e => { if (!inSkip(e) && !e.closest('.d-stage')) e.classList.add('ed-can'); });
@@ -586,7 +576,7 @@
   }
   function undo() { commit(); if (!past.length) return say('Nothing to undo.'); future.push(lastSnap); applySnap(past.pop()); snd('undo'); }
   function redo() { commit(); if (!future.length) return say('Nothing to redo.'); past.push(lastSnap); applySnap(future.pop()); snd('expand'); }
-  function paintUndo() { const t = W.querySelector('[data-saved]'); if (t && !t.querySelector('.ed-keys')) t.insertAdjacentHTML('beforeend', `<span class="ed-keys"><span class="kbd">${CMD}Z</span> undo <span class="kbd">${MAC ? '⇧⌘Z' : 'Ctrl Y'}</span> redo</span>`); }
+  function paintUndo() {}
 
   /* ---------- panel states ---------- */
   const pageName = s => s === 'index' ? 'Introduction' : s.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
