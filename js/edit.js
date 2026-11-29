@@ -320,7 +320,7 @@
     const pr = pairFor(el); if (scripted(el, pr)) return refuse(el, 'this text');
     const ch = find('text', pr.tag, pr.ord);
     if (ch) el.innerHTML = ch.after; else if (!ANY) el.innerHTML = pr.p.innerHTML; // on any site the page's own nodes stay, listeners and all
-    el.contentEditable = 'true'; el.spellcheck = true; editing = el; el.__pair = pr; el.focus();
+    el.contentEditable = 'true'; el.spellcheck = true; editing = el; el.__pair = pr; el.focus({ preventScroll: true });
     if (pt) caretAt(el, pt.clientX, pt.clientY);
   }
   function caretAt(el, x, y) {
@@ -1019,6 +1019,22 @@
   doc.addEventListener('pointerover', e => { if (state === 'off' || tool !== 'text') return; const el = textTarget(visibleAt(e.target, e.clientX, e.clientY)); const t = el && el.closest('.d-stage') ? el : null;
     if (hov && hov !== t) hov.classList.remove('ed-hov'); hov = t; t && t.classList.add('ed-hov'); });
   doc.addEventListener('pointerdown', e => { if (editing && !editing.contains(visibleAt(e.target, e.clientX, e.clientY))) finishEdit(); }, true);
+  /* a click in the block being edited can land on something stacked over it that cannot be seen
+     (cross-fading notes in a walk-through): the browser would put the caret in that one. So the
+     editor places the caret itself - and a drag selects, a double click takes the word, a triple the block. */
+  doc.addEventListener('mousedown', e => {
+    if (!editing || e.button || editing.contains(e.target) || !editing.contains(visibleAt(e.target, e.clientX, e.clientY))) return;
+    e.preventDefault(); e.stopPropagation(); editing.focus({ preventScroll: true });
+    const s = getSelection();
+    if (e.detail >= 3) return s.selectAllChildren(editing);
+    caretAt(editing, e.clientX, e.clientY);
+    if (e.detail === 2 && s.modify) { s.modify('move', 'backward', 'word'); s.modify('extend', 'forward', 'word'); return; }
+    if (e.shiftKey) return;
+    const a = [s.anchorNode, s.anchorOffset];
+    const mv = m => { const r = caretIn(editing, m.clientX, m.clientY); if (r) s.setBaseAndExtent(a[0], a[1], r.startContainer, r.startOffset); };
+    const up = () => { removeEventListener('mousemove', mv, true); removeEventListener('mouseup', up, true); };
+    addEventListener('mousemove', mv, true); addEventListener('mouseup', up, true);
+  }, true);
   let pickRaf = 0, lastPt = null;
   doc.addEventListener('pointermove', e => {
     if (state === 'off' || state === 'signin' || (tool !== 'remove' && tool !== 'add')) return; lastPt = e; if (pickRaf) return;
