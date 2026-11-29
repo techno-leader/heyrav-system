@@ -131,7 +131,7 @@
   .ed[data-state="off"]{border-radius:var(--r-pill)}
   .ed [hidden]{display:none!important}
   .ed[data-state="signin"] .ed-bar [data-on]:not([data-keep]){display:none!important}
-  .ed-bar{display:flex;align-items:center;gap:var(--s-1);padding:var(--s-1);flex-wrap:nowrap}
+  .ed-bar{display:flex;align-items:center;justify-content:center;gap:var(--s-1);padding:var(--s-1);flex-wrap:nowrap}
   .ed-bar .seg{gap:0}
   .ed-bar .seg button{padding:0;width:var(--target);display:grid;place-items:center}
   /* concentric corners: shell r-lg, bar inset s-1, segmented inset --seg-pad */
@@ -197,9 +197,7 @@
   .ed-field input,.ed-panel textarea{font:14px var(--mono);padding:var(--s-3);border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
   .ed-panel textarea{min-height:30vh}
   .ed a{color:inherit}
-  .ed-any{display:flex;flex-direction:column;gap:var(--s-2);padding-top:var(--s-3);border-top:1px solid var(--line)}
-  .ed-any .ed-row{justify-content:flex-start}
-  .ed-any .icon{width:18px;height:18px}
+  .ed-head .icon{width:18px;height:18px}
 `;
 
   /* ---------- the page as built, before any script touched it ---------- */
@@ -861,16 +859,14 @@
     return [t ? `moved ${t[0]}, ${t[1] || 0}` : '', st.width || st.height ? `sized ${st.width ? Math.round(parseFloat(st.width)) : 'auto'} × ${st.height ? Math.round(parseFloat(st.height)) : 'auto'}` : ''].filter(Boolean).join(' · ') || 'restyled'; };
   function renderReview(p) {
     const ch = store.changes, notes = store.notes.filter(live);
-    p.innerHTML = `<div class="ed-head"><h2>Changes</h2><div class="ed-row">${token ? `<button type="button" class="btn btn-quiet btn-sm" data-x="forget">Forget token</button>` : ''}${ch.length || notes.length ? `<button type="button" class="btn btn-quiet btn-sm" data-x="clear">Clear all</button>` : ''}</div></div>` +
+    p.innerHTML = `<div class="ed-head"><h2>Changes</h2><div class="ed-row">${ANY ? '' : `<span class="tip"><a class="btn btn-quiet btn-sm" href="${esc(BOOKMARKLET)}" data-x="anywhere">${icon('pencil-simple')}Edit anywhere</a><span role="tooltip">Drag to the bookmarks bar to edit any website</span></span>`}${ch.length || notes.length ? `<button type="button" class="btn btn-quiet btn-sm" data-x="clear">Clear all</button>` : ''}</div></div>` +
       (ch.length || notes.length ? '' : '<p>Nothing yet. Pick a tool below and click something on the page.</p>') +
       (ch.length ? `<ul class="ed-list">${ch.map(c => `<li data-id="${c.id}">${icon(TYPE_IC[c.type])}<div><b>${esc(pageName(c.slug))}</b>${
         c.type === 'text' ? `<small><span class="was">${esc(c.was.slice(0, 140))}</span></small><small class="now">${esc(strip(c.after).slice(0, 200))}</small>` :
         c.type === 'remove' ? `<small class="was">${esc(c.was.slice(0, 160))}</small>` :
         c.type === 'style' ? `<small class="now">${esc(moved(c))}</small><small>${esc(c.was.slice(0, 120))}</small>` : `<small class="now">${esc(strip(c.after).slice(0, 200))}</small><small>after "${esc(c.was.slice(0, 60))}"</small>`}${c.stale ? '<small class="ed-err">The page changed since. The agent will place this one by hand.</small>' : ''}</div>
         <div class="acts">${c.slug !== SLUG ? `<a class="btn btn-quiet btn-icon btn-sm" href="${c.url || root + (c.slug === 'index' ? '' : c.slug + '/')}" aria-label="Open ${esc(pageName(c.slug))}">${icon('arrow-up-right')}</a>` : ''}<button type="button" class="btn btn-quiet btn-icon btn-sm" data-undo="${c.id}" aria-label="Undo">${icon('arrow-counter-clockwise')}</button></div></li>`).join('')}</ul>` : '') +
-      (notes.length ? `<ul class="ed-list">${notes.map(n => `<li>${icon('chat-circle')}<div><b>${esc(pageName(n.slug))} · under "${esc(n.near)}"</b><small class="now thread">${esc(n.text)}</small></div><div class="acts"></div></li>`).join('')}</ul>` : '') +
-      // the same editor on any website: a bookmark that loads it into whatever page is open
-      (ANY ? '' : `<div class="ed-any"><p>Edit any website: drag this to the bookmarks bar, then click it on any page. Edits stay on that device and leave by Copy for agent.</p><div class="ed-row"><a class="btn btn-quiet btn-sm" href="${esc(BOOKMARKLET)}" data-x="anywhere">${icon('pencil-simple')}Edit anywhere</a></div></div>`);
+      (notes.length ? `<ul class="ed-list">${notes.map(n => `<li>${icon('chat-circle')}<div><b>${esc(pageName(n.slug))} · under "${esc(n.near)}"</b><small class="now thread">${esc(n.text)}</small></div><div class="acts"></div></li>`).join('')}</ul>` : '');
   }
   const BOOKMARKLET = `javascript:(function(){if(window.__hrEditOpen){window.__hrEditOpen();return}window.HR_EDIT={any:1};var s=document.createElement('script');s.src='${HOME}js/edit.bundle.js?t='+Date.now();s.onerror=function(){alert('This site does not allow outside scripts, so the editor cannot load here.')};document.body.appendChild(s)})()`;
   function renderCopy(p) { p.innerHTML = `<div class="ed-head"><h2>Copy this</h2></div><p>The browser did not allow copying. Select the text and copy it.</p><textarea readonly>${esc(panelData.text || '')}</textarea>`; }
@@ -887,6 +883,11 @@
   }
   function renderSignin(p) { tokenForm(p, 'Edit this site', 'Only the owner can edit. Sign in with a GitHub token that can change the repository.', () => { setState('bar'); setTool('text'); }); }
   function renderPR(p) {
+    renderPR0(p);
+    const h = p.querySelector('.ed-head');
+    if (token && h && !h.querySelector('[data-x="forget"]')) h.insertAdjacentHTML('beforeend', '<div class="ed-row"><button type="button" class="btn btn-quiet btn-sm" data-x="forget">Forget token</button></div>');
+  }
+  function renderPR0(p) {
     const b = bundle();
     if (!b.changes.length && !b.notes.length) { p.innerHTML = '<div class="ed-head"><h2>Nothing to send yet</h2></div><p>Edit some text, remove or add something, or leave a note first.</p>'; return; }
     if (panelData.result) { const r = panelData.result;
@@ -958,14 +959,22 @@
     if (act === 'pr') snd(state === 'pr' ? 'collapse' : 'expand'), setState(state === 'pr' ? 'bar' : 'pr', { run: true });
     if (act === 'copy') copyForClaude(b);
     if (b.dataset.undo) { const c = store.changes.find(q => q.id === b.dataset.undo); if (c) { store.changes.splice(store.changes.indexOf(c), 1); undoLive(c); save(); commit(); snd('undo'); } }
-    if (x === 'clear') { if (b.dataset.sure) { snd('delete'); store.changes.slice().forEach(undoLive); store = { v: 1, changes: [], notes: [] }; doc.querySelectorAll('.ed-note,.ed-zone').forEach(n => n.remove()); noteHosts.clear(); save(); } else { b.dataset.sure = '1'; b.textContent = 'Clear all? Click again'; b.classList.add('btn-primary'); } }
-    if (x === 'forget') { forget(); counts(); }
+    if (x === 'clear') { if (armed(b, 'Clear all? Click again')) { snd('delete'); store.changes.slice().forEach(undoLive); store = { v: 1, changes: [], notes: [] }; doc.querySelectorAll('.ed-note,.ed-zone').forEach(n => n.remove()); noteHosts.clear(); save(); commit(); } }
+    if (x === 'forget') { if (armed(b, 'Forget token? Click again')) { forget(); snd('delete'); setState('pr', { run: false }); } }
     if (x === 'keep') { snd('collapse'); setState('bar'); }
     if (x === 'wipe') { snd('delete'); store.changes.slice().forEach(undoLive); store = { v: 1, changes: [], notes: [] }; doc.querySelectorAll('.ed-note,.ed-zone').forEach(n => n.remove()); noteHosts.clear(); save(); setState('bar'); }
     if (x === 'retry') setState('pr', { run: true });
-    if (x === 'anywhere') { e.preventDefault(); say('Drag Edit anywhere to the bookmarks bar; clicking it there opens this editor on any page.'); }
+    if (x === 'anywhere') e.preventDefault(); // it is for dragging to the bookmarks bar
     if (x === 'msgnote' && msgFor) { const r = msgFor.getBoundingClientRect(), q = norm(msgFor.textContent); hush(); newNote(r.left + scrollX, r.top + scrollY, r.width, r.height, q ? `On “${q.length > 90 ? q.slice(0, 88).trim() + '…' : q}”: ` : ''); }
   });
+  // the first click arms the button and asks again; leaving it, or four seconds, puts it back as it was
+  function armed(b, ask) {
+    if (b.dataset.sure) return true;
+    const was = b.textContent; b.dataset.sure = '1'; b.textContent = ask; b.classList.replace('btn-quiet', 'btn-danger'); snd('select');
+    const calm = () => { if (!b.isConnected || !b.dataset.sure) return; delete b.dataset.sure; b.textContent = was; b.classList.replace('btn-danger', 'btn-quiet'); };
+    setTimeout(calm, 4000); b.addEventListener('blur', calm, { once: true });
+    return false;
+  }
   function forget() { token = null; ls.del('hr-edit-token'); }
   function undoLive(c) { if (c.slug !== SLUG || !pristine) return;
     if (c.type === 'add') { const n = doc.querySelector(`.ed-new[data-ed-id="${c.id}"]`); n && n.remove(); return; }
