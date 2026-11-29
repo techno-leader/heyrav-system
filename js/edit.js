@@ -15,14 +15,16 @@
    from the centre, Cmd/Ctrl drags without snapping and clicks to select deeper. Arrows nudge
    (Shift: 10px), Enter selects inside, Shift+Enter the parent, Tab the next sibling, Delete
    removes, a double click edits the words, Esc lets go. Moves and sizes are style edits.
-   Text: click any text, demos included, and type; Enter or Esc finishes.
+   Text: click any text, demos included, and type; Cmd/Ctrl+B bolds, Cmd/Ctrl+I italicises
+   (kept as <strong> and <em>); Enter or Esc finishes.
    Remove: point at a block (↑ ↓ grow or shrink the pick), click or Enter to strike it out, again to bring it back.
    Add: the same pick; click or Enter adds a paragraph after it.
    Blocks are what the page lays out as blocks, so it works on any site, whatever its tags.
    Text that the page's own script writes has no text in the page file: the editor says so and offers a note. Note: drag a box (or press Enter) and write.
    Keys while the toolbar is open: V T R A C pick a tool (C is a comment, the note tool), Esc closes the panel.
-   A note: Opt/Alt+Return (or Cmd+Return) saves it and folds it to a chip; Esc undoes this
-   edit and folds it; Enter on the chip opens it, arrows move it, Delete removes it.
+   A comment is a thread: Return sends, Shift+Return breaks the line, Esc (or Opt/Cmd+Return)
+   folds it to a dot that counts its messages; the check resolves it. Enter on the dot opens it,
+   arrows move it, Delete removes it.
    The scope (CFG.scope) may name several roots - header, main, footer - read in page order.
    Everything autosaves on this device (localStorage "hr-edits").
    Any website: loaded by the bookmarklet (window.HR_EDIT = { any: 1 }) the editor works on whatever
@@ -137,6 +139,11 @@
   .ed:not([data-state="off"]) .ed-bar .btn,.ed:not([data-state="off"]) .ed-bar .seg{border-radius:var(--ed-in)}
   .ed:not([data-state="off"]) .ed-bar .seg button{border-radius:max(0px,calc(var(--ed-in) - var(--seg-pad,3px)))}
   .ed-bar .icon{width:20px;height:20px}
+  /* focus is a fill, as in the system's menus - never a ring round the icons */
+  .ed :focus-visible{outline:none}
+  .ed .btn-quiet:focus-visible,.ed .btn-ghost:focus-visible,.ed-bar .seg button:focus-visible{background:var(--surface-2);color:var(--ink)}
+  .ed-bar .seg button:focus-visible:not([aria-pressed="true"]){background:var(--surface-3)}
+  .ed .btn-primary:focus-visible{background:var(--accent-hover)}
   .ed-sep{width:1px;align-self:stretch;margin:var(--s-2) var(--s-1);background:var(--line)}
   .ed-n{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--ink);color:var(--paper);font:600 11px/18px var(--mono);text-align:center;pointer-events:none}
   .ed-n:empty{display:none}
@@ -175,6 +182,7 @@
   .ed-list b{font-weight:600;display:block}
   .ed-list .was{color:var(--mut);text-decoration:line-through}
   .ed-list .now{color:var(--ink)}
+  .ed-list .thread{white-space:pre-line}
   .ed-list small{display:block;color:var(--ink-2);line-height:1.45;overflow-wrap:anywhere}
   .ed-list .acts{display:flex;gap:var(--s-1)}
   .ed-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-2)}
@@ -281,7 +289,9 @@
   }
 
   /* ---------- text, remove, add ---------- */
-  const clean = h => h.replace(/\s*contenteditable="[^"]*"/g, '').replace(/<br>\s*$/, '').replace(/&nbsp;/g, ' ').replace(/<(\/?)div>/g, '').replace(/ {2,}/g, ' ').trim();
+  // bold and italic leave as the page's own words for them: <strong> and <em>, never styled spans
+  const semantic = h => h.replace(/<(\/?)b(\s[^>]*)?>/g, '<$1strong>').replace(/<(\/?)i(\s[^>]*)?>/g, '<$1em>').replace(/<span style="font-weight:\s*(?:bold|700);?">([\s\S]*?)<\/span>/g, '<strong>$1</strong>').replace(/<span style="font-style:\s*italic;?">([\s\S]*?)<\/span>/g, '<em>$1</em>').replace(/<(strong|em)><\/\1>/g, '');
+  const clean = h => semantic(h).replace(/\s*contenteditable="[^"]*"/g, '').replace(/<br>\s*$/, '').replace(/&nbsp;/g, ' ').replace(/<(\/?)div>/g, '').replace(/ {2,}/g, ' ').trim();
   // buttons, labels and summaries cannot hold a caret, so their words are edited in a field laid over them
   function inlineEdit(el) {
     finishEdit(); const pr = pairFor(el); if (scripted(el, pr)) return refuse(el, 'this label');
@@ -314,6 +324,7 @@
     const el = editing; if (!el) return; editing = null; el.removeAttribute('contenteditable');
     if (el.classList.contains('ed-new')) { const c = store.changes.find(x => x.id === el.dataset.edId); if (c) { c.after = '<p>' + clean(el.innerHTML) + '</p>'; if (!norm(el.textContent)) { store.changes.splice(store.changes.indexOf(c), 1); el.remove(); } save(); commit(); } return; }
     const pr = el.__pair, after = clean(el.innerHTML), base = clean(pr.p.innerHTML), ch = find('text', pr.tag, pr.ord);
+    if (/<(b|i)[\s>]|<span style="font-(weight|style)/.test(el.innerHTML)) el.innerHTML = after; // what is seen is what is saved: strong and em
     if (after === base) { if (ch) store.changes.splice(store.changes.indexOf(ch), 1); el.classList.remove('ed-changed'); }
     else { if (!ch || ch.after !== after) snd('tick'); if (ch) ch.after = after; else store.changes.push({ id: uid(), slug: SLUG, src: SRC, type: 'text', kind: kindOf(el), tag: pr.tag, ord: pr.ord, outer: pr.outer, nth: pr.nth, before: pr.p.innerHTML, after, was: norm(pr.p.textContent), at: Date.now() }); el.classList.add('ed-changed'); }
     save(); commit();
@@ -508,31 +519,46 @@
       const t = visibleAt(ev.target, ev.clientX, ev.clientY); hovEl = t && rootOf(t) ? moveTarget(t) : null; drawSel(); }); }, { passive: true, capture: true });
   addEventListener('scroll', () => drawSel(), { passive: true, capture: true }); addEventListener('resize', () => drawSel());
 
-  /* ---------- notes ----------
-     A note has two parts. The box you drag on the page is only its boundary: a dashed line round
-     the part you mean. The note itself is a small sticky card at that boundary's corner (resize it
-     by its corner), the system's own card, in a shadow root of its own so the page's styles never
-     reach it. Done, it folds into one dot on the boundary's corner; pointing at the dot or
-     focusing it shows the boundary again. Notes sit in page coordinates on a layer of their own. */
+  /* ---------- notes: comment threads ----------
+     A note has two parts. The box dragged on the page is only its boundary: a dashed line round
+     the part meant. The note itself is a small sticky card at that boundary's corner, holding a
+     thread: messages under hairlines, newest last, and a reply line under a dashed rule. Return
+     sends, Shift+Return breaks the line; pointing at a message offers edit and delete; the check
+     resolves the thread. Esc (or done) folds it into one dot on the boundary's corner, which counts
+     its messages, solid once resolved. The card is the system's own, in a shadow root of its own
+     so the page's styles never reach it; notes sit in page coordinates on a layer of their own. */
   let sysText = '';
   const sysSheet = (() => { try { return new CSSStyleSheet(); } catch { return null; } })();
   const NCSS = `
   :host{position:absolute;left:0;top:0;width:0;height:0;font-family:var(--sans);font-size:var(--t-ui);color:var(--ink);line-height:1.5}
-  .n{position:absolute;display:flex;flex-direction:column;box-sizing:border-box;min-width:200px;min-height:124px;max-width:min(480px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);overflow:hidden;resize:both;transform-origin:0 0}
+  .n{position:absolute;display:flex;flex-direction:column;box-sizing:border-box;width:236px;min-width:200px;max-width:min(420px,calc(100vw - 32px));max-height:min(380px,70vh);padding:4px 16px 0;background:var(--paper);border:1px solid var(--line-2);border-radius:var(--r-md);box-shadow:var(--shadow-pop);overflow:hidden;resize:horizontal;transform-origin:0 0;cursor:grab}
+  .n.grabbing{cursor:grabbing}
   .n[hidden],.dot[hidden]{display:none}
-  .n-head{display:flex;align-items:center;gap:var(--s-1);padding:var(--s-1);cursor:grab;user-select:none;-webkit-user-select:none}
-  .n-head.grabbing{cursor:grabbing}
-  .n-head .label{flex:1;min-width:0;margin:0;padding-left:var(--s-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .n-head .btn{cursor:pointer}
-  .n .txt{flex:1;min-height:48px;width:auto;margin:0 var(--s-2);box-sizing:border-box;resize:none;font-size:var(--t-ui);line-height:1.5}
-  .n-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1);padding:var(--s-2) var(--s-3);color:var(--ink-3);font-size:var(--t-label)}
-  .n-foot .kbd{margin:0}
-  .n-foot .sep{flex:1}
-  .dot{position:absolute;display:grid;place-items:center;width:28px;height:28px;margin:-14px 0 0 -14px;padding:0;box-sizing:border-box;border:1px solid var(--line-2);border-radius:50%;background:var(--paper);box-shadow:var(--shadow-pop);color:var(--ink);cursor:grab}
-  .dot .icon{width:16px;height:16px}
-  .dot:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+  .msgs{overflow:hidden auto;overscroll-behavior:contain;min-height:0;padding-top:10px;scrollbar-width:thin}
+  .msgs:empty{padding:0}
+  .m{position:relative;padding:0 0 10px}
+  .m + .m{padding-top:10px;border-top:1px solid var(--line)}
+  .m p{margin:0;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+  .m time{display:block;font-size:var(--t-label);color:var(--mut);margin-top:2px}
+  .m .acts{position:absolute;top:-2px;right:0;display:flex;opacity:0;transition:opacity var(--d-fast);background:var(--paper);border-radius:var(--r-sm)}
+  .m + .m .acts{top:8px}
+  .m:hover .acts,.m:focus-within .acts{opacity:1}
+  .m p[contenteditable="true"]{outline:none;background:var(--surface-2);border-radius:var(--r-xs);margin:-2px -4px;padding:2px 4px;cursor:text}
+  .compose{display:flex;align-items:flex-end;gap:2px;padding:10px 0;cursor:auto}
+  .msgs:not(:empty) + .compose{border-top:1px dashed var(--line-2)}
+  .compose textarea{flex:1;min-width:0;display:block;box-sizing:border-box;border:0;background:none;resize:none;font:inherit;font-size:var(--t-ui);line-height:1.5;color:var(--ink);padding:4px 0;margin:0;outline:none;overflow:hidden;max-height:120px}
+  .compose textarea::placeholder{color:var(--mut)}
+  .btn-icon.btn-sm{width:28px;min-height:28px;height:28px;padding:0;display:grid;place-items:center}
+  .icon{width:16px;height:16px}
+  .dot{position:absolute;display:grid;place-items:center;width:28px;height:28px;margin:-14px 0 0 -14px;padding:0;box-sizing:border-box;border:1px solid var(--line-2);border-radius:50%;background:var(--paper);box-shadow:var(--shadow-pop);color:var(--ink);cursor:grab;font:600 11px/1 var(--mono)}
+  .dot.done{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  :focus-visible{outline:none}
+  .dot:focus-visible{background:var(--surface-2)}
+  .dot.done:focus-visible{background:var(--ink-2)}
+  .btn-quiet:focus-visible{background:var(--surface-2);color:var(--ink)}
   .dot-tip{position:absolute;pointer-events:none}
-  .dot-tip [role="tooltip"]{max-width:260px;white-space:normal}`;
+  .dot-tip [role="tooltip"]{max-width:260px;white-space:normal}
+  @media (prefers-reduced-motion:reduce){.m .acts{transition:none}}`;
   const noteSheet = (() => { try { const x = new CSSStyleSheet(); x.replaceSync(NCSS); return x; } catch { return null; } })();
   const noteHosts = new Set();
   const notesLayer = () => doc.querySelector('.ed-notes') || doc.body.appendChild(Object.assign(doc.createElement('div'), { className: 'ed-notes' }));
@@ -545,7 +571,12 @@
     scopeAll('h1,h2,h3').forEach(e => { if (e.offsetParent && !inSkip(e) && pageY(e) <= y + 4) h = e; }); return h ? norm(h.textContent) : 'the top of the page'; }
   const firstWords = t => { const w = norm(t); return w.length > 60 ? w.slice(0, 58).trim() + '…' : w; };
   const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), MOD = MAC ? '⌥' : 'Alt', CMD = MAC ? '⌘' : 'Ctrl ';
-  const CARD = { w: 240, h: 156 };
+  const CARD = { w: 236, h: 120 };
+  // a note is a thread; its text is the thread in words, for review, copy and the pull request
+  const threadOf = n => { if (!n.thread) n.thread = norm(n.text) ? [{ text: n.text, at: n.at || Date.now() }] : []; return n.thread; };
+  const wordsOf = n => threadOf(n).map((m, i) => (i ? '↳ ' : '') + m.text).join('\n');
+  const live = n => !!threadOf(n).length && !n.resolved; // what counts, and what is sent
+  const ago = t => { const s = (Date.now() - t) / 1e3; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm' : s < 86400 ? Math.round(s / 3600) + 'h' : Math.round(s / 86400) + 'd'; };
   // where the card sits against its boundary: beside it if there is room, else tucked inside its corner
   function cardSpot(n) {
     const W = doc.documentElement.clientWidth;
@@ -556,7 +587,8 @@
   function drawNote(n, open) {
     // notes from before boundaries: their box becomes the boundary, the card takes the sticky size
     if (!n.pg) { const r = article().getBoundingClientRect(); n.x += Math.round(r.left + scrollX); n.y += Math.round(r.top + scrollY); n.pg = 1; }
-    if (!n.cw) { n.cw = CARD.w; n.ch = CARD.h; [n.dx, n.dy] = cardSpot(n); }
+    if (!n.cw) { n.cw = CARD.w; [n.dx, n.dy] = cardSpot(n); }
+    const T = threadOf(n); n.text = wordsOf(n);
     const zone = doc.createElement('div'); zone.className = 'ed-zone'; zone.setAttribute('aria-hidden', 'true');
     const el = doc.createElement('div'); el.className = 'ed-note'; el.dataset.id = n.id; el.__zone = zone;
     const sr = el.attachShadow({ mode: 'open' });
@@ -565,28 +597,37 @@
     el.setAttribute('data-theme', html.dataset.theme === 'dark' ? 'dark' : 'light');
     const box = doc.createElement('div');
     box.innerHTML = `<button type="button" class="dot" aria-describedby="t"></button><span class="tip dot-tip"><span role="tooltip" id="t"></span></span>
-      <section class="n" role="group" aria-label="Comment for Claude">
-        <div class="n-head">
-          <button type="button" class="btn btn-quiet btn-icon btn-sm" data-n="grip" aria-label="Move the comment: drag, or arrow keys">${icon('chat-circle')}</button>
-          <p class="label">Comment for Claude</p>
-          <button type="button" class="btn btn-quiet btn-icon btn-sm" data-n="fold" aria-label="Done: fold to a dot (${MOD}+Return)">${icon('caret-down')}</button>
-          <button type="button" class="btn btn-quiet btn-icon btn-sm" data-n="del" aria-label="Delete the comment">${icon('trash')}</button>
+      <section class="n" role="group" aria-label="Comment thread">
+        <div class="msgs"></div>
+        <div class="compose">
+          <textarea rows="1" aria-label="Reply" placeholder="Reply"></textarea>
+          <button type="button" class="btn btn-quiet btn-icon btn-sm" data-n="resolve" aria-label="Resolve the thread" title="Resolve">${icon('check')}</button>
+          <button type="button" class="btn btn-quiet btn-icon btn-sm" data-n="send" aria-label="Send" title="Send ↩">${icon('arrow-up')}</button>
         </div>
-        <textarea class="txt" aria-label="Comment for Claude" placeholder="What should change here?"></textarea>
-        <div class="n-foot"><span class="kbd">${MOD}</span><span class="kbd">↩</span><span>done</span><span class="sep"></span><span class="kbd">Esc</span><span>undo and fold</span></div>
       </section>`;
     while (box.firstChild) sr.append(box.firstChild);
-    const dot = sr.querySelector('.dot'), tip = sr.querySelector('.dot-tip'), card = sr.querySelector('.n'), ta = sr.querySelector('textarea'), head = sr.querySelector('.n-head');
-    dot.innerHTML = icon('chat-circle');
-    ta.value = n.text || '';
-    let snapshot = ta.value, morphing = false;
+    const dot = sr.querySelector('.dot'), tip = sr.querySelector('.dot-tip'), card = sr.querySelector('.n'), list = sr.querySelector('.msgs'), ta = sr.querySelector('textarea');
+    ta.value = n.draft || '';
+    let morphing = false;
     const place = () => {
       Object.assign(zone.style, { left: n.x + 'px', top: n.y + 'px', width: n.w + 'px', height: n.h + 'px' });
-      Object.assign(card.style, { left: n.x + n.dx + 'px', top: n.y + n.dy + 'px', width: n.cw + 'px', height: n.ch + 'px' });
+      Object.assign(card.style, { left: n.x + n.dx + 'px', top: n.y + n.dy + 'px', width: n.cw + 'px' });
       dot.style.left = n.x + n.w + 'px'; dot.style.top = n.y + 'px';
       Object.assign(tip.style, { left: n.x + n.w - 14 + 'px', top: n.y - 14 + 'px', width: '28px', height: '28px' });
     };
-    const paintDot = () => { const t = firstWords(n.text); sr.querySelector('#t').textContent = t || 'Empty comment'; dot.setAttribute('aria-label', `Comment for Claude: ${t || 'empty'}. Enter opens it, arrow keys move it, Delete removes it`); };
+    const paintDot = () => {
+      const t = T.length ? firstWords(T[0].text) + (T.length > 1 ? ` · ${T.length - 1} more` : '') : 'Empty comment';
+      sr.querySelector('#t').textContent = (n.resolved ? 'Resolved: ' : '') + t;
+      dot.classList.toggle('done', !!n.resolved); dot.innerHTML = n.resolved ? icon('check') : String(T.length || '');
+      dot.setAttribute('aria-label', `${n.resolved ? 'Resolved comment' : 'Comment'}, ${T.length} message${T.length === 1 ? '' : 's'}: ${t}. Enter opens it, arrow keys move it, Delete removes it`);
+    };
+    const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; };
+    const paint = () => {
+      list.innerHTML = T.map((m, i) => `<div class="m" data-i="${i}"><p>${esc(m.text)}</p><time datetime="${new Date(m.at).toISOString()}">${ago(m.at)}${m.edited ? ' · edited' : ''}</time><span class="acts">
+        <button type="button" class="btn btn-quiet btn-icon btn-sm" data-a="edit" aria-label="Edit this message" title="Edit">${icon('pencil-simple')}</button>
+        <button type="button" class="btn btn-quiet btn-icon btn-sm" data-a="del" aria-label="Delete this message" title="Delete">${icon('trash')}</button></span></div>`).join('');
+      list.scrollTop = list.scrollHeight; ta.placeholder = T.length ? 'Reply' : 'Add a comment'; n.text = wordsOf(n); paintDot();
+    };
     const showZone = v => zone.classList.toggle('on', v);
     // one shape changing state: the card shrinks into the dot, and grows back out of it
     const toDot = done => {
@@ -604,26 +645,44 @@
       const an = card.animate([{ transform: `translate(${d.x - c.left - 14}px,${d.y - c.top - 14}px) scale(${s})`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
       an.onfinish = an.oncancel = () => { morphing = false; };
     };
-    const openNote = () => { if (!card.hidden) return; n.closed = false; save(); showZone(true); fromDot(); snapshot = ta.value; snd('expand'); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); };
+    const focusReply = () => { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); };
+    const openNote = () => { if (!card.hidden) return; n.closed = false; save(); showZone(true); paint(); fromDot(); grow(); snd('expand'); focusReply(); };
     const remove = () => { store.notes.splice(store.notes.indexOf(n), 1); noteHosts.delete(el); zone.remove(); el.remove(); save(); commit(); snd('delete'); };
-    const fold = keep => {
-      if (!keep) { ta.value = snapshot; n.text = snapshot; }
-      if (!norm(n.text)) return remove(); // nothing written: nothing to keep
-      n.near = headingAbove(n.y); n.closed = true; save(); commit(); paintDot(); showZone(false);
-      toDot(() => dot.focus({ preventScroll: true })); snd(keep ? 'success' : 'collapse');
+    const send = () => {
+      const t = ta.value.trim(); if (!t) return false;
+      T.push({ text: t, at: Date.now() }); n.resolved = false; ta.value = ''; n.draft = ''; grow();
+      n.near = headingAbove(n.y); paint(); save(); commit(); snd('tick'); return true;
     };
-    ta.addEventListener('input', () => { n.text = ta.value; n.near = headingAbove(n.y); save(); });
+    // folding keeps what was typed: an unsent reply is sent first, a thread with nothing in it goes
+    const fold = () => {
+      send();
+      if (!T.length) return remove();
+      n.near = headingAbove(n.y); n.closed = true; save(); commit(); paintDot(); showZone(false);
+      toDot(() => dot.focus({ preventScroll: true })); snd('collapse');
+    };
+    ta.addEventListener('input', () => { n.draft = ta.value; grow(); save(); });
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (e.altKey || e.metaKey || e.ctrlKey) fold(); else send(); }
+    });
     card.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && (e.altKey || e.metaKey || e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); fold(true); return; }
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fold(false); return; }
+      if (e.key === 'Escape' && !(e.target.isContentEditable)) { e.preventDefault(); e.stopPropagation(); fold(); return; }
       e.stopPropagation(); // the page's single-key tools stay out of a note
     });
-    sr.querySelector('[data-n="fold"]').addEventListener('click', () => fold(true));
-    sr.querySelector('[data-n="del"]').addEventListener('click', remove);
-    // keys: arrows on the grip move the card (Alt+arrows resize it); arrows on the dot move the whole note
+    sr.querySelector('[data-n="send"]').addEventListener('click', () => { send(); focusReply(); });
+    sr.querySelector('[data-n="resolve"]').addEventListener('click', () => { send(); if (!T.length) return remove(); n.resolved = true; snd('success'); fold(); });
+    // a message: edit it in place (Return keeps, Esc puts it back), or delete it
+    list.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const m = b.closest('.m'), i = +m.dataset.i;
+      if (b.dataset.a === 'del') { T.splice(i, 1); paint(); save(); commit(); snd('delete'); focusReply(); return; }
+      const p = m.querySelector('p'); p.contentEditable = 'plaintext-only'; if (p.contentEditable !== 'plaintext-only') p.contentEditable = 'true';
+      p.focus(); const s = sr.getSelection ? sr.getSelection() : getSelection(); s.selectAllChildren(p); s.collapseToEnd();
+      let gone = false; const done = keep => { if (gone) return; gone = true; p.removeAttribute('contenteditable'); const t = p.innerText.trim();
+        if (keep && t && t !== T[i].text) { T[i].text = t; T[i].edited = true; save(); commit(); snd('tick'); } paint(); };
+      p.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); done(true); focusReply(); } if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); done(false); focusReply(); } });
+      p.addEventListener('blur', () => done(true), { once: true });
+    });
+    // keys on the dot: arrows move the whole note (Shift: further), Delete removes it
     const step = e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; return k ? k.map(v => v * (e.shiftKey ? 40 : 8)) : null; };
-    sr.querySelector('[data-n="grip"]').addEventListener('keydown', e => { const k = step(e); if (!k) return; e.preventDefault(); e.stopPropagation();
-      if (e.altKey) { n.cw = Math.max(200, n.cw + k[0]); n.ch = Math.max(124, n.ch + k[1]); } else { n.dx += k[0]; n.dy += k[1]; } place(); save(); });
     dot.addEventListener('keydown', e => {
       const k = step(e);
       if (k) { e.preventDefault(); e.stopPropagation(); n.x = Math.max(0, n.x + k[0]); n.y = Math.max(0, n.y + k[1]); place(); save(); return; }
@@ -632,29 +691,29 @@
     });
     ['pointerenter', 'focus'].forEach(t => dot.addEventListener(t, () => zone.classList.add('peek')));
     ['pointerleave', 'blur'].forEach(t => dot.addEventListener(t, () => zone.classList.remove('peek')));
-    // pointer: the card's head drags the card; the dot drags the whole note
+    // pointer: the card drags by anywhere that is not words to type or a button; the dot drags the whole note
     const drag = (target, whole) => target.addEventListener('pointerdown', e => {
-      if (e.button !== 0 || (!whole && e.target.closest('button:not([data-n="grip"])'))) return;
+      if (e.button !== 0 || (!whole && e.target.closest('textarea,button,[contenteditable]'))) return;
+      const r = card.getBoundingClientRect(); if (!whole && e.clientX > r.right - 16 && e.clientY > r.bottom - 16) return; // the resize corner
       const x0 = e.pageX, y0 = e.pageY, a = whole ? [n.x, n.y] : [n.dx, n.dy]; let moved = false;
-      head.classList.add('grabbing');
-      const mv = ev => { const dx = ev.pageX - x0, dy = ev.pageY - y0; if (!moved && Math.hypot(dx, dy) < 4) return; moved = true;
+      const mv = ev => { const dx = ev.pageX - x0, dy = ev.pageY - y0; if (!moved && Math.hypot(dx, dy) < 4) return; if (!moved) card.classList.add('grabbing'); moved = true;
         if (whole) { n.x = Math.max(0, a[0] + dx); n.y = Math.max(0, a[1] + dy); } else { n.dx = a[0] + dx; n.dy = a[1] + dy; } place(); };
-      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); head.classList.remove('grabbing'); if (moved) { n.near = headingAbove(n.y); save(); target.__moved = true; setTimeout(() => { target.__moved = false; }, 0); } };
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); card.classList.remove('grabbing'); if (moved) { n.near = headingAbove(n.y); save(); target.__moved = true; setTimeout(() => { target.__moved = false; }, 0); } };
       addEventListener('pointermove', mv); addEventListener('pointerup', up);
     });
-    drag(head, false); drag(dot, true);
+    drag(card, false); drag(dot, true);
     dot.addEventListener('click', () => { if (!dot.__moved) openNote(); });
-    new ResizeObserver(() => { if (card.hidden || morphing || !el.isConnected) return; const w = Math.round(card.offsetWidth), h = Math.round(card.offsetHeight); if (Math.abs(w - n.cw) > 1 || Math.abs(h - n.ch) > 1) { n.cw = w; n.ch = h; save(); } }).observe(card);
-    paintDot(); place();
-    const isOpen = open || !n.closed || !norm(n.text);
+    new ResizeObserver(() => { if (card.hidden || morphing || !el.isConnected) return; const w = Math.round(card.offsetWidth); if (Math.abs(w - n.cw) > 1) { n.cw = w; save(); } }).observe(card);
+    paint(); place();
+    const isOpen = open || !n.closed || !T.length;
     dot.hidden = isOpen; card.hidden = !isOpen; showZone(isOpen);
     noteHosts.add(el); notesLayer().append(zone, el);
-    if (open) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
+    if (open) { grow(); focusReply(); } else requestAnimationFrame(grow);
     return el;
   }
-  // a new note: the boundary is what was marked; the card is a sticky note beside it
+  // a new note: the boundary is what was marked; the card is a sticky note beside it, its reply line ready
   function newNote(x, y, w, h, text = '') {
-    const n = { id: uid(), slug: SLUG, src: SRC, pg: 1, x: Math.round(x), y: Math.round(y), w: Math.round(Math.max(24, w || 0)), h: Math.round(Math.max(24, h || 0)), cw: CARD.w, ch: CARD.h, text, near: headingAbove(y), at: Date.now() };
+    const n = { id: uid(), slug: SLUG, src: SRC, pg: 1, x: Math.round(x), y: Math.round(y), w: Math.round(Math.max(24, w || 0)), h: Math.round(Math.max(24, h || 0)), cw: CARD.w, thread: [], draft: text, text: '', near: headingAbove(y), at: Date.now() };
     [n.dx, n.dy] = cardSpot(n);
     store.notes.push(n); save(); snd('press'); setTool('text'); drawNote(n, true); return n;
   }
@@ -747,10 +806,10 @@
   function setTool(t, heard) { finishEdit(); if (heard && t !== tool) snd('select'); tool = t; html.className = html.className.replace(/\bed-t-\w+/g, '').trim() + ' ed-t-' + t;
     W.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t))); noteLayer(t === 'note'); if (t !== 'remove' && t !== 'add') setPick(null, true); else drawPick();
     if (t !== 'move') { hovEl = null; } drawSel(); }
-  function counts() { const n = store.changes.length + store.notes.filter(x => norm(x.text)).length;
+  function counts() { const n = store.changes.length + store.notes.filter(live).length;
     W.querySelectorAll('.ed-n').forEach(e => e.textContent = n ? String(n) : '');
     // what is saved here is said by Review itself: its count, its tip and its name
-    const nc = store.changes.length, nn = store.notes.filter(x => norm(x.text)).length, pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+    const nc = store.changes.length, nn = store.notes.filter(live).length, pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
     const said = n ? `${[nc ? pl(nc, 'change') : '', nn ? pl(nn, 'note') : ''].filter(Boolean).join(', ')} saved on this device` : 'Nothing changed yet';
     const rv = W.querySelector('[data-act="review"]'), rt = rv.parentElement.querySelector('[role="tooltip"]');
     rt.textContent = n ? `Review: ${said}` : 'Review changes'; rv.setAttribute('aria-label', n ? `Review changes, ${said}` : 'Review changes'); retip(rv.parentElement);
@@ -801,7 +860,7 @@
   const moved = c => { const st = c.style || {}, t = st.translate ? st.translate.split(' ').map(v => Math.round(parseFloat(v))) : null;
     return [t ? `moved ${t[0]}, ${t[1] || 0}` : '', st.width || st.height ? `sized ${st.width ? Math.round(parseFloat(st.width)) : 'auto'} × ${st.height ? Math.round(parseFloat(st.height)) : 'auto'}` : ''].filter(Boolean).join(' · ') || 'restyled'; };
   function renderReview(p) {
-    const ch = store.changes, notes = store.notes.filter(n => norm(n.text));
+    const ch = store.changes, notes = store.notes.filter(live);
     p.innerHTML = `<div class="ed-head"><h2>Changes</h2><div class="ed-row">${token ? `<button type="button" class="btn btn-quiet btn-sm" data-x="forget">Forget token</button>` : ''}${ch.length || notes.length ? `<button type="button" class="btn btn-quiet btn-sm" data-x="clear">Clear all</button>` : ''}</div></div>` +
       (ch.length || notes.length ? '' : '<p>Nothing yet. Pick a tool below and click something on the page.</p>') +
       (ch.length ? `<ul class="ed-list">${ch.map(c => `<li data-id="${c.id}">${icon(TYPE_IC[c.type])}<div><b>${esc(pageName(c.slug))}</b>${
@@ -809,7 +868,7 @@
         c.type === 'remove' ? `<small class="was">${esc(c.was.slice(0, 160))}</small>` :
         c.type === 'style' ? `<small class="now">${esc(moved(c))}</small><small>${esc(c.was.slice(0, 120))}</small>` : `<small class="now">${esc(strip(c.after).slice(0, 200))}</small><small>after "${esc(c.was.slice(0, 60))}"</small>`}${c.stale ? '<small class="ed-err">The page changed since. The agent will place this one by hand.</small>' : ''}</div>
         <div class="acts">${c.slug !== SLUG ? `<a class="btn btn-quiet btn-icon btn-sm" href="${c.url || root + (c.slug === 'index' ? '' : c.slug + '/')}" aria-label="Open ${esc(pageName(c.slug))}">${icon('arrow-up-right')}</a>` : ''}<button type="button" class="btn btn-quiet btn-icon btn-sm" data-undo="${c.id}" aria-label="Undo">${icon('arrow-counter-clockwise')}</button></div></li>`).join('')}</ul>` : '') +
-      (notes.length ? `<ul class="ed-list">${notes.map(n => `<li>${icon('chat-circle')}<div><b>${esc(pageName(n.slug))} · under "${esc(n.near)}"</b><small class="now">${esc(n.text)}</small></div><div class="acts"></div></li>`).join('')}</ul>` : '') +
+      (notes.length ? `<ul class="ed-list">${notes.map(n => `<li>${icon('chat-circle')}<div><b>${esc(pageName(n.slug))} · under "${esc(n.near)}"</b><small class="now thread">${esc(n.text)}</small></div><div class="acts"></div></li>`).join('')}</ul>` : '') +
       // the same editor on any website: a bookmark that loads it into whatever page is open
       (ANY ? '' : `<div class="ed-any"><p>Edit any website: drag this to the bookmarks bar, then click it on any page. Edits stay on that device and leave by Copy for agent.</p><div class="ed-row"><a class="btn btn-quiet btn-sm" href="${esc(BOOKMARKLET)}" data-x="anywhere">${icon('pencil-simple')}Edit anywhere</a></div></div>`);
   }
@@ -841,15 +900,16 @@
   const step = i => panel.querySelectorAll('.ed-steps li').forEach((li, j) => { li.className = j < i ? 'done' : j === i ? 'now' : ''; li.querySelector('svg').innerHTML = IC[j < i ? 'check' : 'cloud-check'] || ''; });
 
   /* ---------- actions ---------- */
-  function bundle() { return { site: CFG.site, url: ANY ? location.origin : undefined, repo: REPO ? OWNER + '/' + REPO : '', made: new Date().toISOString(), changes: store.changes, notes: store.notes.filter(n => norm(n.text)) }; }
+  const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  function bundle() { return { site: CFG.site, url: ANY ? location.origin : undefined, repo: REPO ? OWNER + '/' + REPO : '', made: new Date().toISOString(), changes: store.changes, notes: store.notes.filter(live).map(n => Object.assign(n, { text: wordsOf(n) })) }; }
   const line = c => `${c.slug}${c.tag === '@' ? ` (${cssPath(c.ord)})` : ''}: ${c.type === 'text' ? `"${c.was}" -> "${strip(c.after)}"` : c.type === 'remove' ? `remove "${c.was}"` : c.type === 'style' ? `${moved(c)} "${c.was}" - ${decl(c)}` : `add after "${c.was}": "${strip(c.after)}"`}`;
   function copyForClaude(btn) {
     finishEdit(); const b = bundle();
     const styled = b.changes.filter(c => c.type === 'style' && c.tag === '@');
-    const txt = (ANY ? `Edits made on ${location.origin} in the page editor (${b.changes.length} changes, ${b.notes.length} notes). There is no page file here: make them in the site's own source. Each change names its element with a CSS selector.\n\n`
-      : `Copy edits for ${CFG.site} (${b.changes.length} changes, ${b.notes.length} notes). Apply them to the page files with scripts/apply-edits.mjs, do the notes by hand, build, check and open a PR.\n\n`) +
+    const txt = (ANY ? `Edits made on ${location.origin} in the page editor (${plural(b.changes.length, 'change')}, ${plural(b.notes.length, 'note')}). There is no page file here: make them in the site's own source. Each change names its element with a CSS selector.\n\n`
+      : `Copy edits for ${CFG.site} (${plural(b.changes.length, 'change')}, ${plural(b.notes.length, 'note')}). Apply them to the page files with scripts/apply-edits.mjs, do the notes by hand, build, check and open a PR.\n\n`) +
       b.changes.map((c, i) => `${i + 1}. ${line(c)}`).join('\n') +
-      (styled.length ? '\n\nThe moves and sizes as CSS:\n```css\n' + styled.map(c => `${cssPath(c.ord)} { ${decl(c)}; }`).join('\n') + '\n```' : '') + (b.notes.length ? '\n\nNotes:\n' + b.notes.map(n => `- ${n.slug}, under "${n.near}": ${n.text}`).join('\n') : '') + '\n\n```json\n' + JSON.stringify(b) + '\n```\n';
+      (styled.length ? '\n\nThe moves and sizes as CSS:\n```css\n' + styled.map(c => `${cssPath(c.ord)} { ${decl(c)}; }`).join('\n') + '\n```' : '') + (b.notes.length ? '\n\nNotes:\n' + b.notes.map(n => `- ${n.slug}, under "${n.near}": ${n.text.replace(/\n/g, '\n  ')}`).join('\n') : '') + '\n\n```json\n' + JSON.stringify(b) + '\n```\n';
     const tip = btn.parentElement.querySelector('[role="tooltip"]');
     const ok = () => { snd('copy'); btn.innerHTML = icon('check'); tip.textContent = 'Copied for agent'; retip(tip.parentElement); setTimeout(() => { btn.innerHTML = icon('copy'); tip.textContent = 'Copy for agent'; retip(tip.parentElement); }, 1800); };
     navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt).then(ok, () => setState('copy', { text: txt })) : setState('copy', { text: txt });
@@ -881,8 +941,8 @@
       step(2); await gh(`/repos/${OWNER}/${REPO}/contents/edits/${stamp}.json`, { method: 'PUT', body: JSON.stringify({ message: 'Copy edits: the full list', content: b64enc(JSON.stringify(b, null, 1) + '\n'), branch }) });
       step(3);
       const md = c => '- **' + line(c).replace(/^([^:]+):/, '$1**:');
-      const body = `Copy edits made on the live site in edit mode.\n\n**Applied to the pages (${done.length})**\n${done.map(md).join('\n') || '- none'}\n\n**For Claude to place by hand (${missed.length})**\n${missed.map(md).join('\n') || '- none'}\n\n**Notes (${b.notes.length})**\n${b.notes.map(n => `- **${n.slug}**, under "${n.near}": ${n.text}`).join('\n') || '- none'}\n\nThe full list is in \`edits/${stamp}.json\`. Before merging: place anything above by hand, run \`node build.mjs\`, check the pages, and delete \`edits/\`.`;
-      const pr = await gh(`/repos/${OWNER}/${REPO}/pulls`, { method: 'POST', body: JSON.stringify({ title: `Copy edits (${b.changes.length} changes, ${b.notes.length} notes)`, head: branch, base: BASE, body }) });
+      const body = `Copy edits made on the live site in edit mode.\n\n**Applied to the pages (${done.length})**\n${done.map(md).join('\n') || '- none'}\n\n**For Claude to place by hand (${missed.length})**\n${missed.map(md).join('\n') || '- none'}\n\n**Notes (${b.notes.length})**\n${b.notes.map(n => `- **${n.slug}**, under "${n.near}": ${n.text.replace(/\n/g, '\n  ')}`).join('\n') || '- none'}\n\nThe full list is in \`edits/${stamp}.json\`. Before merging: place anything above by hand, run \`node build.mjs\`, check the pages, and delete \`edits/\`.`;
+      const pr = await gh(`/repos/${OWNER}/${REPO}/pulls`, { method: 'POST', body: JSON.stringify({ title: `Copy edits (${plural(b.changes.length, 'change')}, ${plural(b.notes.length, 'note')})`, head: branch, base: BASE, body }) });
       step(4); snd('success'); setState('pr', { result: { url: pr.html_url, number: pr.number, title: pr.title, done: done.length, missed: missed.length, notes: b.notes.length } });
     } catch (e) { if (e.status === 401) forget(); snd('error'); setState('pr', { error: explain(e) }); }
   }
@@ -936,7 +996,11 @@
   doc.addEventListener('focusin', e => { if (state !== 'bar' || (tool !== 'remove' && tool !== 'add') || (e.target.closest && e.target.closest('.ed-host,.ed-note'))) return; const b = blockAt(e.target); if (b) setPick(b, true); });
   addEventListener('scroll', drawPick, { passive: true }); addEventListener('resize', drawPick);
   doc.addEventListener('keydown', e0 => { const e = { key: e0.key, metaKey: e0.metaKey, ctrlKey: e0.ctrlKey, altKey: e0.altKey, shiftKey: e0.shiftKey, target: (e0.composedPath && e0.composedPath()[0]) || e0.target, preventDefault: () => e0.preventDefault() };
-    if (editing) { if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)) { e.preventDefault(); const el = editing; finishEdit(); el.blur(); } return; }
+    if (editing) {
+      // Cmd/Ctrl+B bold, Cmd/Ctrl+I italic: on the selection, or on what is typed next
+      const fmt = (e.metaKey || e.ctrlKey) && !e.altKey && { b: 'bold', i: 'italic' }[e.key.toLowerCase()];
+      if (fmt) { e.preventDefault(); e0.stopPropagation(); try { doc.execCommand('styleWithCSS', false, false); } catch {} doc.execCommand(fmt); return; }
+      if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)) { e.preventDefault(); const el = editing; finishEdit(); el.blur(); } return; }
     // undo / redo, unless a field has the focus: then the field's own undo answers
     if (state !== 'off' && state !== 'signin' && (e.metaKey || e.ctrlKey) && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName || '') && !e.target.isContentEditable) {
       const k = e.key.toLowerCase();
