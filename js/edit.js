@@ -70,13 +70,16 @@
   const TEXT = 'h1,h2,h3,h4,p,li,figcaption,dt,dd,blockquote,td,th';
   const BLOCK = 'h1,h2,h3,h4,p,li,ul,ol,figure,table,blockquote,details,dl,.d-ex,.d-sw,.d-worldgrid,.asg,section';
   /* site chrome is skipped by what it is, not by its name: navigation, decoration hidden from
-     assistive tech, and anything fixed or sticky inside an editable root (bars, docks, progress) */
+     assistive tech, and bars that are fixed or sticky inside an editable root (docks, progress,
+     sticky headers). A pinned stage the size of the screen - a scroll-driven walk-through - is
+     content, not a bar, so what is inside it stays editable. */
+  const barLike = e => e.getBoundingClientRect().height <= Math.min(240, innerHeight * .4);
   const chromeCache = new WeakMap();
   function chrome(el) {
     if (ANY) return false;
     if (chromeCache.has(el)) return chromeCache.get(el);
     let v = !!el.closest('nav,[role="navigation"],[aria-hidden="true"]');
-    if (!v) { const r = rootOf(el); for (let e = el; e && e !== r; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') { v = true; break; } } }
+    if (!v) { const r = rootOf(el); for (let e = el; e && e !== r; e = e.parentElement) { const p = getComputedStyle(e).position; if ((p === 'fixed' || p === 'sticky') && barLike(e)) { v = true; break; } } }
     chromeCache.set(el, v); return v;
   }
   const inSkip = el => !!el.closest(SKIP) || chrome(el);
@@ -309,7 +312,8 @@
     const y0 = scrollY, onScroll = () => { if (Math.abs(scrollY - y0) > 60) done(true); };
     inp.addEventListener('blur', () => done(true)); addEventListener('scroll', onScroll, { passive: true });
   }
-  function startEdit(el) {
+  // pt: where the click landed - the caret goes there, not to the start of the block
+  function startEdit(el, pt) {
     if (editing === el) return;
     const box = el.closest('button,summary,label,select'); if (box && inScope(box)) return inlineEdit(el.closest('button,summary,label') || el);
     finishEdit();
@@ -317,6 +321,26 @@
     const ch = find('text', pr.tag, pr.ord);
     if (ch) el.innerHTML = ch.after; else if (!ANY) el.innerHTML = pr.p.innerHTML; // on any site the page's own nodes stay, listeners and all
     el.contentEditable = 'true'; el.spellcheck = true; editing = el; el.__pair = pr; el.focus();
+    if (pt) caretAt(el, pt.clientX, pt.clientY);
+  }
+  function caretAt(el, x, y) {
+    let r = null;
+    if (doc.caretRangeFromPoint) r = doc.caretRangeFromPoint(x, y);
+    else if (doc.caretPositionFromPoint) { const c = doc.caretPositionFromPoint(x, y); if (c) { r = doc.createRange(); r.setStart(c.offsetNode, c.offset); } }
+    // stacked blocks (cross-fading notes) can hand back a caret in a faded one: then find it in this block's own words
+    if (!r || !el.contains(r.startContainer)) r = caretIn(el, x, y);
+    if (!r) return;
+    r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  function caretIn(el, x, y) {
+    const w = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT), probe = doc.createRange(); let best = null, bd = Infinity;
+    for (let n = w.nextNode(); n; n = w.nextNode()) for (let i = 0; i < n.length; i++) {
+      probe.setStart(n, i); probe.setEnd(n, i + 1); const b = probe.getBoundingClientRect(); if (!b.width && !b.height) continue;
+      const dy = y < b.top ? b.top - y : y > b.bottom ? y - b.bottom : 0, after = x > b.left + b.width / 2, dx = Math.abs(x - (after ? b.right : b.left)), d = dy * 1000 + dx;
+      if (d < bd) { bd = d; best = [n, after ? i + 1 : i]; }
+    }
+    if (!best) return null;
+    const r = doc.createRange(); r.setStart(best[0], best[1]); return r;
   }
   function finishEdit() {
     const el = editing; if (!el) return; editing = null; el.removeAttribute('contenteditable');
@@ -510,7 +534,7 @@
   // the page's own clicks (links, buttons, sliders) wait while things are being moved
   addEventListener('click', e => { if (!isMove() || (e.composedPath && e.composedPath().includes(host))) return; const t = e.target; if (!t.closest || t.closest('.ed-note,.ed-notes') || (editing && editing.contains(t)) || !rootOf(t)) return; e.preventDefault(); e.stopPropagation(); }, true);
   addEventListener('dragstart', e => { if (isMove()) e.preventDefault(); }, true);
-  addEventListener('dblclick', e => { if (!isMove()) return; const el = textTarget(visibleAt(e.target, e.clientX, e.clientY)); if (el) { e.preventDefault(); setSel(null); startEdit(el); } }, true);
+  addEventListener('dblclick', e => { if (!isMove()) return; const el = textTarget(visibleAt(e.target, e.clientX, e.clientY)); if (el) { e.preventDefault(); setSel(null); startEdit(el, e); } }, true);
   let movRaf = 0, movPt = null;
   addEventListener('pointermove', e => { if (!isMove() || dragging) return; movPt = e; if (movRaf) return;
     movRaf = requestAnimationFrame(() => { movRaf = 0; const ev = movPt; if (!(ev.target instanceof Element)) return; if (ev.composedPath && ev.composedPath().includes(host)) { hovEl = null; return drawSel(); }
@@ -988,7 +1012,7 @@
     const t = visibleAt(e.target, e.clientX, e.clientY), a = t && rootOf(t); if (!a) return;
     if (t.closest('[contenteditable="true"]')) return;
     if (e.target.closest('a,button,summary,label,input,select,textarea,[role="tab"],[role="switch"]') || t.closest('a,button,summary,label')) e.preventDefault();
-    if (tool === 'text') { const el = textTarget(t); if (el) { e.preventDefault(); e.stopPropagation(); startEdit(el); } else finishEdit(); }
+    if (tool === 'text') { const el = textTarget(t); if (el) { e.preventDefault(); e.stopPropagation(); startEdit(el, e); } else finishEdit(); }
     else if (tool === 'remove' || tool === 'add') { const el = pickEl && pickEl.contains(t) ? pickEl : blockAt(t); if (el) { e.preventDefault(); e.stopPropagation(); if (el !== pickEl) setPick(el, true); applyPick(); } }
   }, true);
   let hov = null;
