@@ -11,9 +11,11 @@
      panel      the same widget grown upward: review the changes, sign in,
                 raise a pull request and watch it happen, all in place.
    Text: click any text, demos included, and type; Enter or Esc finishes.
-   Remove: click a block to strike it out, again to bring it back.
-   Add: click a block to add a paragraph after it. Note: drag a box (or press Enter) and write.
-   Keys while the toolbar is open: T R A N pick a tool, Esc closes the panel.
+   Remove: point at a block (↑ ↓ grow or shrink the pick), click or Enter to strike it out, again to bring it back.
+   Add: the same pick; click or Enter adds a paragraph after it.
+   Blocks are what the page lays out as blocks, so it works on any site, whatever its tags.
+   Text that the page's own script writes has no text in the page file: the editor says so and offers a note. Note: drag a box (or press Enter) and write.
+   Keys while the toolbar is open: T R A C pick a tool (C is a comment, the note tool), Esc closes the panel.
    A note: Opt/Alt+Return (or Cmd+Return) saves it and folds it to a chip; Esc undoes this
    edit and folds it; Enter on the chip opens it, arrows move it, Delete removes it.
    The scope (CFG.scope) may name several roots - header, main, footer - read in page order.
@@ -37,7 +39,12 @@
   const snd = id => { try { window.HRSoundUI && window.HRSoundUI.cue(id); } catch {} };
   let token = ls.get('hr-edit-token'), store = load(), tool = 'text', state = 'off', pristine = null, editing = null, panelData = {};
   function load() { try { const s = JSON.parse(ls.get(KEY) || 'null'); if (s && s.v === 1) return s; } catch {} return { v: 1, changes: [], notes: [] }; }
-  function save() { store.changes.forEach(c => { if (c.slug === SLUG && !c.url) c.url = location.pathname; }); ls.set(KEY, JSON.stringify(store)); counts(); }
+  function save() { store.changes.forEach(c => { if (c.slug === SLUG && !c.url) c.url = location.pathname; }); ls.set(KEY, JSON.stringify(store)); counts(); commitSoon(); }
+  /* undo and redo: every action is a step, a burst of typing is one step. Steps are whole
+     snapshots of the edits; going back takes the page to as built and lays the snapshot on it. */
+  const past = [], future = []; let lastSnap = JSON.stringify(store), cT = 0;
+  function commit() { clearTimeout(cT); const now = JSON.stringify(store); if (now === lastSnap) return; past.push(lastSnap); if (past.length > 200) past.shift(); future.length = 0; lastSnap = now; paintUndo(); }
+  const commitSoon = () => { clearTimeout(cT); cT = setTimeout(commit, 700); };
   /* the editable parts of the page: every root CFG.scope names, outermost only, in page order */
   const outermost = rs => rs.filter(r => !rs.some(o => o !== r && o.contains(r)));
   const roots = () => outermost([...doc.querySelectorAll(CFG.scope)]);
@@ -48,7 +55,16 @@
   const SKIP = '.d-code,pre,.d-pn,.d-toc,.ed-host,.ed-note,.ed-notes,.ed-draw,.ed-box,.ed-inline,.d-used,.d-speed,.d-eyebrow,script,style,noscript,svg,canvas,.snav' + (CFG.skip ? ',' + CFG.skip : '');
   const TEXT = 'h1,h2,h3,h4,p,li,figcaption,dt,dd,blockquote,td,th';
   const BLOCK = 'h1,h2,h3,h4,p,li,ul,ol,figure,table,blockquote,details,dl,.d-ex,.d-sw,.d-worldgrid,.asg,section';
-  const inSkip = el => !!el.closest(SKIP);
+  /* site chrome is skipped by what it is, not by its name: navigation, decoration hidden from
+     assistive tech, and anything fixed or sticky inside an editable root (bars, docks, progress) */
+  const chromeCache = new WeakMap();
+  function chrome(el) {
+    if (chromeCache.has(el)) return chromeCache.get(el);
+    let v = !!el.closest('nav,[role="navigation"],[aria-hidden="true"]');
+    if (!v) { const r = rootOf(el); for (let e = el; e && e !== r; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') { v = true; break; } } }
+    chromeCache.set(el, v); return v;
+  }
+  const inSkip = el => !!el.closest(SKIP) || chrome(el);
 
   /* ---------- styles: system tokens and components; only the widget's own frame is defined here ---------- */
   /* the page itself: outlines, struck-out blocks, notes (fallbacks for sites without the system's tokens) */
@@ -63,8 +79,16 @@
   .ed-changed{box-shadow:inset 3px 0 0 var(--ed-acc)}
   .ed-gone{opacity:.28;text-decoration:line-through;outline:2px dashed var(--ed-dng)!important;outline-offset:3px}
   .ed-new:empty::before{content:"New text";color:var(--ed-mut)}
+  .ed-pick{position:fixed;z-index:2147482980;pointer-events:none;box-sizing:border-box;border:2px dashed var(--ed-dng);border-radius:var(--ed-rxs);background:color-mix(in srgb,var(--ed-dng) 7%,transparent)}
+  .ed-pick.add{border:0;border-bottom:3px solid var(--ed-acc);background:color-mix(in srgb,var(--ed-acc) 6%,transparent)}
+  .ed-pick[hidden]{display:none}
+  .ed-pick b{position:absolute;left:-2px;bottom:100%;margin-bottom:4px;padding:2px 8px;border-radius:var(--ed-rxs);background:var(--ed-dng);color:#fff;font:500 12px/18px var(--ed-sans);white-space:nowrap}
+  .ed-pick.add b{background:var(--ed-acc)}
+  .ed-pick b kbd{font:inherit;opacity:.8;margin-left:6px}
   .ed-notes{position:absolute;left:0;top:0;width:0;height:0;z-index:2147482990}
-  .ed-note{position:absolute}
+  .ed-note{position:absolute;left:0;top:0;width:0;height:0}
+  .ed-zone{position:absolute;box-sizing:border-box;border:1.5px dashed var(--ed-acc);border-radius:var(--ed-rxs);pointer-events:none;opacity:0;transition:opacity .15s}
+  .ed-zone.on{opacity:1}.ed-zone.peek{opacity:.6}
   .ed-draw{position:fixed;inset:0;z-index:2147482995;cursor:crosshair}
   .ed-box{position:fixed;z-index:2147482996;border:2px dashed var(--ed-acc);border-radius:var(--ed-rmd);pointer-events:none}`;
   doc.head.append(css);
@@ -87,14 +111,32 @@
   .ed-sep{width:1px;align-self:stretch;margin:var(--s-2) var(--s-1);background:var(--line)}
   .ed-n{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--ink);color:var(--paper);font:600 11px/18px var(--mono);text-align:center;pointer-events:none}
   .ed-n:empty{display:none}
-  .ed .tip [role="tooltip"]{white-space:nowrap}
-  .ed .tip:focus-within:not(:has(:focus-visible)):not(:hover) [role="tooltip"]{opacity:0}
-  .ed[data-state="review"] .tip [role="tooltip"],.ed[data-state="pr"] .tip [role="tooltip"]{display:none}
+  /* the bar's tips speak through one shared tip: it slides to the next button, its width easing to
+     the new words, and the words come in letter by letter. Each button's own tip stays as its source. */
+  .ed .ed-bar .tip [role="tooltip"]{display:none}
+  .ed-bar{position:relative}
+  .ed-tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:3;box-sizing:border-box;padding:calc(6px * var(--space-k,1)) 10px;border-radius:var(--r-sm);background:var(--ink);color:var(--paper);font-size:var(--t-label);line-height:1.3;white-space:nowrap;overflow:hidden;pointer-events:none;opacity:0;
+    transition:opacity var(--d-fast) ease,translate var(--d-move) var(--ease-out),width var(--d-move) var(--ease-out)}
+  .ed-tip.on{opacity:1}
+  .ed-tip.jump{transition:opacity var(--d-fast) ease}
+  .ed-tip .ch{opacity:0;animation:ed-ch 260ms var(--ease-out) forwards;animation-delay:calc(var(--i) * 14ms)}
+  @keyframes ed-ch{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+  .ed-tip .kbd{margin:0 0 0 var(--s-2);background:none;color:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--paper) 35%,transparent)}
+  .ed-tip .ed-keys{display:block;margin-top:var(--s-1)}
+  .ed-tip .ed-keys .kbd{margin:0 2px 0 0}
+  @media (prefers-reduced-motion:reduce){.ed-tip{transition:opacity var(--d-fast)}.ed-tip .ch{animation:none;opacity:1}}
   .ed .kbd{position:static;margin-left:var(--s-2)}
   .ed-saved{display:grid;place-items:center;width:28px;color:var(--ink-3)}
+  .ed-keys{display:block;margin-top:var(--s-1);opacity:.85}
+  .ed-keys .kbd{margin:0 2px 0 0}
   .ed-saved.pulse .icon{animation:ed-pulse var(--d-slow) var(--ease-out)}
   @keyframes ed-pulse{40%{transform:scale(1.25);color:var(--accent)}}
   @media (max-width:440px){.ed .ed-savedwrap,.ed .ed-sep{display:none!important}.ed-bar{gap:0}.ed-bar .btn-icon{width:40px;min-height:40px}.ed-bar .seg button{width:40px;min-height:calc(40px - 2 * var(--seg-pad,3px))}}
+  .ed-msg{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-3) var(--s-2) var(--s-4);border-bottom:1px solid var(--line);width:min(560px,calc(100vw - 2 * var(--s-4)));box-sizing:border-box}
+  .ed-msg[hidden]{display:none}
+  .ed-msg p{margin:0;flex:1;min-width:0;color:var(--ink-2);line-height:1.45}
+  .ed-msg .btn{flex:none}
+  .ed-msg .icon{width:18px;height:18px}
   .ed-panel{display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-5) var(--s-5) var(--s-3);border-bottom:1px solid var(--line);max-height:min(60vh,560px);overflow:auto;overscroll-behavior:contain;width:min(560px,calc(100vw - 2 * var(--s-4)));box-sizing:border-box}
   .ed-panel[hidden]{display:none}
   .ed-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
@@ -132,8 +174,10 @@
       return (pristine = w);
     });
   }
-  const list = (scope, tag) => [...scope.querySelectorAll(tag)].filter(e => !inSkip(e));
-  const liveList = tag => scopeAll(tag).filter(e => !inSkip(e));
+  // the live page and the page as built are matched by order, so both lists filter by the same static rule
+  const skipSel = el => !!el.closest(SKIP);
+  const list = (scope, tag) => [...scope.querySelectorAll(tag)].filter(e => !skipSel(e));
+  const liveList = tag => scopeAll(tag).filter(e => !skipSel(e));
   const tagOf = el => el.tagName.toLowerCase() + (el.classList.contains('d-lede') ? '.d-lede' : '');
   function pairFor(live) {
     const tag = tagOf(live), L = liveList(tag), P = list(pristine, tag), t = norm(live.textContent);
@@ -177,7 +221,7 @@
   const clean = h => h.replace(/\s*contenteditable="[^"]*"/g, '').replace(/<br>\s*$/, '').replace(/&nbsp;/g, ' ').replace(/<(\/?)div>/g, '').replace(/ {2,}/g, ' ').trim();
   // buttons, labels and summaries cannot hold a caret, so their words are edited in a field laid over them
   function inlineEdit(el) {
-    finishEdit(); const pr = pairFor(el); if (!pr) return;
+    finishEdit(); const pr = pairFor(el); if (scripted(el, pr)) return refuse(el, 'this label');
     const ch = find('text', pr.tag, pr.ord); if (ch) el.innerHTML = ch.after;
     const tn = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (!tn) return;
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el), inp = doc.createElement('input');
@@ -189,7 +233,7 @@
       const after = clean(el.innerHTML.replace(/\s*class="ed-hov"/g, '')), base = clean(pr.p.innerHTML), c = find('text', pr.tag, pr.ord);
       if (after === base) { if (c) store.changes.splice(store.changes.indexOf(c), 1); el.classList.remove('ed-changed'); }
       else { if (c) c.after = after; else store.changes.push({ id: uid(), slug: SLUG, src: SRC, type: 'text', kind: '', tag: pr.tag, ord: pr.ord, outer: pr.outer, nth: pr.nth, before: pr.p.innerHTML, after, was: norm(pr.p.textContent), at: Date.now() }); el.classList.add('ed-changed'); snd('tick'); }
-      save(); };
+      save(); commit(); };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(true); } if (e.key === 'Escape') { e.preventDefault(); done(false); } e.stopPropagation(); });
     const y0 = scrollY, onScroll = () => { if (Math.abs(scrollY - y0) > 60) done(true); };
     inp.addEventListener('blur', () => done(true)); addEventListener('scroll', onScroll, { passive: true });
@@ -198,59 +242,93 @@
     if (editing === el) return;
     const box = el.closest('button,summary,label,select'); if (box && inScope(box)) return inlineEdit(el.closest('button,summary,label') || el);
     finishEdit();
-    const pr = pairFor(el); if (!pr) return;
+    const pr = pairFor(el); if (scripted(el, pr)) return refuse(el, 'this text');
     const ch = find('text', pr.tag, pr.ord);
     el.innerHTML = ch ? ch.after : pr.p.innerHTML;
     el.contentEditable = 'true'; el.spellcheck = true; editing = el; el.__pair = pr; el.focus();
   }
   function finishEdit() {
     const el = editing; if (!el) return; editing = null; el.removeAttribute('contenteditable');
-    if (el.classList.contains('ed-new')) { const c = store.changes.find(x => x.id === el.dataset.edId); if (c) { c.after = '<p>' + clean(el.innerHTML) + '</p>'; if (!norm(el.textContent)) { store.changes.splice(store.changes.indexOf(c), 1); el.remove(); } save(); } return; }
+    if (el.classList.contains('ed-new')) { const c = store.changes.find(x => x.id === el.dataset.edId); if (c) { c.after = '<p>' + clean(el.innerHTML) + '</p>'; if (!norm(el.textContent)) { store.changes.splice(store.changes.indexOf(c), 1); el.remove(); } save(); commit(); } return; }
     const pr = el.__pair, after = clean(el.innerHTML), base = clean(pr.p.innerHTML), ch = find('text', pr.tag, pr.ord);
     if (after === base) { if (ch) store.changes.splice(store.changes.indexOf(ch), 1); el.classList.remove('ed-changed'); }
     else { if (!ch || ch.after !== after) snd('tick'); if (ch) ch.after = after; else store.changes.push({ id: uid(), slug: SLUG, src: SRC, type: 'text', kind: kindOf(el), tag: pr.tag, ord: pr.ord, outer: pr.outer, nth: pr.nth, before: pr.p.innerHTML, after, was: norm(pr.p.textContent), at: Date.now() }); el.classList.add('ed-changed'); }
-    save();
+    save(); commit();
   }
+  /* text the page's own script writes (a player's caption, a counter) is not in the page file:
+     an edit there would be overwritten, a removal could break the script. Say so, offer a note. */
+  function scripted(el, pr) {
+    if (!pr) return true;
+    if (find('text', pr.tag, pr.ord) || find('remove', pr.tag, pr.ord)) return false;
+    return norm(el.textContent) !== norm(pr.p.textContent);
+  }
+  function refuse(el, what) { say(`The page's script writes ${what}, so it isn't in the page file. Leave a comment and Claude will change it in the script.`, el); snd('error'); }
   function toggleRemove(el) {
-    const pr = pairFor(el); if (!pr) return; const ch = find('remove', pr.tag, pr.ord);
+    const pr = pairFor(el); if (scripted(el, pr)) return refuse(el, 'this block'); const ch = find('remove', pr.tag, pr.ord);
     if (ch) { store.changes.splice(store.changes.indexOf(ch), 1); el.classList.remove('ed-gone'); snd('undo'); }
     else { snd('delete'); store.changes.push({ id: uid(), slug: SLUG, src: SRC, type: 'remove', kind: kindOf(el), tag: pr.tag, ord: pr.ord, before: pr.p.outerHTML, was: norm(pr.p.textContent).slice(0, 160), at: Date.now() }); el.classList.add('ed-gone'); }
-    save();
+    save(); commit();
   }
   function addAfter(el) {
-    const pr = pairFor(el); if (!pr) return;
+    const pr = pairFor(el); if (!pr) return refuse(el, 'this block');
     const c = { id: uid(), slug: SLUG, src: SRC, type: 'add', kind: '', tag: pr.tag, ord: pr.ord, before: pr.p.outerHTML, after: '<p></p>', was: norm(pr.p.textContent).slice(0, 160), at: Date.now() };
     store.changes.push(c); save(); snd('expand'); const n = placeNew(el, c); finishEdit(); n.contentEditable = 'true'; editing = n; n.focus();
   }
   function placeNew(anchor, c) { const n = doc.createElement('p'); n.className = 'ed-new ed-changed'; n.dataset.edId = c.id; n.innerHTML = c.after.replace(/^<p>|<\/p>$/g, ''); anchor.after(n); return n; }
 
+  /* ---------- the pick (remove, add) ----------
+     A block is whatever the page lays out as a block - not a list of tags - and holds words or
+     media. Pointing picks the smallest one under the pointer; ↑ grows the pick to the block that
+     holds it, ↓ shrinks it back; click or Enter applies the tool. Tab moves the pick with focus. */
+  const pickBox = doc.createElement('div'); pickBox.className = 'ed-pick'; pickBox.hidden = true; pickBox.setAttribute('aria-hidden', 'true'); pickBox.innerHTML = '<b></b>';
+  let pickStack = [], pickEl = null;
+  const isBlock = e => { const d = getComputedStyle(e).display; return d !== 'inline' && d !== 'contents' && d !== 'none'; };
+  const hasStuff = e => !!norm(e.textContent) || !!e.querySelector('img,svg,video,canvas,picture,iframe');
+  const pickable = e => { const r = rootOf(e); return r && e !== r && !inSkip(e) && !e.closest('.ed-new') && isBlock(e) && hasStuff(e); };
+  function blockAt(t) { for (let e = t; e && e.nodeType === 1; e = e.parentElement) { const r = rootOf(e); if (!r || e === r) return null; if (pickable(e)) return e; } return null; }
+  function upOf(el) { for (let e = el.parentElement; e && e.nodeType === 1; e = e.parentElement) { const r = rootOf(e); if (!r || e === r) return null; if (pickable(e) && e.getBoundingClientRect().height > el.getBoundingClientRect().height + 1) return e; } return null; }
+  function drawPick() {
+    if (!pickEl || !pickEl.isConnected || (tool !== 'remove' && tool !== 'add') || state === 'off' || state === 'signin') { pickBox.hidden = true; return; }
+    const r = pickEl.getBoundingClientRect();
+    Object.assign(pickBox.style, { left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: r.height + 8 + 'px' });
+    pickBox.className = 'ed-pick' + (tool === 'add' ? ' add' : '');
+    const verb = tool === 'add' ? 'Add a paragraph after' : pickEl.classList.contains('ed-gone') ? 'Bring back' : 'Remove';
+    pickBox.querySelector('b').innerHTML = `${verb}<kbd>↑ ↓ to resize · ↩</kbd>`;
+    pickBox.hidden = false;
+  }
+  function setPick(el, fresh) { if (fresh) pickStack = el ? [el] : []; pickEl = el; drawPick(); }
+  function applyPick() {
+    if (!pickEl) return; const el = pickEl;
+    if (tool === 'remove') toggleRemove(el);
+    else if (tool === 'add') addAfter(el.closest('li') ? el.closest('ul,ol') : el);
+    drawPick();
+  }
+
   /* ---------- notes ----------
-     A note is the system's own card, built from its components (label, quiet icon buttons,
-     the textarea, kbd hints) in a shadow root of its own, so the page's styles never reach it
-     and it reads the same on any site. Two states, one shape that morphs between them: open
-     to write, folded to a chip showing its first words. Notes sit in page coordinates on a
-     layer of their own (.ed-notes), so they work over any part of the page. */
+     A note has two parts. The box you drag on the page is only its boundary: a dashed line round
+     the part you mean. The note itself is a small sticky card at that boundary's corner (resize it
+     by its corner), the system's own card, in a shadow root of its own so the page's styles never
+     reach it. Done, it folds into one dot on the boundary's corner; pointing at the dot or
+     focusing it shows the boundary again. Notes sit in page coordinates on a layer of their own. */
   let sysText = '';
   const sysSheet = (() => { try { return new CSSStyleSheet(); } catch { return null; } })();
   const NCSS = `
-  :host{position:absolute;display:block;font-family:var(--sans);font-size:var(--t-ui);color:var(--ink);line-height:1.5}
-  .n{display:flex;flex-direction:column;box-sizing:border-box;min-width:220px;min-height:132px;background:var(--paper);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);overflow:hidden;resize:both}
-  .n[hidden],.pill[hidden]{display:none}
+  :host{position:absolute;left:0;top:0;width:0;height:0;font-family:var(--sans);font-size:var(--t-ui);color:var(--ink);line-height:1.5}
+  .n{position:absolute;display:flex;flex-direction:column;box-sizing:border-box;min-width:200px;min-height:124px;max-width:min(480px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);overflow:hidden;resize:both;transform-origin:0 0}
+  .n[hidden],.dot[hidden]{display:none}
   .n-head{display:flex;align-items:center;gap:var(--s-1);padding:var(--s-1);cursor:grab;user-select:none;-webkit-user-select:none}
   .n-head.grabbing{cursor:grabbing}
   .n-head .label{flex:1;min-width:0;margin:0;padding-left:var(--s-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .n-head .btn{cursor:pointer}
-  /* the field is the system's own textarea (.txt): its border, radius and focus ring */
-  .n .txt{flex:1;min-height:56px;width:auto;margin:0 var(--s-2);box-sizing:border-box;resize:none;font-size:var(--t-ui);line-height:1.5}
-  .n-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1);padding:var(--s-2) var(--s-3) var(--s-2);color:var(--ink-3);font-size:var(--t-label)}
+  .n .txt{flex:1;min-height:48px;width:auto;margin:0 var(--s-2);box-sizing:border-box;resize:none;font-size:var(--t-ui);line-height:1.5}
+  .n-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1);padding:var(--s-2) var(--s-3);color:var(--ink-3);font-size:var(--t-label)}
   .n-foot .kbd{margin:0}
-  .n-foot span+span.kbd,.n-foot .kbd+span{margin-left:2px}
   .n-foot .sep{flex:1}
-  .pill{display:inline-flex;align-items:center;gap:var(--s-2);max-width:280px;min-height:var(--target);box-sizing:border-box;padding:0 var(--s-4) 0 var(--s-3);border:1px solid var(--line-2);border-radius:var(--r-pill);background:var(--paper);box-shadow:var(--shadow-pop);color:var(--ink);font:inherit;cursor:grab;white-space:nowrap;overflow:hidden}
-  .pill span{overflow:hidden;text-overflow:ellipsis}
-  .pill .icon,.n-head .icon{flex:none}
-  .pill:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-  .pill.empty span{color:var(--mut)}`;
+  .dot{position:absolute;display:grid;place-items:center;width:28px;height:28px;margin:-14px 0 0 -14px;padding:0;box-sizing:border-box;border:1px solid var(--line-2);border-radius:50%;background:var(--paper);box-shadow:var(--shadow-pop);color:var(--ink);cursor:grab}
+  .dot .icon{width:16px;height:16px}
+  .dot:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+  .dot-tip{position:absolute;pointer-events:none}
+  .dot-tip [role="tooltip"]{max-width:260px;white-space:normal}`;
   const noteSheet = (() => { try { const x = new CSSStyleSheet(); x.replaceSync(NCSS); return x; } catch { return null; } })();
   const noteHosts = new Set();
   const notesLayer = () => doc.querySelector('.ed-notes') || doc.body.appendChild(Object.assign(doc.createElement('div'), { className: 'ed-notes' }));
@@ -261,51 +339,74 @@
   const pageY = el => el.getBoundingClientRect().top + scrollY;
   function headingAbove(y) { let h = null;
     scopeAll('h1,h2,h3').forEach(e => { if (e.offsetParent && !inSkip(e) && pageY(e) <= y + 4) h = e; }); return h ? norm(h.textContent) : 'the top of the page'; }
-  const firstWords = t => { const w = norm(t); return w.length > 36 ? w.slice(0, 34).trim() + '…' : w; };
-  const MOD = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌥' : 'Alt';
+  const firstWords = t => { const w = norm(t); return w.length > 60 ? w.slice(0, 58).trim() + '…' : w; };
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), MOD = MAC ? '⌥' : 'Alt', CMD = MAC ? '⌘' : 'Ctrl ';
+  const CARD = { w: 240, h: 156 };
+  // where the card sits against its boundary: beside it if there is room, else tucked inside its corner
+  function cardSpot(n) {
+    const W = doc.documentElement.clientWidth;
+    if (n.x + n.w + 12 + n.cw <= W - 8) return [n.w + 12, 0];
+    if (n.x - n.cw - 12 >= 8) return [-n.cw - 12, 0];
+    return [Math.max(0, n.w - n.cw - 8), 8];
+  }
   function drawNote(n, open) {
-    // notes made before page coordinates were measured against the first root
-    if (!n.pg) { const r = article().getBoundingClientRect(); n.x += Math.round(r.left + scrollX); n.y += Math.round(r.top + scrollY); n.pg = 1; save(); }
-    const el = doc.createElement('div'); el.className = 'ed-note'; el.dataset.id = n.id;
-    el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+    // notes from before boundaries: their box becomes the boundary, the card takes the sticky size
+    if (!n.pg) { const r = article().getBoundingClientRect(); n.x += Math.round(r.left + scrollX); n.y += Math.round(r.top + scrollY); n.pg = 1; }
+    if (!n.cw) { n.cw = CARD.w; n.ch = CARD.h; [n.dx, n.dy] = cardSpot(n); }
+    const zone = doc.createElement('div'); zone.className = 'ed-zone'; zone.setAttribute('aria-hidden', 'true');
+    const el = doc.createElement('div'); el.className = 'ed-note'; el.dataset.id = n.id; el.__zone = zone;
     const sr = el.attachShadow({ mode: 'open' });
     if (sysSheet && noteSheet) sr.adoptedStyleSheets = [sysSheet, noteSheet];
     else sr.innerHTML = `<style data-sys>${sysText}</style><style>${NCSS}</style>`;
     el.setAttribute('data-theme', html.dataset.theme === 'dark' ? 'dark' : 'light');
     const box = doc.createElement('div');
-    box.innerHTML = `<button type="button" class="pill" aria-label="Note for Claude. Enter opens it, arrow keys move it, Delete removes it">${icon('note-pencil')}<span></span></button>
-      <section class="n" role="group" aria-label="Note for Claude">
+    box.innerHTML = `<button type="button" class="dot" aria-describedby="t"></button><span class="tip dot-tip"><span role="tooltip" id="t"></span></span>
+      <section class="n" role="group" aria-label="Comment for Claude">
         <div class="n-head">
-          <button type="button" class="btn btn-quiet btn-icon btn-sm" data-n="grip" aria-label="Move the note: drag, or arrow keys">${icon('note-pencil')}</button>
-          <p class="label">Note for Claude</p>
-          <button type="button" class="btn btn-quiet btn-icon btn-sm" data-n="fold" aria-label="Save and fold (${MOD}+Return)">${icon('caret-down')}</button>
-          <button type="button" class="btn btn-quiet btn-icon btn-sm" data-n="del" aria-label="Delete the note">${icon('trash')}</button>
+          <button type="button" class="btn btn-quiet btn-icon btn-sm" data-n="grip" aria-label="Move the comment: drag, or arrow keys">${icon('chat-circle')}</button>
+          <p class="label">Comment for Claude</p>
+          <button type="button" class="btn btn-quiet btn-icon btn-sm" data-n="fold" aria-label="Done: fold to a dot (${MOD}+Return)">${icon('caret-down')}</button>
+          <button type="button" class="btn btn-quiet btn-icon btn-sm" data-n="del" aria-label="Delete the comment">${icon('trash')}</button>
         </div>
-        <textarea class="txt" aria-label="Note for Claude" placeholder="What should change here?"></textarea>
-        <div class="n-foot"><span class="kbd">${MOD}</span><span class="kbd">↩</span><span>save</span><span class="sep"></span><span class="kbd">Esc</span><span>undo and fold</span></div>
+        <textarea class="txt" aria-label="Comment for Claude" placeholder="What should change here?"></textarea>
+        <div class="n-foot"><span class="kbd">${MOD}</span><span class="kbd">↩</span><span>done</span><span class="sep"></span><span class="kbd">Esc</span><span>undo and fold</span></div>
       </section>`;
     while (box.firstChild) sr.append(box.firstChild);
-    const pill = sr.querySelector('.pill'), card = sr.querySelector('.n'), ta = sr.querySelector('textarea'), head = sr.querySelector('.n-head');
-    card.style.width = n.w + 'px'; card.style.height = n.h + 'px';
+    const dot = sr.querySelector('.dot'), tip = sr.querySelector('.dot-tip'), card = sr.querySelector('.n'), ta = sr.querySelector('textarea'), head = sr.querySelector('.n-head');
+    dot.innerHTML = icon('chat-circle');
     ta.value = n.text || '';
     let snapshot = ta.value, morphing = false;
-    const paintPill = () => { const t = firstWords(n.text); pill.querySelector('span').textContent = t || 'Empty note'; pill.classList.toggle('empty', !t); };
-    const place = () => { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; };
-    // one shape changing state: measure, switch, animate from the old size to the new
-    const morph = (from, to) => {
-      const a = from.getBoundingClientRect(); from.hidden = true; to.hidden = false; const b = to.getBoundingClientRect();
-      if (reduce() || !to.animate) return;
-      const cs = getComputedStyle(to), d = parseFloat(cs.getPropertyValue('--d-move')) || 220, e = cs.getPropertyValue('--ease-out').trim() || 'ease-out';
-      morphing = true; // the size in between is the animation's, not the note's
-      const an = to.animate([{ width: a.width + 'px', height: a.height + 'px', borderRadius: getComputedStyle(from).borderRadius }, { width: b.width + 'px', height: b.height + 'px', borderRadius: cs.borderRadius }], { duration: d, easing: e });
+    const place = () => {
+      Object.assign(zone.style, { left: n.x + 'px', top: n.y + 'px', width: n.w + 'px', height: n.h + 'px' });
+      Object.assign(card.style, { left: n.x + n.dx + 'px', top: n.y + n.dy + 'px', width: n.cw + 'px', height: n.ch + 'px' });
+      dot.style.left = n.x + n.w + 'px'; dot.style.top = n.y + 'px';
+      Object.assign(tip.style, { left: n.x + n.w - 14 + 'px', top: n.y - 14 + 'px', width: '28px', height: '28px' });
+    };
+    const paintDot = () => { const t = firstWords(n.text); sr.querySelector('#t').textContent = t || 'Empty comment'; dot.setAttribute('aria-label', `Comment for Claude: ${t || 'empty'}. Enter opens it, arrow keys move it, Delete removes it`); };
+    const showZone = v => zone.classList.toggle('on', v);
+    // one shape changing state: the card shrinks into the dot, and grows back out of it
+    const toDot = done => {
+      if (reduce() || !card.animate) { card.hidden = true; dot.hidden = false; return done && done(); }
+      const c = card.getBoundingClientRect(), d = { x: n.x + n.w - scrollX, y: n.y - scrollY }, s = 28 / Math.max(c.width, 1);
+      morphing = true;
+      const an = card.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${d.x - c.left - 14}px,${d.y - c.top - 14}px) scale(${s})`, opacity: 0 }], { duration: 200, easing: 'cubic-bezier(.4,0,.2,1)' });
+      an.onfinish = an.oncancel = () => { morphing = false; card.hidden = true; dot.hidden = false; done && done(); };
+    };
+    const fromDot = () => {
+      dot.hidden = true; card.hidden = false;
+      if (reduce() || !card.animate) return;
+      const c = card.getBoundingClientRect(), d = { x: n.x + n.w - scrollX, y: n.y - scrollY }, s = 28 / Math.max(c.width, 1);
+      morphing = true;
+      const an = card.animate([{ transform: `translate(${d.x - c.left - 14}px,${d.y - c.top - 14}px) scale(${s})`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
       an.onfinish = an.oncancel = () => { morphing = false; };
     };
-    const openNote = () => { if (!card.hidden) return; n.closed = false; save(); morph(pill, card); snapshot = ta.value; snd('expand'); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); };
-    const remove = () => { store.notes.splice(store.notes.indexOf(n), 1); noteHosts.delete(el); el.remove(); save(); snd('delete'); };
+    const openNote = () => { if (!card.hidden) return; n.closed = false; save(); showZone(true); fromDot(); snapshot = ta.value; snd('expand'); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); };
+    const remove = () => { store.notes.splice(store.notes.indexOf(n), 1); noteHosts.delete(el); zone.remove(); el.remove(); save(); commit(); snd('delete'); };
     const fold = keep => {
       if (!keep) { ta.value = snapshot; n.text = snapshot; }
       if (!norm(n.text)) return remove(); // nothing written: nothing to keep
-      n.near = headingAbove(n.y); n.closed = true; save(); paintPill(); morph(card, pill); snd(keep ? 'success' : 'collapse'); pill.focus({ preventScroll: true });
+      n.near = headingAbove(n.y); n.closed = true; save(); commit(); paintDot(); showZone(false);
+      toDot(() => dot.focus({ preventScroll: true })); snd(keep ? 'success' : 'collapse');
     };
     ta.addEventListener('input', () => { n.text = ta.value; n.near = headingAbove(n.y); save(); });
     card.addEventListener('keydown', e => {
@@ -315,40 +416,42 @@
     });
     sr.querySelector('[data-n="fold"]').addEventListener('click', () => fold(true));
     sr.querySelector('[data-n="del"]').addEventListener('click', remove);
-    // moving: drag the head or the chip; arrow keys on the grip or the chip (Shift for bigger steps)
-    const nudge = e => {
-      const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k) return false;
-      e.preventDefault(); e.stopPropagation(); const st = e.shiftKey ? 40 : 8;
-      if (e.altKey && !card.hidden) { n.w = Math.max(220, n.w + k[0] * st); n.h = Math.max(132, n.h + k[1] * st); card.style.width = n.w + 'px'; card.style.height = n.h + 'px'; }
-      else { n.x = Math.max(0, n.x + k[0] * st); n.y = Math.max(0, n.y + k[1] * st); place(); }
-      save(); return true;
-    };
-    sr.querySelector('[data-n="grip"]').addEventListener('keydown', nudge);
-    pill.addEventListener('keydown', e => {
-      if (nudge(e)) return;
+    // keys: arrows on the grip move the card (Alt+arrows resize it); arrows on the dot move the whole note
+    const step = e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; return k ? k.map(v => v * (e.shiftKey ? 40 : 8)) : null; };
+    sr.querySelector('[data-n="grip"]').addEventListener('keydown', e => { const k = step(e); if (!k) return; e.preventDefault(); e.stopPropagation();
+      if (e.altKey) { n.cw = Math.max(200, n.cw + k[0]); n.ch = Math.max(124, n.ch + k[1]); } else { n.dx += k[0]; n.dy += k[1]; } place(); save(); });
+    dot.addEventListener('keydown', e => {
+      const k = step(e);
+      if (k) { e.preventDefault(); e.stopPropagation(); n.x = Math.max(0, n.x + k[0]); n.y = Math.max(0, n.y + k[1]); place(); save(); return; }
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); remove(); return; }
-      if (e.key === 'Escape') { e.stopPropagation(); }
+      if (e.key === 'Escape') e.stopPropagation();
     });
-    const drag = (target, after) => target.addEventListener('pointerdown', e => {
-      if (e.button !== 0 || (target === head && e.target.closest('button:not([data-n="grip"])'))) return;
-      const sx = e.pageX - n.x, sy = e.pageY - n.y, x0 = e.clientX, y0 = e.clientY; let moved = false;
+    ['pointerenter', 'focus'].forEach(t => dot.addEventListener(t, () => zone.classList.add('peek')));
+    ['pointerleave', 'blur'].forEach(t => dot.addEventListener(t, () => zone.classList.remove('peek')));
+    // pointer: the card's head drags the card; the dot drags the whole note
+    const drag = (target, whole) => target.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || (!whole && e.target.closest('button:not([data-n="grip"])'))) return;
+      const x0 = e.pageX, y0 = e.pageY, a = whole ? [n.x, n.y] : [n.dx, n.dy]; let moved = false;
       head.classList.add('grabbing');
-      const mv = ev => { if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return; moved = true; n.x = Math.max(0, ev.pageX - sx); n.y = Math.max(0, ev.pageY - sy); place(); };
-      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); head.classList.remove('grabbing'); if (moved) { n.near = headingAbove(n.y); save(); target.__moved = true; setTimeout(() => { target.__moved = false; }, 0); } else after && after(); };
+      const mv = ev => { const dx = ev.pageX - x0, dy = ev.pageY - y0; if (!moved && Math.hypot(dx, dy) < 4) return; moved = true;
+        if (whole) { n.x = Math.max(0, a[0] + dx); n.y = Math.max(0, a[1] + dy); } else { n.dx = a[0] + dx; n.dy = a[1] + dy; } place(); };
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); head.classList.remove('grabbing'); if (moved) { n.near = headingAbove(n.y); save(); target.__moved = true; setTimeout(() => { target.__moved = false; }, 0); } };
       addEventListener('pointermove', mv); addEventListener('pointerup', up);
     });
-    drag(head); drag(pill);
-    pill.addEventListener('click', () => { if (!pill.__moved) openNote(); });
-    new ResizeObserver(() => { if (card.hidden || morphing || !el.isConnected) return; const w = Math.round(card.offsetWidth), h = Math.round(card.offsetHeight); if (Math.abs(w - n.w) > 1 || Math.abs(h - n.h) > 1) { n.w = w; n.h = h; save(); } }).observe(card);
-    paintPill();
+    drag(head, false); drag(dot, true);
+    dot.addEventListener('click', () => { if (!dot.__moved) openNote(); });
+    new ResizeObserver(() => { if (card.hidden || morphing || !el.isConnected) return; const w = Math.round(card.offsetWidth), h = Math.round(card.offsetHeight); if (Math.abs(w - n.cw) > 1 || Math.abs(h - n.ch) > 1) { n.cw = w; n.ch = h; save(); } }).observe(card);
+    paintDot(); place();
     const isOpen = open || !n.closed || !norm(n.text);
-    pill.hidden = isOpen; card.hidden = !isOpen;
-    noteHosts.add(el); notesLayer().append(el);
-    if (open) { ta.focus({ preventScroll: true }); }
+    dot.hidden = isOpen; card.hidden = !isOpen; showZone(isOpen);
+    noteHosts.add(el); notesLayer().append(zone, el);
+    if (open) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
     return el;
   }
-  function newNote(x, y, w, h) {
-    const n = { id: uid(), slug: SLUG, src: SRC, pg: 1, x: Math.round(x), y: Math.round(y), w: Math.round(Math.max(260, w || 0)), h: Math.round(Math.max(160, h || 0)), text: '', near: headingAbove(y), at: Date.now() };
+  // a new note: the boundary is what was marked; the card is a sticky note beside it
+  function newNote(x, y, w, h, text = '') {
+    const n = { id: uid(), slug: SLUG, src: SRC, pg: 1, x: Math.round(x), y: Math.round(y), w: Math.round(Math.max(24, w || 0)), h: Math.round(Math.max(24, h || 0)), cw: CARD.w, ch: CARD.h, text, near: headingAbove(y), at: Date.now() };
+    [n.dx, n.dy] = cardSpot(n);
     store.notes.push(n); save(); snd('press'); setTool('text'); drawNote(n, true); return n;
   }
   let drawLayer = null;
@@ -358,9 +461,12 @@
     drawLayer.addEventListener('pointerdown', e => { e.preventDefault(); const x0 = e.clientX, y0 = e.clientY, box = doc.createElement('div'); box.className = 'ed-box'; doc.body.append(box);
       const mv = ev => Object.assign(box.style, { left: Math.min(x0, ev.clientX) + 'px', top: Math.min(y0, ev.clientY) + 'px', width: Math.abs(ev.clientX - x0) + 'px', height: Math.abs(ev.clientY - y0) + 'px' });
       const up = ev => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); box.remove();
-        newNote(Math.min(x0, ev.clientX) + scrollX, Math.min(y0, ev.clientY) + scrollY, Math.abs(ev.clientX - x0), Math.abs(ev.clientY - y0)); };
+        let w = Math.abs(ev.clientX - x0), h = Math.abs(ev.clientY - y0), x = Math.min(x0, ev.clientX), y = Math.min(y0, ev.clientY);
+        if (w < 8 && h < 8) { x -= 16; y -= 16; w = h = 32; } // a click marks a small spot
+        newNote(x + scrollX, y + scrollY, w, h); };
       addEventListener('pointermove', mv); addEventListener('pointerup', up); });
   }
+
   /* ---------- the widget ---------- */
   const host = doc.createElement('div'); host.className = 'ed-host'; const SR = host.attachShadow({ mode: 'open' });
   const sysCss = doc.createElement('style'), ownCss = doc.createElement('style'); ownCss.textContent = WCSS; SR.append(sysCss, ownCss);
@@ -369,10 +475,10 @@
   new MutationObserver(syncTheme).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
   const W = doc.createElement('div'); W.className = 'ed'; W.setAttribute('role', 'region'); W.setAttribute('aria-label', 'Edit this site');
   const tipBtn = (attrs, ic, label, key, extra = '') => `<span class="tip"><button type="button" class="btn btn-quiet btn-icon" ${attrs} aria-label="${label}">${icon(ic)}${extra}</button><span role="tooltip">${label}${key ? `<span class="kbd">${key}</span>` : ''}</span></span>`;
-  W.innerHTML = `<div class="ed-panel" hidden></div><div class="ed-bar">
+  W.innerHTML = `<div class="ed-panel" hidden></div><div class="ed-msg" role="status" hidden><p></p><button type="button" class="btn btn-quiet btn-sm" data-x="msgnote">${icon('chat-circle')}Leave a comment here</button></div><div class="ed-bar">
     <span class="tip" data-off><button type="button" class="btn btn-quiet btn-icon" data-act="open" aria-label="Edit this page">${icon('pencil-simple')}<span class="ed-n"></span></button><span role="tooltip">Edit this page</span></span>
     <div class="seg" role="group" aria-label="Tool" data-on>
-      ${[['text', 'text-t', 'Edit text', 'T'], ['remove', 'eraser', 'Remove a block', 'R'], ['add', 'plus', 'Add a paragraph after', 'A'], ['note', 'note-pencil', 'Draw a note', 'N']].map(([k, ic, l, kb]) => `<span class="tip"><button type="button" data-tool="${k}" aria-pressed="false" aria-label="${l}">${icon(ic)}</button><span role="tooltip">${l}<span class="kbd">${kb}</span></span></span>`).join('')}
+      ${[['text', 'text-t', 'Edit text', 'T'], ['remove', 'eraser', 'Remove a block', 'R'], ['add', 'plus', 'Add a paragraph after', 'A'], ['note', 'chat-circle', 'Comment', 'C']].map(([k, ic, l, kb]) => `<span class="tip"><button type="button" data-tool="${k}" aria-pressed="false" aria-label="${l}">${icon(ic)}</button><span role="tooltip">${l}<span class="kbd">${kb}</span></span></span>`).join('')}
     </div>
     <span class="ed-sep" data-on></span>
     <span class="tip ed-savedwrap" data-on><span class="ed-saved" role="status">${icon('cloud-check')}</span><span role="tooltip" data-saved>Saved on this device</span></span>
@@ -382,7 +488,43 @@
     <span class="ed-sep" data-on></span>
     <span data-on data-keep>${tipBtn('data-act="close"', 'caret-down', 'Collapse', 'Esc')}</span>
   </div>`;
-  const panel = W.querySelector('.ed-panel'), bar = W.querySelector('.ed-bar');
+  const panel = W.querySelector('.ed-panel'), bar = W.querySelector('.ed-bar'), msg = W.querySelector('.ed-msg');
+  /* ---------- the shared tip ---------- */
+  const tipEl = doc.createElement('div'); tipEl.className = 'ed-tip'; tipEl.setAttribute('aria-hidden', 'true'); bar.append(tipEl);
+  let tipFor = null, tipT = 0;
+  // the tip's words, one span a letter (a key cap counts as one), each a little later than the last
+  function letters(src) {
+    let i = 0; const out = doc.createDocumentFragment();
+    const walk = (node, into) => node.childNodes.forEach(c => {
+      if (c.nodeType === 3) for (const ch of c.textContent) { const sp = doc.createElement('span'); sp.className = 'ch'; sp.style.setProperty('--i', i++); sp.textContent = ch; into.append(sp); }
+      else if (c.nodeType === 1) { const cl = c.cloneNode(false); if (c.classList.contains('kbd')) { cl.textContent = c.textContent; cl.classList.add('ch'); cl.style.setProperty('--i', i++); into.append(cl); } else { into.append(cl); walk(c, cl); } }
+    });
+    walk(src, out); return out;
+  }
+  function showTip(t) {
+    clearTimeout(tipT);
+    if (state === 'review' || state === 'pr') return hideTip();
+    const src = t.querySelector('[role="tooltip"]'); if (!src) return;
+    const was = tipEl.classList.contains('on'), prevW = tipEl.offsetWidth;
+    tipEl.style.width = 'auto'; tipEl.replaceChildren(letters(src)); const w = tipEl.offsetWidth;
+    const bt = t.getBoundingClientRect(), br = bar.getBoundingClientRect();
+    const x = Math.min(Math.max(bt.left + bt.width / 2 - br.left - w / 2, 8 - br.left), innerWidth - 8 - br.left - w);
+    if (!was || reduce()) { tipEl.classList.add('jump'); tipEl.style.width = w + 'px'; tipEl.style.translate = x + 'px 0'; void tipEl.offsetWidth; tipEl.classList.remove('jump'); }
+    else { tipEl.style.width = prevW + 'px'; void tipEl.offsetWidth; tipEl.style.width = w + 'px'; tipEl.style.translate = x + 'px 0'; }
+    tipFor = t; tipEl.classList.add('on');
+  }
+  function hideTip() { clearTimeout(tipT); tipFor = null; tipEl.classList.remove('on'); }
+  const retip = t => { if (tipFor && tipFor === t) showTip(t); };
+  bar.addEventListener('pointerover', e => { const t = e.target.closest('.tip'); if (!t || !bar.contains(t) || t === tipFor) return;
+    clearTimeout(tipT); if (tipEl.classList.contains('on')) showTip(t); else tipT = setTimeout(() => showTip(t), 300); });
+  bar.addEventListener('pointerleave', () => { clearTimeout(tipT); tipT = setTimeout(hideTip, 150); });
+  bar.addEventListener('focusin', e => { const t = e.target.closest('.tip'); if (t && e.target.matches(':focus-visible')) showTip(t); });
+  bar.addEventListener('focusout', () => { if (!bar.matches(':hover')) hideTip(); });
+
+  /* a word from the editor, in the widget itself: it grows a line above the bar, then folds away */
+  let msgFor = null, msgT = 0;
+  function say(text, el) { msgFor = el || null; clearTimeout(msgT); morph(() => { msg.hidden = false; msg.querySelector('p').textContent = text; msg.querySelector('button').hidden = !el; }); msgT = setTimeout(hush, 9000); }
+  function hush() { clearTimeout(msgT); if (!msg.hidden) morph(() => { msg.hidden = true; }); }
   // the widget changes size in place: measure, change, animate between the two
   function morph(change) {
     const a = W.getBoundingClientRect(); change(); const b = W.getBoundingClientRect();
@@ -392,6 +534,7 @@
     an.onfinish = an.oncancel = () => W.classList.remove('ed-morph');
   }
   function setState(s, data) {
+    hideTip();
     morph(() => {
       state = s; panelData = data || {}; W.dataset.state = s;
       W.querySelectorAll('[data-on]').forEach(e => e.hidden = s === 'off'); W.querySelector('[data-off]').hidden = s !== 'off';
@@ -401,16 +544,16 @@
       const P = { review: renderReview, pr: renderPR, signin: renderSignin, copy: renderCopy }[s];
       panel.hidden = !P; if (P) { panel.innerHTML = ''; P(panel); panel.scrollTop = 0; }
     });
-    if (s === 'off') { finishEdit(); noteLayer(false); doc.querySelectorAll('.ed-can').forEach(e => e.classList.remove('ed-can')); doc.querySelectorAll('.ed-note').forEach(e => e.remove()); noteHosts.clear(); }
+    if (s === 'off') { finishEdit(); noteLayer(false); hush(); setPick(null, true); doc.querySelectorAll('.ed-can').forEach(e => e.classList.remove('ed-can')); doc.querySelectorAll('.ed-note,.ed-zone').forEach(e => e.remove()); noteHosts.clear(); }
     else if (!html.classList.contains('ed-ready')) { html.classList.add('ed-ready'); getPristine().then(() => { mark(); restore(); }); window.clarity && window.clarity('stop'); }
     else if (!doc.querySelector('.ed-can')) { mark(); store.notes.filter(n => n.slug === SLUG && !doc.querySelector(`.ed-note[data-id="${n.id}"]`)).forEach(n => drawNote(n)); }
   }
   function setTool(t, heard) { finishEdit(); if (heard && t !== tool) snd('select'); tool = t; html.className = html.className.replace(/\bed-t-\w+/g, '').trim() + ' ed-t-' + t;
-    W.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t))); noteLayer(t === 'note'); }
+    W.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t))); noteLayer(t === 'note'); if (t !== 'remove' && t !== 'add') setPick(null, true); else drawPick(); }
   function counts() { const n = store.changes.length + store.notes.filter(x => norm(x.text)).length;
     W.querySelectorAll('.ed-n').forEach(e => e.textContent = n ? String(n) : '');
     const s = W.querySelector('.ed-saved'); s.classList.remove('pulse'); void s.offsetWidth; s.classList.add('pulse');
-    W.querySelector('[data-saved]').textContent = n ? `${store.changes.length} change${store.changes.length === 1 ? '' : 's'}${store.notes.length ? `, ${store.notes.filter(x => norm(x.text)).length} notes` : ''} saved on this device` : 'Nothing changed yet';
+    W.querySelector('[data-saved]').textContent = n ? `${store.changes.length} change${store.changes.length === 1 ? '' : 's'}${store.notes.length ? `, ${store.notes.filter(x => norm(x.text)).length} notes` : ''} saved on this device` : 'Nothing changed yet'; W.querySelector('[data-saved]').insertAdjacentHTML('beforeend', `<span class="ed-keys"><span class="kbd">${CMD}Z</span> undo <span class="kbd">${MAC ? '⇧⌘Z' : 'Ctrl Y'}</span> redo</span>`);
     if (state === 'review') { const t = panel.scrollTop; panel.innerHTML = ''; renderReview(panel); panel.scrollTop = t; } }
   function mark() {
     scopeAll(BLOCK + ',' + TEXT).forEach(e => { if (!inSkip(e) && !e.closest('.d-stage')) e.classList.add('ed-can'); });
@@ -425,7 +568,25 @@
         if (!el || !p || (c.type === 'text' ? p.innerHTML : p.outerHTML) !== c.before) { c.stale = true; continue; } delete c.stale;
         if (c.type === 'text') { el.innerHTML = c.after; el.classList.add('ed-changed'); } else if (c.type === 'remove') el.classList.add('ed-gone'); else placeNew(el, c); } }
     store.notes.filter(n => n.slug === SLUG).forEach(n => drawNote(n)); save();
+    clearTimeout(cT); lastSnap = JSON.stringify(store); // what was saved before is where undo starts, not a step
   }
+
+  function applySnap(json) {
+    clearTimeout(cT);
+    if (editing) { editing.removeAttribute('contenteditable'); editing = null; }
+    mine().slice().reverse().forEach(undoLive);          // this page back to as built
+    store = JSON.parse(json);
+    for (const c of mine()) {                              // then the snapshot laid on it
+      const el = liveFor(c.tag, c.ord); if (!el || c.stale) continue;
+      if (c.type === 'text') { el.innerHTML = c.after; el.classList.add('ed-changed'); } else if (c.type === 'remove') el.classList.add('ed-gone'); else placeNew(el, c);
+    }
+    doc.querySelectorAll('.ed-note,.ed-zone').forEach(e => e.remove()); noteHosts.clear();
+    store.notes.filter(n => n.slug === SLUG).forEach(n => drawNote(n));
+    ls.set(KEY, JSON.stringify(store)); lastSnap = json; counts(); paintUndo(); drawPick();
+  }
+  function undo() { commit(); if (!past.length) return say('Nothing to undo.'); future.push(lastSnap); applySnap(past.pop()); snd('undo'); }
+  function redo() { commit(); if (!future.length) return say('Nothing to redo.'); past.push(lastSnap); applySnap(future.pop()); snd('expand'); }
+  function paintUndo() { const t = W.querySelector('[data-saved]'); if (t && !t.querySelector('.ed-keys')) t.insertAdjacentHTML('beforeend', `<span class="ed-keys"><span class="kbd">${CMD}Z</span> undo <span class="kbd">${MAC ? '⇧⌘Z' : 'Ctrl Y'}</span> redo</span>`); }
 
   /* ---------- panel states ---------- */
   const pageName = s => s === 'index' ? 'Introduction' : s.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
@@ -438,7 +599,7 @@
         c.type === 'text' ? `<small><span class="was">${esc(c.was.slice(0, 140))}</span></small><small class="now">${esc(strip(c.after).slice(0, 200))}</small>` :
         c.type === 'remove' ? `<small class="was">${esc(c.was.slice(0, 160))}</small>` : `<small class="now">${esc(strip(c.after).slice(0, 200))}</small><small>after "${esc(c.was.slice(0, 60))}"</small>`}${c.stale ? '<small class="ed-err">The page changed since. Claude will place this one by hand.</small>' : ''}</div>
         <div class="acts">${c.slug !== SLUG ? `<a class="btn btn-quiet btn-icon btn-sm" href="${c.url || root + (c.slug === 'index' ? '' : c.slug + '/')}" aria-label="Open ${esc(pageName(c.slug))}">${icon('arrow-up-right')}</a>` : ''}<button type="button" class="btn btn-quiet btn-icon btn-sm" data-undo="${c.id}" aria-label="Undo">${icon('arrow-counter-clockwise')}</button></div></li>`).join('')}</ul>` : '') +
-      (notes.length ? `<ul class="ed-list">${notes.map(n => `<li>${icon('note-pencil')}<div><b>${esc(pageName(n.slug))} · under "${esc(n.near)}"</b><small class="now">${esc(n.text)}</small></div><div class="acts"></div></li>`).join('')}</ul>` : '');
+      (notes.length ? `<ul class="ed-list">${notes.map(n => `<li>${icon('chat-circle')}<div><b>${esc(pageName(n.slug))} · under "${esc(n.near)}"</b><small class="now">${esc(n.text)}</small></div><div class="acts"></div></li>`).join('')}</ul>` : '');
   }
   function renderCopy(p) { p.innerHTML = `<div class="ed-head"><h2>Copy this</h2></div><p>The browser did not allow copying. Select the text and copy it.</p><textarea readonly>${esc(panelData.text || '')}</textarea>`; }
   function tokenForm(p, title, lead, go) {
@@ -474,7 +635,7 @@
     const txt = `Copy edits for ${CFG.site} (${b.changes.length} changes, ${b.notes.length} notes). Apply them to the page files with scripts/apply-edits.mjs, do the notes by hand, build, check and open a PR.\n\n` +
       b.changes.map((c, i) => `${i + 1}. ${line(c)}`).join('\n') + (b.notes.length ? '\n\nNotes:\n' + b.notes.map(n => `- ${n.slug}, under "${n.near}": ${n.text}`).join('\n') : '') + '\n\n```json\n' + JSON.stringify(b) + '\n```\n';
     const tip = btn.parentElement.querySelector('[role="tooltip"]');
-    const ok = () => { snd('copy'); btn.innerHTML = icon('check'); tip.textContent = 'Copied for Claude'; setTimeout(() => { btn.innerHTML = icon('copy'); tip.textContent = 'Copy for Claude'; }, 1800); };
+    const ok = () => { snd('copy'); btn.innerHTML = icon('check'); tip.textContent = 'Copied for Claude'; retip(tip.parentElement); setTimeout(() => { btn.innerHTML = icon('copy'); tip.textContent = 'Copy for Claude'; retip(tip.parentElement); }, 1800); };
     navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt).then(ok, () => setState('copy', { text: txt })) : setState('copy', { text: txt });
   }
   let lastHeaders = null;
@@ -520,12 +681,13 @@
     if (act === 'review') snd(state === 'review' ? 'collapse' : 'expand'), setState(state === 'review' ? 'bar' : 'review');
     if (act === 'pr') snd(state === 'pr' ? 'collapse' : 'expand'), setState(state === 'pr' ? 'bar' : 'pr', { run: true });
     if (act === 'copy') copyForClaude(b);
-    if (b.dataset.undo) { const c = store.changes.find(q => q.id === b.dataset.undo); if (c) { store.changes.splice(store.changes.indexOf(c), 1); undoLive(c); save(); snd('undo'); } }
-    if (x === 'clear') { if (b.dataset.sure) { snd('delete'); store.changes.slice().forEach(undoLive); store = { v: 1, changes: [], notes: [] }; doc.querySelectorAll('.ed-note').forEach(n => n.remove()); save(); } else { b.dataset.sure = '1'; b.textContent = 'Clear all? Click again'; b.classList.add('btn-primary'); } }
+    if (b.dataset.undo) { const c = store.changes.find(q => q.id === b.dataset.undo); if (c) { store.changes.splice(store.changes.indexOf(c), 1); undoLive(c); save(); commit(); snd('undo'); } }
+    if (x === 'clear') { if (b.dataset.sure) { snd('delete'); store.changes.slice().forEach(undoLive); store = { v: 1, changes: [], notes: [] }; doc.querySelectorAll('.ed-note,.ed-zone').forEach(n => n.remove()); noteHosts.clear(); save(); } else { b.dataset.sure = '1'; b.textContent = 'Clear all? Click again'; b.classList.add('btn-primary'); } }
     if (x === 'forget') { forget(); counts(); }
     if (x === 'keep') { snd('collapse'); setState('bar'); }
-    if (x === 'wipe') { snd('delete'); store.changes.slice().forEach(undoLive); store = { v: 1, changes: [], notes: [] }; doc.querySelectorAll('.ed-note').forEach(n => n.remove()); save(); setState('bar'); }
+    if (x === 'wipe') { snd('delete'); store.changes.slice().forEach(undoLive); store = { v: 1, changes: [], notes: [] }; doc.querySelectorAll('.ed-note,.ed-zone').forEach(n => n.remove()); noteHosts.clear(); save(); setState('bar'); }
     if (x === 'retry') setState('pr', { run: true });
+    if (x === 'msgnote' && msgFor) { const r = msgFor.getBoundingClientRect(), q = norm(msgFor.textContent); hush(); newNote(r.left + scrollX, r.top + scrollY, r.width, r.height, q ? `On “${q.length > 90 ? q.slice(0, 88).trim() + '…' : q}”: ` : ''); }
   });
   function forget() { token = null; ls.del('hr-edit-token'); }
   function undoLive(c) { if (c.slug !== SLUG || !pristine) return;
@@ -539,18 +701,39 @@
     if (t.closest('[contenteditable="true"]')) return;
     if (e.target.closest('a,button,summary,label,input,select,textarea,[role="tab"],[role="switch"]') || t.closest('a,button,summary,label')) e.preventDefault();
     if (tool === 'text') { const el = textTarget(t); if (el) { e.preventDefault(); e.stopPropagation(); startEdit(el); } else finishEdit(); }
-    else if (tool === 'remove') { const el = t.closest(BLOCK + ',' + TEXT); if (el && !inSkip(el) && el !== a) { e.preventDefault(); e.stopPropagation(); toggleRemove(el); } }
-    else if (tool === 'add') { const el = t.closest(TEXT + ',figure,table,.d-ex'); if (el && !inSkip(el)) { e.preventDefault(); e.stopPropagation(); addAfter(el.closest('li') ? el.closest('ul,ol') : el); } }
+    else if (tool === 'remove' || tool === 'add') { const el = pickEl && pickEl.contains(t) ? pickEl : blockAt(t); if (el) { e.preventDefault(); e.stopPropagation(); if (el !== pickEl) setPick(el, true); applyPick(); } }
   }, true);
   let hov = null;
   doc.addEventListener('pointerover', e => { if (state === 'off' || tool !== 'text') return; const el = textTarget(visibleAt(e.target, e.clientX, e.clientY)); const t = el && el.closest('.d-stage') ? el : null;
     if (hov && hov !== t) hov.classList.remove('ed-hov'); hov = t; t && t.classList.add('ed-hov'); });
   doc.addEventListener('pointerdown', e => { if (editing && !editing.contains(visibleAt(e.target, e.clientX, e.clientY))) finishEdit(); }, true);
+  let pickRaf = 0, lastPt = null;
+  doc.addEventListener('pointermove', e => {
+    if (state === 'off' || state === 'signin' || (tool !== 'remove' && tool !== 'add')) return; lastPt = e; if (pickRaf) return;
+    pickRaf = requestAnimationFrame(() => { pickRaf = 0; const ev = lastPt;
+      if (ev.target.closest && ev.target.closest('.ed-host,.ed-notes,.ed-note')) return setPick(null, true);
+      const b = blockAt(visibleAt(ev.target, ev.clientX, ev.clientY)); if (b !== pickStack[0]) setPick(b, true); });
+  }, { passive: true });
+  doc.addEventListener('focusin', e => { if (state !== 'bar' || (tool !== 'remove' && tool !== 'add') || (e.target.closest && e.target.closest('.ed-host,.ed-note'))) return; const b = blockAt(e.target); if (b) setPick(b, true); });
+  addEventListener('scroll', drawPick, { passive: true }); addEventListener('resize', drawPick);
   doc.addEventListener('keydown', e0 => { const e = { key: e0.key, metaKey: e0.metaKey, ctrlKey: e0.ctrlKey, altKey: e0.altKey, shiftKey: e0.shiftKey, target: (e0.composedPath && e0.composedPath()[0]) || e0.target, preventDefault: () => e0.preventDefault() };
     if (editing) { if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)) { e.preventDefault(); const el = editing; finishEdit(); el.blur(); } return; }
+    // undo / redo, unless a field has the focus: then the field's own undo answers
+    if (state !== 'off' && state !== 'signin' && (e.metaKey || e.ctrlKey) && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName || '') && !e.target.isContentEditable) {
+      const k = e.key.toLowerCase();
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+      if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redo(); return; }
+    }
     if (state === 'off' || state === 'signin' || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || '')) || e.target.isContentEditable) return;
-    const k = { t: 'text', r: 'remove', a: 'add', n: 'note' }[e.key.toLowerCase()]; if (k) { e.preventDefault(); setTool(k, true); }
-    if (e.key === 'Enter' && tool === 'note' && state === 'bar') { e.preventDefault(); newNote(scrollX + innerWidth / 2 - 160, scrollY + innerHeight * .3, 320, 200); return; }
+    if (e.key === 'Escape' && !msg.hidden) { e.preventDefault(); hush(); return; }
+    if ((tool === 'remove' || tool === 'add') && state === 'bar' && pickEl && !(e.target.closest && e.target.closest('.ed-host,.ed-note'))) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); const u = upOf(pickEl); if (u) { pickStack.push(u); setPick(u); } return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (pickStack.length > 1) { pickStack.pop(); setPick(pickStack[pickStack.length - 1]); } return; }
+      if (e.key === 'Enter') { e.preventDefault(); applyPick(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); setPick(null, true); return; }
+    }
+    const k = { t: 'text', r: 'remove', a: 'add', c: 'note' }[e.key.toLowerCase()]; if (k) { e.preventDefault(); setTool(k, true); }
+    if (e.key === 'Enter' && tool === 'note' && state === 'bar') { e.preventDefault(); newNote(scrollX + innerWidth * .2, scrollY + innerHeight * .3, innerWidth * .3, 96); return; }
     if (e.key === 'Escape') { e.preventDefault(); snd(state === 'bar' ? 'close' : 'collapse'); state === 'bar' ? setState('off') : setState('bar'); }
   });
   doc.addEventListener('focusout', e => { if (editing && e.target === editing) setTimeout(() => { if (editing && doc.activeElement !== editing) finishEdit(); }, 0); });
@@ -558,7 +741,7 @@
 
   /* ---------- start ---------- */
   function boot() {
-    if (!roots().length) return; SR.append(W); doc.body.append(host); counts(); setTool('text');
+    if (!roots().length) return; SR.append(W); doc.body.append(host, pickBox); counts(); setTool('text');
     const wants = /(^|[#&?])edit($|[&=])/.test(location.hash + location.search);
     if (wants && location.hash === '#edit') history.replaceState(null, '', location.pathname + location.search);
     if (!ls.get(UNLOCK)) setState(wants ? 'signin' : 'off');
