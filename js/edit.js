@@ -131,6 +131,11 @@
   .ed{position:fixed;left:0;right:0;bottom:max(var(--s-4),env(safe-area-inset-bottom,0px));margin-inline:auto;width:fit-content;max-width:calc(100vw - 2 * var(--s-4));z-index:2147483000;
     display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);font-family:var(--sans);font-size:var(--t-ui)}
   .ed.ed-morph{overflow:hidden}
+  /* words the bar would hide (the caret, a pinned stage's text): it moves to the top of the screen */
+  .ed.up{bottom:auto;top:max(var(--s-4),env(safe-area-inset-top,0px))}
+  .ed.up .ed-tip{bottom:auto;top:calc(100% + 8px)}
+  /* a drag that began on the page passes under the bar, to the words the bar covers */
+  .ed.thru{pointer-events:none}
   .ed[data-state="off"]{border-radius:var(--r-pill)}
   .ed [hidden]{display:none!important}
   .ed[data-state="signin"] .ed-bar [data-on]:not([data-keep]){display:none!important}
@@ -216,7 +221,7 @@
   // the live page and the page as built are matched by order, so both lists filter by the same static rule
   const skipSel = el => !!el.closest(SKIP);
   const list = (scope, tag) => [...scope.querySelectorAll(tag)].filter(e => !skipSel(e));
-  const liveList = tag => scopeAll(tag).filter(e => !skipSel(e));
+  const liveList = tag => scopeAll(tag).filter(e => !skipSel(e) && !own(e)); // paragraphs added here are not in the page file
   const tagOf = el => el.tagName.toLowerCase() + (el.classList.contains('d-lede') ? '.d-lede' : '');
   /* any site: an element is its path from <body> - a unique id, or its tag and place among the
      same tags beside it (the editor's own new paragraphs not counted) */
@@ -267,13 +272,17 @@
   const kindOf = el => el.matches('.d-head h1') ? 'h1' : el.matches('.d-lede') ? 'lede' : '';
   const mine = () => store.changes.filter(c => c.slug === SLUG);
   const find = (type, tag, ord) => store.changes.find(c => c.slug === SLUG && c.type === type && c.tag === tag && c.ord === ord);
+  // words of its own: bare text, or text it made bold or italic
+  const ownWords = e => [...e.childNodes].some(n => n.textContent.trim() && (n.nodeType === 3 || (n.nodeType === 1 && n.matches('strong,em'))));
   // what a click in Text mode edits: a text block, or inside demos the nearest element that holds words itself
   function textTarget(t) {
     const a = rootOf(t); if (!a || inSkip(t)) return null;
     const b = t.closest(TEXT); if (b && !b.closest('.d-stage')) return b;
     for (let e = t; e && e !== a; e = e.parentElement) {
       if (e.closest('svg')) continue;
-      if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return e;
+      // bold or italic inside a label is part of that label, not a block of its own
+      if (e.matches('strong,em') && e.parentElement !== a && !e.parentElement.querySelector('div,ul,ol,table,figure,' + TEXT)) continue;
+      if (ownWords(e)) return e;
     }
     return b;
   }
@@ -284,9 +293,20 @@
     for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < .05) return false; }
     return true;
   }
+  /* a box that draws nothing where the pointer is - an empty positioned layer laid over a column
+     (a callout gutter over captions) - is not what anyone means to click: what shows through is */
+  const DRAWN = 'img,video,canvas,svg,picture,iframe,input,textarea,select,button';
+  function paints(e, x, y) {
+    if (e.matches(DRAWN)) return true;
+    const cs = getComputedStyle(e);
+    if (cs.backgroundImage !== 'none' || !/rgba\([^)]*,\s*0\)|transparent/.test(cs.backgroundColor)) return true;
+    if (!ownWords(e)) return false;
+    const b = e.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; // its own words, line gaps included
+  }
   function visibleAt(t, x, y) {
-    if (!t || seen(t)) return t;
-    return (doc.elementsFromPoint(x, y) || []).find(e => !e.closest('.ed-host,.ed-notes,.ed-draw') && inScope(e) && seen(e)) || null;
+    if (!t || (seen(t) && paints(t, x, y))) return t;
+    const all = (doc.elementsFromPoint(x, y) || []).filter(e => !e.closest('.ed-host,.ed-notes,.ed-draw') && inScope(e) && seen(e));
+    return all.find(e => !e.contains(t) && paints(e, x, y)) || (seen(t) ? t : all[0] || null);
   }
 
   /* ---------- text, remove, add ---------- */
@@ -313,24 +333,29 @@
     inp.addEventListener('blur', () => done(true)); addEventListener('scroll', onScroll, { passive: true });
   }
   // pt: where the click landed - the caret goes there, not to the start of the block
-  function startEdit(el, pt) {
+  // pt: where the click landed; from: where the press began, when the pointer was dragged - that span is selected
+  function startEdit(el, pt, from) {
     if (editing === el) return;
     const box = el.closest('button,summary,label,select'); if (box && inScope(box)) return inlineEdit(el.closest('button,summary,label') || el);
     finishEdit();
-    const pr = pairFor(el); if (scripted(el, pr)) return refuse(el, 'this text');
-    const ch = find('text', pr.tag, pr.ord);
-    if (ch) el.innerHTML = ch.after; else if (!ANY) el.innerHTML = pr.p.innerHTML; // on any site the page's own nodes stay, listeners and all
-    el.contentEditable = 'true'; el.spellcheck = true; editing = el; el.__pair = pr; el.focus({ preventScroll: true });
+    if (own(el)) { el.contentEditable = 'true'; el.spellcheck = true; editing = el; el.focus({ preventScroll: true }); } // a paragraph added here: its words are the change itself
+    else {
+      const pr = pairFor(el); if (scripted(el, pr)) return refuse(el, 'this text');
+      const ch = find('text', pr.tag, pr.ord);
+      if (ch) el.innerHTML = ch.after; else if (!ANY) el.innerHTML = pr.p.innerHTML; // on any site the page's own nodes stay, listeners and all
+      el.contentEditable = 'true'; el.spellcheck = true; editing = el; el.__pair = pr; el.focus({ preventScroll: true });
+    }
+    if (pt && from && Math.hypot(from.x - pt.clientX, from.y - pt.clientY) > 4) { const a = rangeAt(el, from.x, from.y), b = rangeAt(el, pt.clientX, pt.clientY); if (a && b) return getSelection().setBaseAndExtent(a.startContainer, a.startOffset, b.startContainer, b.startOffset); }
     if (pt) caretAt(el, pt.clientX, pt.clientY);
   }
-  function caretAt(el, x, y) {
+  function caretAt(el, x, y) { const r = rangeAt(el, x, y); if (!r) return; r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function rangeAt(el, x, y) {
     let r = null;
     if (doc.caretRangeFromPoint) r = doc.caretRangeFromPoint(x, y);
     else if (doc.caretPositionFromPoint) { const c = doc.caretPositionFromPoint(x, y); if (c) { r = doc.createRange(); r.setStart(c.offsetNode, c.offset); } }
     // stacked blocks (cross-fading notes) can hand back a caret in a faded one: then find it in this block's own words
     if (!r || !el.contains(r.startContainer)) r = caretIn(el, x, y);
-    if (!r) return;
-    r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    return r;
   }
   function caretIn(el, x, y) {
     const w = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT), probe = doc.createRange(); let best = null, bd = Infinity;
@@ -343,7 +368,7 @@
     const r = doc.createRange(); r.setStart(best[0], best[1]); return r;
   }
   function finishEdit() {
-    const el = editing; if (!el) return; editing = null; el.removeAttribute('contenteditable');
+    const el = editing; if (!el) return; editing = null; el.removeAttribute('contenteditable'); dodgeSoon();
     if (el.classList.contains('ed-new')) { const c = store.changes.find(x => x.id === el.dataset.edId); if (c) { c.after = '<p>' + clean(el.innerHTML) + '</p>'; if (!norm(el.textContent)) { store.changes.splice(store.changes.indexOf(c), 1); el.remove(); } save(); commit(); } return; }
     const pr = el.__pair, after = clean(el.innerHTML), base = clean(pr.p.innerHTML), ch = find('text', pr.tag, pr.ord);
     if (/<(b|i)[\s>]|<span style="font-(weight|style)/.test(el.innerHTML)) el.innerHTML = after; // what is seen is what is saved: strong and em
@@ -511,10 +536,12 @@
   }
   function nudge(el, dx, dy) { const [tx, ty] = curT(el), x = tx + dx, y = ty + dy; setStyle(el, { translate: x || y ? `${px(x)} ${px(y)}` : null }); drawSel(); }
   // walking the page as a tree: into the first child, out to the parent, across to a sibling
-  function childOf(el) { for (const c of el.querySelectorAll('*')) { if (c.ownerSVGElement) continue; if (movable(c) && moveTarget(c) === c) return c; } return null; }
+  // stacked, faded-out blocks (the other notes of a walk-through) are skipped: only what is seen is picked
+  function childOf(el) { for (const c of el.querySelectorAll('*')) { if (c.ownerSVGElement) continue; if (movable(c) && moveTarget(c) === c && seen(c)) return c; } return null; }
   function parentOf(el) { for (let e = el.parentElement; e; e = e.parentElement) { const r = rootOf(e); if (!r || e === r) return null; if (movable(e) && (isBlock(e) || e.matches(MEDIA))) return e; } return null; }
-  function siblingOf(el, d) { const p = el.parentElement; if (!p) return null; const sib = [...p.children].filter(c => c === el || (movable(c) && (isBlock(c) || c.matches(MEDIA)))); const i = sib.indexOf(el); return sib[(i + d + sib.length) % sib.length]; }
-  function selectBy(el) { if (!el) return; setSel(el); snd('select'); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); drawSel(); }
+  function siblingOf(el, d) { const p = el.parentElement; if (!p) return null; const sib = [...p.children].filter(c => c === el || (movable(c) && seen(c) && (isBlock(c) || c.matches(MEDIA)))); const i = sib.indexOf(el); return sib[(i + d + sib.length) % sib.length]; }
+  // the page scrolls only for a block off screen: one inside a pinned stage is already in view, and scrolling to it would jump
+  function selectBy(el) { if (!el) return; setSel(el); snd('select'); const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); drawSel(); }
   addEventListener('pointerdown', e => {
     if (!isMove() || e.button !== 0) return;
     const path = e.composedPath ? e.composedPath() : [e.target];
@@ -594,6 +621,33 @@
   const firstWords = t => { const w = norm(t); return w.length > 60 ? w.slice(0, 58).trim() + '…' : w; };
   const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), MOD = MAC ? '⌥' : 'Alt', CMD = MAC ? '⌘' : 'Ctrl ';
   const CARD = { w: 236, h: 120 };
+  /* what a note is on: the largest block inside its boundary that holds the boundary's centre (or the
+     smallest one there, when the boundary is drawn inside a block). Its words go with the note, so the
+     agent knows the block. A block that is pinned (a walk-through's stage, a sticky panel) carries the
+     note: it rides along while the block is pinned, and is out of sight while the block is. */
+  const pinnedIn = el => { const r = rootOf(el); for (let e = el; e && e !== r; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'sticky' || p === 'fixed') return true; } return false; };
+  function anchorAt(x, y, w, h) { // the boundary in screen coordinates
+    const hits = (doc.elementsFromPoint(x + w / 2, y + h / 2) || []).filter(e => !e.closest('.ed-host,.ed-notes,.ed-note,.ed-draw,.ed-box,.ed-sel,.ed-hb,.ed-pick') && inScope(e) && seen(e));
+    let b = null; for (const e of hits) { b = blockAt(e); if (b) break; } if (!b) return null;
+    for (let u = upOf(b); u; u = upOf(u)) { const q = u.getBoundingClientRect(); if (q.left >= x - 24 && q.top >= y - 24 && q.right <= x + w + 24 && q.bottom <= y + h + 24) b = u; else break; }
+    return b;
+  }
+  // a block's words as written in the page (not as styled: no capitals from CSS), a space between its blocks
+  function wordsIn(el) { const w = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT); let out = '', last = null;
+    for (let t = w.nextNode(); t; t = w.nextNode()) { let b = t.parentElement; while (b !== el && getComputedStyle(b).display === 'inline') b = b.parentElement; out += (last && b !== last ? ' ' : '') + t.textContent; last = b; }
+    return norm(out); }
+  const pinEls = new Map();
+  function pinEl(n) { if (!n.pin) return null; let e = pinEls.get(n.id); if (!e || !e.isConnected) { e = liveFor(n.pin.tag, n.pin.ord); if (e) pinEls.set(n.id, e); } return e; }
+  // where the note's boundary is now, in page coordinates, and whether its block is in sight
+  function posOf(n) {
+    const e = pinEl(n); if (!e) return { x: n.x, y: n.y, shown: true };
+    const r = e.getBoundingClientRect(); return { x: Math.round(r.left + scrollX + n.pin.ox), y: Math.round(r.top + scrollY + n.pin.oy), shown: seen(e) && r.bottom > 0 && r.top < innerHeight };
+  }
+  function moveNote(n, x, y) { const e = pinEl(n); n.x = Math.max(0, x); n.y = Math.max(0, y); if (e) { const r = e.getBoundingClientRect(); n.pin.ox = n.x - Math.round(r.left + scrollX); n.pin.oy = n.y - Math.round(r.top + scrollY); } }
+  const placers = new Set(); let placeRaf = 0, placeT = 0;
+  const replace = () => { if (!placers.size) return; if (!placeRaf) placeRaf = requestAnimationFrame(() => { placeRaf = 0; placers.forEach(f => f()); });
+    clearTimeout(placeT); placeT = setTimeout(() => placers.forEach(f => f()), 650); }; // once the cross-fades have settled
+  addEventListener('scroll', replace, { passive: true }); addEventListener('resize', replace);
   // a note is a thread; its text is the thread in words, for review, copy and the pull request
   const threadOf = n => { if (!n.thread) n.thread = norm(n.text) ? [{ text: n.text, at: n.at || Date.now() }] : []; return n.thread; };
   const wordsOf = n => threadOf(n).map((m, i) => (i ? '↳ ' : '') + m.text).join('\n');
@@ -601,9 +655,9 @@
   const ago = t => { const s = (Date.now() - t) / 1e3; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm' : s < 86400 ? Math.round(s / 3600) + 'h' : Math.round(s / 86400) + 'd'; };
   // where the card sits against its boundary: beside it if there is room, else tucked inside its corner
   function cardSpot(n) {
-    const W = doc.documentElement.clientWidth;
-    if (n.x + n.w + 12 + n.cw <= W - 8) return [n.w + 12, 0];
-    if (n.x - n.cw - 12 >= 8) return [-n.cw - 12, 0];
+    const W = doc.documentElement.clientWidth, x = posOf(n).x;
+    if (x + n.w + 12 + n.cw <= W - 8) return [n.w + 12, 0];
+    if (x - n.cw - 12 >= 8) return [-n.cw - 12, 0];
     return [Math.max(0, n.w - n.cw - 8), 8];
   }
   function drawNote(n, open) {
@@ -632,11 +686,15 @@
     ta.value = n.draft || '';
     let morphing = false;
     const place = () => {
-      Object.assign(zone.style, { left: n.x + 'px', top: n.y + 'px', width: n.w + 'px', height: n.h + 'px' });
-      Object.assign(card.style, { left: n.x + n.dx + 'px', top: n.y + n.dy + 'px', width: n.cw + 'px' });
-      dot.style.left = n.x + n.w + 'px'; dot.style.top = n.y + 'px';
-      Object.assign(tip.style, { left: n.x + n.w - 14 + 'px', top: n.y - 14 + 'px', width: '28px', height: '28px' });
+      if (!el.isConnected && placed) return placers.delete(place);
+      const P = posOf(n), vis = P.shown || (!card.hidden && sr.activeElement) ? '' : 'hidden'; // an open note being written stays in sight
+      el.style.visibility = zone.style.visibility = vis;
+      Object.assign(zone.style, { left: P.x + 'px', top: P.y + 'px', width: n.w + 'px', height: n.h + 'px' });
+      Object.assign(card.style, { left: P.x + n.dx + 'px', top: P.y + n.dy + 'px', width: n.cw + 'px' });
+      dot.style.left = P.x + n.w + 'px'; dot.style.top = P.y + 'px';
+      Object.assign(tip.style, { left: P.x + n.w - 14 + 'px', top: P.y - 14 + 'px', width: '28px', height: '28px' });
     };
+    let placed = false; if (n.pin) placers.add(place);
     const paintDot = () => {
       const t = T.length ? firstWords(T[0].text) + (T.length > 1 ? ` · ${T.length - 1} more` : '') : 'Empty comment';
       sr.querySelector('#t').textContent = (n.resolved ? 'Resolved: ' : '') + t;
@@ -654,7 +712,7 @@
     // one shape changing state: the card shrinks into the dot, and grows back out of it
     const toDot = done => {
       if (reduce() || !card.animate) { card.hidden = true; dot.hidden = false; return done && done(); }
-      const c = card.getBoundingClientRect(), d = { x: n.x + n.w - scrollX, y: n.y - scrollY }, s = 28 / Math.max(c.width, 1);
+      const P = posOf(n), c = card.getBoundingClientRect(), d = { x: P.x + n.w - scrollX, y: P.y - scrollY }, s = 28 / Math.max(c.width, 1);
       morphing = true;
       const an = card.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${d.x - c.left - 14}px,${d.y - c.top - 14}px) scale(${s})`, opacity: 0 }], { duration: 200, easing: 'cubic-bezier(.4,0,.2,1)' });
       an.onfinish = an.oncancel = () => { morphing = false; card.hidden = true; dot.hidden = false; done && done(); };
@@ -662,14 +720,14 @@
     const fromDot = () => {
       dot.hidden = true; card.hidden = false;
       if (reduce() || !card.animate) return;
-      const c = card.getBoundingClientRect(), d = { x: n.x + n.w - scrollX, y: n.y - scrollY }, s = 28 / Math.max(c.width, 1);
+      const P = posOf(n), c = card.getBoundingClientRect(), d = { x: P.x + n.w - scrollX, y: P.y - scrollY }, s = 28 / Math.max(c.width, 1);
       morphing = true;
       const an = card.animate([{ transform: `translate(${d.x - c.left - 14}px,${d.y - c.top - 14}px) scale(${s})`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
       an.onfinish = an.oncancel = () => { morphing = false; };
     };
     const focusReply = () => { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); };
     const openNote = () => { if (!card.hidden) return; n.closed = false; save(); showZone(true); paint(); fromDot(); grow(); snd('expand'); focusReply(); };
-    const remove = () => { store.notes.splice(store.notes.indexOf(n), 1); noteHosts.delete(el); zone.remove(); el.remove(); save(); commit(); snd('delete'); };
+    const remove = () => { store.notes.splice(store.notes.indexOf(n), 1); noteHosts.delete(el); placers.delete(place); zone.remove(); el.remove(); save(); commit(); snd('delete'); };
     const send = () => {
       const t = ta.value.trim(); if (!t) return false;
       T.push({ text: t, at: Date.now() }); n.resolved = false; ta.value = ''; n.draft = ''; grow();
@@ -707,7 +765,7 @@
     const step = e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; return k ? k.map(v => v * (e.shiftKey ? 40 : 8)) : null; };
     dot.addEventListener('keydown', e => {
       const k = step(e);
-      if (k) { e.preventDefault(); e.stopPropagation(); n.x = Math.max(0, n.x + k[0]); n.y = Math.max(0, n.y + k[1]); place(); save(); return; }
+      if (k) { e.preventDefault(); e.stopPropagation(); const P = posOf(n); moveNote(n, P.x + k[0], P.y + k[1]); place(); save(); return; }
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); remove(); return; }
       if (e.key === 'Escape') e.stopPropagation();
     });
@@ -717,16 +775,16 @@
     const drag = (target, whole) => target.addEventListener('pointerdown', e => {
       if (e.button !== 0 || (!whole && e.target.closest('textarea,button,[contenteditable]'))) return;
       const r = card.getBoundingClientRect(); if (!whole && e.clientX > r.right - 16 && e.clientY > r.bottom - 16) return; // the resize corner
-      const x0 = e.pageX, y0 = e.pageY, a = whole ? [n.x, n.y] : [n.dx, n.dy]; let moved = false;
+      const x0 = e.pageX, y0 = e.pageY, P = posOf(n), a = whole ? [P.x, P.y] : [n.dx, n.dy]; let moved = false;
       const mv = ev => { const dx = ev.pageX - x0, dy = ev.pageY - y0; if (!moved && Math.hypot(dx, dy) < 4) return; if (!moved) card.classList.add('grabbing'); moved = true;
-        if (whole) { n.x = Math.max(0, a[0] + dx); n.y = Math.max(0, a[1] + dy); } else { n.dx = a[0] + dx; n.dy = a[1] + dy; } place(); };
+        if (whole) moveNote(n, a[0] + dx, a[1] + dy); else { n.dx = a[0] + dx; n.dy = a[1] + dy; } place(); };
       const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); card.classList.remove('grabbing'); if (moved) { n.near = headingAbove(n.y); save(); target.__moved = true; setTimeout(() => { target.__moved = false; }, 0); } };
       addEventListener('pointermove', mv); addEventListener('pointerup', up);
     });
     drag(card, false); drag(dot, true);
     dot.addEventListener('click', () => { if (!dot.__moved) openNote(); });
     new ResizeObserver(() => { if (card.hidden || morphing || !el.isConnected) return; const w = Math.round(card.offsetWidth); if (Math.abs(w - n.cw) > 1) { n.cw = w; save(); } }).observe(card);
-    paint(); place();
+    paint(); place(); placed = true;
     const isOpen = open || !n.closed || !T.length;
     dot.hidden = isOpen; card.hidden = !isOpen; showZone(isOpen);
     noteHosts.add(el); notesLayer().append(zone, el);
@@ -736,6 +794,9 @@
   // a new note: the boundary is what was marked; the card is a sticky note beside it, its reply line ready
   function newNote(x, y, w, h, text = '') {
     const n = { id: uid(), slug: SLUG, src: SRC, pg: 1, x: Math.round(x), y: Math.round(y), w: Math.round(Math.max(24, w || 0)), h: Math.round(Math.max(24, h || 0)), cw: CARD.w, thread: [], draft: text, text: '', near: headingAbove(y), at: Date.now() };
+    const b = anchorAt(n.x - scrollX, n.y - scrollY, n.w, n.h);
+    if (b) { n.on = b.matches(MEDIA) || b.tagName === 'PICTURE' ? what(b) : firstWords(wordsIn(b));
+      const pr = pinnedIn(b) && (pairFor(b) || pairAny(b)); if (pr) { const r = b.getBoundingClientRect(); n.pin = { tag: pr.tag, ord: pr.ord, ox: n.x - Math.round(r.left + scrollX), oy: n.y - Math.round(r.top + scrollY) }; pinEls.set(n.id, b); } }
     [n.dx, n.dy] = cardSpot(n);
     store.notes.push(n); save(); snd('press'); setTool('text'); drawNote(n, true); return n;
   }
@@ -814,6 +875,7 @@
     hideTip();
     morph(() => {
       state = s; panelData = data || {}; W.dataset.state = s;
+      dodgeSoon();
       W.querySelectorAll('[data-on]').forEach(e => e.hidden = s === 'off'); W.querySelector('[data-off]').hidden = s !== 'off';
       html.classList.toggle('ed-on', s !== 'off'); ls.set('hr-edit-on', s === 'off' ? '0' : '1');
       W.querySelector('[data-act="review"]').setAttribute('aria-expanded', String(s === 'review'));
@@ -821,7 +883,7 @@
       const P = { review: renderReview, pr: renderPR, signin: renderSignin, copy: renderCopy }[s];
       panel.hidden = !P; if (P) { panel.innerHTML = ''; P(panel); panel.scrollTop = 0; }
     });
-    if (s === 'off') { finishEdit(); noteLayer(false); hush(); setPick(null, true); setSel(null); doc.querySelectorAll('.ed-can').forEach(e => e.classList.remove('ed-can')); doc.querySelectorAll('.ed-note,.ed-zone').forEach(e => e.remove()); noteHosts.clear(); }
+    if (s === 'off') { finishEdit(); noteLayer(false); hush(); setPick(null, true); setSel(null); doc.querySelectorAll('.ed-can').forEach(e => e.classList.remove('ed-can')); doc.querySelectorAll('.ed-note,.ed-zone').forEach(e => e.remove()); noteHosts.clear(); placers.clear(); }
     else if (!html.classList.contains('ed-ready')) { html.classList.add('ed-ready'); getPristine().then(() => { mark(); restore(); }); window.clarity && window.clarity('stop'); }
     else if (!doc.querySelector('.ed-can')) { mark(); store.notes.filter(n => n.slug === SLUG && !doc.querySelector(`.ed-note[data-id="${n.id}"]`)).forEach(n => drawNote(n)); }
   }
@@ -866,7 +928,7 @@
       const el = liveFor(c.tag, c.ord); if (!el || c.stale) continue;
       lay(el, c);
     }
-    doc.querySelectorAll('.ed-note,.ed-zone').forEach(e => e.remove()); noteHosts.clear();
+    doc.querySelectorAll('.ed-note,.ed-zone').forEach(e => e.remove()); noteHosts.clear(); placers.clear();
     store.notes.filter(n => n.slug === SLUG).forEach(n => drawNote(n));
     ls.set(KEY, JSON.stringify(store)); lastSnap = json; counts(); paintUndo(); drawPick(); drawSel();
   }
@@ -883,16 +945,15 @@
     return [t ? `moved ${t[0]}, ${t[1] || 0}` : '', st.width || st.height ? `sized ${st.width ? Math.round(parseFloat(st.width)) : 'auto'} × ${st.height ? Math.round(parseFloat(st.height)) : 'auto'}` : ''].filter(Boolean).join(' · ') || 'restyled'; };
   function renderReview(p) {
     const ch = store.changes, notes = store.notes.filter(live);
-    p.innerHTML = `<div class="ed-head"><h2>Changes</h2><div class="ed-row">${ANY ? '' : `<span class="tip"><a class="btn btn-quiet btn-sm" href="${esc(BOOKMARKLET)}" data-x="anywhere">${icon('pencil-simple')}Edit anywhere</a><span role="tooltip">Drag to the bookmarks bar to edit any website</span></span>`}${ch.length || notes.length ? `<button type="button" class="btn btn-quiet btn-sm" data-x="clear">Clear all</button>` : ''}</div></div>` +
+    p.innerHTML = `<div class="ed-head"><h2>Changes</h2><div class="ed-row">${ch.length || notes.length ? `<button type="button" class="btn btn-quiet btn-sm" data-x="clear">Clear all</button>` : ''}</div></div>` +
       (ch.length || notes.length ? '' : '<p>Nothing yet. Pick a tool below and click something on the page.</p>') +
       (ch.length ? `<ul class="ed-list">${ch.map(c => `<li data-id="${c.id}">${icon(TYPE_IC[c.type])}<div><b>${esc(pageName(c.slug))}</b>${
         c.type === 'text' ? `<small><span class="was">${esc(c.was.slice(0, 140))}</span></small><small class="now">${esc(strip(c.after).slice(0, 200))}</small>` :
         c.type === 'remove' ? `<small class="was">${esc(c.was.slice(0, 160))}</small>` :
         c.type === 'style' ? `<small class="now">${esc(moved(c))}</small><small>${esc(c.was.slice(0, 120))}</small>` : `<small class="now">${esc(strip(c.after).slice(0, 200))}</small><small>after "${esc(c.was.slice(0, 60))}"</small>`}${c.stale ? '<small class="ed-err">The page changed since. The agent will place this one by hand.</small>' : ''}</div>
         <div class="acts">${c.slug !== SLUG ? `<a class="btn btn-quiet btn-icon btn-sm" href="${c.url || root + (c.slug === 'index' ? '' : c.slug + '/')}" aria-label="Open ${esc(pageName(c.slug))}">${icon('arrow-up-right')}</a>` : ''}<button type="button" class="btn btn-quiet btn-icon btn-sm" data-undo="${c.id}" aria-label="Undo">${icon('arrow-counter-clockwise')}</button></div></li>`).join('')}</ul>` : '') +
-      (notes.length ? `<ul class="ed-list">${notes.map(n => `<li>${icon('chat-circle')}<div><b>${esc(pageName(n.slug))} · under "${esc(n.near)}"</b><small class="now thread">${esc(n.text)}</small></div><div class="acts"></div></li>`).join('')}</ul>` : '');
+      (notes.length ? `<ul class="ed-list">${notes.map(n => `<li>${icon('chat-circle')}<div><b>${esc(pageName(n.slug))} · under "${esc(n.near)}"${n.on ? `, on "${esc(n.on)}"` : ''}</b><small class="now thread">${esc(n.text)}</small></div><div class="acts"></div></li>`).join('')}</ul>` : '');
   }
-  const BOOKMARKLET = `javascript:(function(){if(window.__hrEditOpen){window.__hrEditOpen();return}window.HR_EDIT={any:1};var s=document.createElement('script');s.src='${HOME}js/edit.bundle.js?t='+Date.now();s.onerror=function(){alert('This site does not allow outside scripts, so the editor cannot load here.')};document.body.appendChild(s)})()`;
   function renderCopy(p) { p.innerHTML = `<div class="ed-head"><h2>Copy this</h2></div><p>The browser did not allow copying. Select the text and copy it.</p><textarea readonly>${esc(panelData.text || '')}</textarea>`; }
   function tokenForm(p, title, lead, go) {
     p.innerHTML = `<div class="ed-head"><h2>${title}</h2></div><p>${lead}</p>
@@ -934,7 +995,7 @@
     const txt = (ANY ? `Edits made on ${location.origin} in the page editor (${plural(b.changes.length, 'change')}, ${plural(b.notes.length, 'note')}). There is no page file here: make them in the site's own source. Each change names its element with a CSS selector.\n\n`
       : `Copy edits for ${CFG.site} (${plural(b.changes.length, 'change')}, ${plural(b.notes.length, 'note')}). Apply them to the page files with scripts/apply-edits.mjs, do the notes by hand, build, check and open a PR.\n\n`) +
       b.changes.map((c, i) => `${i + 1}. ${line(c)}`).join('\n') +
-      (styled.length ? '\n\nThe moves and sizes as CSS:\n```css\n' + styled.map(c => `${cssPath(c.ord)} { ${decl(c)}; }`).join('\n') + '\n```' : '') + (b.notes.length ? '\n\nNotes:\n' + b.notes.map(n => `- ${n.slug}, under "${n.near}": ${n.text.replace(/\n/g, '\n  ')}`).join('\n') : '') + '\n\n```json\n' + JSON.stringify(b) + '\n```\n';
+      (styled.length ? '\n\nThe moves and sizes as CSS:\n```css\n' + styled.map(c => `${cssPath(c.ord)} { ${decl(c)}; }`).join('\n') + '\n```' : '') + (b.notes.length ? '\n\nNotes:\n' + b.notes.map(n => `- ${n.slug}, under "${n.near}"${n.on ? `, on "${n.on}"` : ''}: ${n.text.replace(/\n/g, '\n  ')}`).join('\n') : '') + '\n\n```json\n' + JSON.stringify(b) + '\n```\n';
     const tip = btn.parentElement.querySelector('[role="tooltip"]');
     const ok = () => { snd('copy'); btn.innerHTML = icon('check'); tip.textContent = 'Copied for agent'; retip(tip.parentElement); setTimeout(() => { btn.innerHTML = icon('copy'); tip.textContent = 'Copy for agent'; retip(tip.parentElement); }, 1800); };
     navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt).then(ok, () => setState('copy', { text: txt })) : setState('copy', { text: txt });
@@ -966,7 +1027,7 @@
       step(2); await gh(`/repos/${OWNER}/${REPO}/contents/edits/${stamp}.json`, { method: 'PUT', body: JSON.stringify({ message: 'Copy edits: the full list', content: b64enc(JSON.stringify(b, null, 1) + '\n'), branch }) });
       step(3);
       const md = c => '- **' + line(c).replace(/^([^:]+):/, '$1**:');
-      const body = `Copy edits made on the live site in edit mode.\n\n**Applied to the pages (${done.length})**\n${done.map(md).join('\n') || '- none'}\n\n**For Claude to place by hand (${missed.length})**\n${missed.map(md).join('\n') || '- none'}\n\n**Notes (${b.notes.length})**\n${b.notes.map(n => `- **${n.slug}**, under "${n.near}": ${n.text.replace(/\n/g, '\n  ')}`).join('\n') || '- none'}\n\nThe full list is in \`edits/${stamp}.json\`. Before merging: place anything above by hand, run \`node build.mjs\`, check the pages, and delete \`edits/\`.`;
+      const body = `Copy edits made on the live site in edit mode.\n\n**Applied to the pages (${done.length})**\n${done.map(md).join('\n') || '- none'}\n\n**For Claude to place by hand (${missed.length})**\n${missed.map(md).join('\n') || '- none'}\n\n**Notes (${b.notes.length})**\n${b.notes.map(n => `- **${n.slug}**, under "${n.near}"${n.on ? `, on "${n.on}"` : ''}: ${n.text.replace(/\n/g, '\n  ')}`).join('\n') || '- none'}\n\nThe full list is in \`edits/${stamp}.json\`. Before merging: place anything above by hand, run \`node build.mjs\`, check the pages, and delete \`edits/\`.`;
       const pr = await gh(`/repos/${OWNER}/${REPO}/pulls`, { method: 'POST', body: JSON.stringify({ title: `Copy edits (${plural(b.changes.length, 'change')}, ${plural(b.notes.length, 'note')})`, head: branch, base: BASE, body }) });
       step(4); snd('success'); setState('pr', { result: { url: pr.html_url, number: pr.number, title: pr.title, done: done.length, missed: missed.length, notes: b.notes.length } });
     } catch (e) { if (e.status === 401) forget(); snd('error'); setState('pr', { error: explain(e) }); }
@@ -988,7 +1049,6 @@
     if (x === 'keep') { snd('collapse'); setState('bar'); }
     if (x === 'wipe') { snd('delete'); store.changes.slice().forEach(undoLive); store = { v: 1, changes: [], notes: [] }; doc.querySelectorAll('.ed-note,.ed-zone').forEach(n => n.remove()); noteHosts.clear(); save(); setState('bar'); }
     if (x === 'retry') setState('pr', { run: true });
-    if (x === 'anywhere') e.preventDefault(); // it is for dragging to the bookmarks bar
     if (x === 'msgnote' && msgFor) { const r = msgFor.getBoundingClientRect(), q = norm(msgFor.textContent); hush(); newNote(r.left + scrollX, r.top + scrollY, r.width, r.height, q ? `On “${q.length > 90 ? q.slice(0, 88).trim() + '…' : q}”: ` : ''); }
   });
   // the first click arms the button and asks again; leaving it, or four seconds, puts it back as it was
@@ -1012,13 +1072,56 @@
     const t = visibleAt(e.target, e.clientX, e.clientY), a = t && rootOf(t); if (!a) return;
     if (t.closest('[contenteditable="true"]')) return;
     if (e.target.closest('a,button,summary,label,input,select,textarea,[role="tab"],[role="switch"]') || t.closest('a,button,summary,label')) e.preventDefault();
-    if (tool === 'text') { const el = textTarget(t); if (el) { e.preventDefault(); e.stopPropagation(); startEdit(el, e); } else finishEdit(); }
+    // a drag ends its click on the box that holds both ends: the block is the one the press began in
+    const from = e.detail && downAt && e.timeStamp - downAt.t < 5000 && Math.hypot(downAt.x - e.clientX, downAt.y - e.clientY) > 4 ? downAt : null; // only a fresh press: a click from the keyboard has none
+    const t0 = from ? visibleAt(doc.elementFromPoint(from.x, from.y), from.x, from.y) : t;
+    if (tool === 'text') { const el = t0 && rootOf(t0) && textTarget(t0); if (el) { e.preventDefault(); e.stopPropagation(); startEdit(el, e, from); } else finishEdit(); }
     else if (tool === 'remove' || tool === 'add') { const el = pickEl && pickEl.contains(t) ? pickEl : blockAt(t); if (el) { e.preventDefault(); e.stopPropagation(); if (el !== pickEl) setPick(el, true); applyPick(); } }
   }, true);
   let hov = null;
   doc.addEventListener('pointerover', e => { if (state === 'off' || tool !== 'text') return; const el = textTarget(visibleAt(e.target, e.clientX, e.clientY)); const t = el && el.closest('.d-stage') ? el : null;
     if (hov && hov !== t) hov.classList.remove('ed-hov'); hov = t; t && t.classList.add('ed-hov'); });
-  doc.addEventListener('pointerdown', e => { if (editing && !editing.contains(visibleAt(e.target, e.clientX, e.clientY))) finishEdit(); }, true);
+  let downAt = null;
+  doc.addEventListener('pointerdown', e => {
+    if (state === 'off' || e.button || e.composedPath().includes(host)) return;
+    W.classList.add('thru'); const end = () => { W.classList.remove('thru'); removeEventListener('pointerup', end, true); removeEventListener('pointercancel', end, true); };
+    addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
+  }, true);
+  var dodgeRaf = 0; // var: finishEdit can ask for a dodge before this line has run
+  /* the bar moves to the top of the screen while it would hide words that cannot be scrolled out
+     from under it: the caret, or text in a pinned stage (a scroll-driven walk-through on a phone) */
+  function dodge() {
+    dodgeRaf = 0; if (state !== 'bar') return W.classList.remove('up');
+    const h = W.offsetHeight, w = W.offsetWidth, top = innerHeight - h - 16, was = W.classList.contains('up'); let caret = false;
+    const s = getSelection();
+    if (editing && s.rangeCount && editing.contains(s.anchorNode)) { const c = caretBox(s.getRangeAt(0)); if (c) caret = c.top > h + 32 && (c.bottom > top - 16 || (was && c.bottom > top - 24)); }
+    W.classList.toggle('up', caret || covered(top, h, w));
+  }
+  function covered(top, h, w) {
+    const x0 = (innerWidth - w) / 2;
+    for (const fy of [.25, .75]) for (const fx of [.08, .3, .5, .7, .92]) {
+      const x = x0 + w * fx, y = top + h * fy;
+      const t = doc.elementsFromPoint(x, y).find(e => !e.closest('.ed-host,.ed-note,.ed-notes,.ed-draw'));
+      const v = t && visibleAt(t, x, y), el = v && rootOf(v) && textTarget(v);
+      if (el && pinnedIn(el)) return true;
+    }
+    return false;
+  }
+  // where the caret is drawn: a collapsed range often has no box of its own, so measure the letter beside it
+  function caretBox(r) {
+    const last = q => { const l = q.getClientRects(); return l.length ? l[l.length - 1] : null; };
+    let b = last(r); if (b && b.height) return b;
+    let n = r.startContainer, o = r.startOffset;
+    if (n.nodeType === 1) { const k = n.childNodes[o - 1], j = n.childNodes[o]; if (k) { n = k; o = k.nodeType === 3 ? k.length : 0; } else if (j) { n = j; o = 0; } }
+    const q = doc.createRange();
+    if (n.nodeType === 3 && o > 0) { q.setStart(n, o - 1); q.setEnd(n, o); b = last(q); }
+    else if (n.nodeType === 3 && o < n.length) { q.setStart(n, o); q.setEnd(n, o + 1); b = last(q); }
+    else if (n.getBoundingClientRect) b = n.getBoundingClientRect();
+    return b && b.height ? b : null;
+  }
+  function dodgeSoon() { if (!dodgeRaf) dodgeRaf = requestAnimationFrame(dodge); }
+  doc.addEventListener('selectionchange', dodgeSoon); addEventListener('scroll', dodgeSoon, { passive: true }); addEventListener('resize', dodgeSoon);
+  doc.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY, t: e.timeStamp }; if (editing && !editing.contains(visibleAt(e.target, e.clientX, e.clientY))) finishEdit(); }, true);
   /* a click in the block being edited can land on something stacked over it that cannot be seen
      (cross-fading notes in a walk-through): the browser would put the caret in that one. So the
      editor places the caret itself - and a drag selects, a double click takes the word, a triple the block. */

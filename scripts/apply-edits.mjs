@@ -14,4 +14,4 @@ for (const f of [...new Set(b.changes.map(c => c.src).filter(Boolean))]) {
 }
 missed.push(...b.changes.filter(c => !c.src));
 for (const c of missed) console.log(`  by hand · ${c.slug} · ${c.type} · "${c.was}"${c.after ? ' -> ' + c.after : ''}`);
-for (const n of b.notes || []) console.log(`  note · ${n.slug} · under "${n.near}": ${n.text}`);
+for (const n of b.notes || []) console.log(`  note · ${n.slug} · under "${n.near}"${n.on ? `, on "${n.on}"` : ''}: ${n.text}`);
