@@ -29,7 +29,9 @@
 /* ---------- the water: the sea and its life are drawn behind the page ---------- */
 [data-world="sunken"] body{background:var(--paper);}
 [data-world="sunken"].sk-live body{background:transparent;}
-.sk-sea{z-index:-3;}
+.sk-sea{z-index:-3;animation:sk-rise 1.4s ease both;}
+.sk-life{animation:sk-rise 2s ease .2s both;}
+@keyframes sk-rise{from{opacity:0}to{opacity:1}}
 .sk-life{z-index:-2;}
 .sk-sea canvas,.sk-life canvas{display:block;width:100%;height:100%;}
 [data-world="sunken"] .d-side{background:var(--sk-glass);box-shadow:inset -1px 0 0 var(--line);}
@@ -137,7 +139,8 @@
 .sk-gauge button:focus-visible{box-shadow:0 0 0 2px var(--focus);}
 .sk-gauge button[aria-pressed="true"]{background:var(--sk-nacre);color:#0a2a30;}
 .sk-gauge svg{width:15px;height:15px;}
-@media (max-width:640px){.sk-gauge{gap:6px;padding:5px 5px 5px 10px;font-size:10px;}.sk-gauge .sk-z{display:none;}.sk-gauge b{min-width:5em;}.sk-gauge button{width:26px;height:26px;}}
+@media (max-width:640px){.sk-gauge{gap:6px;padding:4px 4px 4px 12px;font-size:10px;}.sk-gauge .sk-z{display:none;}.sk-gauge b{min-width:5em;}.sk-gauge button{width:36px;height:36px;}.sk-gauge button::after{content:"";position:absolute;inset:-4px;}}
+.sk-gauge button{position:relative;}
 .sk-bubble{position:fixed;z-index:var(--z-toast,60);border-radius:50%;pointer-events:none;border:1px solid rgba(255,255,255,.9);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 16%,rgba(200,245,240,.2) 42%,transparent 70%);}
 
 /* ---------- the Assets page ---------- */
@@ -161,3 +164,5 @@ html[data-world="sunken"] body .toast.toast{background:var(--sk-glass);backdrop-
 /* the R key: a rounded pebble of sea glass that bobs back up */
 [data-world="sunken"] .keycap{--kc-round:.38;--kc-h:.34;--kc-taper:.11;--kc-mark:.56;--kc-top:#a6e6df;--kc-left:#cdf4ee;--kc-right:#4fb0b1;--kc-line:#0b5e6e;--kc-ink:#06303a;--kc-hole:color-mix(in srgb,var(--paper) 70%,#0b5e6e);--kc-dots:color-mix(in srgb,#0b5e6e 50%,transparent);--kc-rel:1000ms;}
 @supports (transition-timing-function:linear(0,1)){[data-world="sunken"] .keycap{--kc-spring:linear(0,.3 8%,.82 18%,1.14 30%,1.2 36%,1.12 46%,.97 60%,.95 68%,1.01 82%,1);}}
+/* small chips on the water turn over with their ink, not with the slower ground */
+[data-world="sunken"][data-sk-deep] .sk-gauge{background:rgba(3,22,36,.86);}

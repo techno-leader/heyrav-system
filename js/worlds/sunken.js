@@ -938,7 +938,7 @@
      siphonophore, anglerfish, and on the floor tripod fish and a sea pig.
    - Every section heading is marked with the depth it sits at; titles and
      ledes surface a word at a time; a depth gauge sits in the corner with an
-     optional sound of the sea (off until asked for).
+     sound of the sea (on by default in the docs; a host page can start it silent with data-w-sound="off").
    - Focus, selection and success use mother-of-pearl colour from the Nacre
      engine; the page title's divider is a strip of contours (Contour).
    The engines are shared with the tools (Water Lab, Sea Life, Nacre Lab,
@@ -1017,7 +1017,7 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
   let deep = false, flipT = 0, kNow = 0, kSet = -1, lastT = 0;
   const flip = () => { root.classList.add('sk-flip'); clearTimeout(flipT); flipT = setTimeout(() => root.classList.remove('sk-flip'), 2800); };
   function setDeep(on) { if (on === deep) return; deep = on; flip();
-    on ? root.setAttribute('data-sk-deep', '') : root.removeAttribute('data-sk-deep'); nacre(); ctx.announce(on ? 'The light runs out: twilight zone' : 'Back in the sunlight'); }
+    on ? (root.setAttribute('data-sk-deep', ''), root.setAttribute('data-w-dark', '')) : (root.removeAttribute('data-sk-deep'), root.removeAttribute('data-w-dark')); nacre(); ctx.announce(on ? 'The light runs out: twilight zone' : 'Back in the sunlight'); }
   const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
   let aim = false;
   function ground(m, t) {
@@ -1034,7 +1034,7 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
     setDeep(kNow > .5);
   }
   ctx.onTheme(flip);
-  ctx.cleanup(() => { deepCss.remove(); root.removeAttribute('data-sk-deep'); root.classList.remove('sk-flip'); Object.keys(G).forEach(k => root.style.removeProperty('--' + k)); });
+  ctx.cleanup(() => { deepCss.remove(); root.removeAttribute('data-sk-deep'); root.removeAttribute('data-w-dark'); root.classList.remove('sk-flip'); Object.keys(G).forEach(k => root.style.removeProperty('--' + k)); });
 
   /* ---------- depth marks on section headings, and the gauge ---------- */
   const marked = [];
@@ -1064,7 +1064,8 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
   const sound = (() => {
     const me = doc.querySelector('script[src*="js/worlds/sunken.js"]'), base = new URL('../../assets/audio/', me ? me.src : location.href).href, AC = window.AudioContext || window.webkitAudioContext;
     const LOOPS = { bed: 48, deep: 32 }, SPRITE = {"hb1": [0.0, 8.5], "hb2": [9.0, 8.35], "hb3": [17.85, 7.9], "hb4": [26.25, 8.3], "hb5": [35.05, 8.25], "dolphins": [43.8, 8.0], "fish": [52.3, 8.0], "coda1": [60.8, 8.93], "coda2": [70.23, 8.5], "creak": [79.23, 8.606], "quake": [88.336, 11.0], "ice": [99.836, 9.0]};
-    let want = st.get('sk-sound') !== 'off', armed = false, ac = null, master = null, t0 = null, nextAt = 0, last = '', whale = null, mNow = 0, fetching = false;
+    let want = st.get('sk-sound') ? st.get('sk-sound') === 'on' : root.dataset.wSound !== 'off',   // a host page can make silence the default (data-w-sound="off")
+      armed = false, ac = null, master = null, t0 = null, nextAt = 0, last = '', whale = null, mNow = 0, fetching = false;
     const bufs = {}, gains = {}, srcs = {};
     try { const n = +ss.get('sk-next'); nextAt = n > Date.now() ? n : Date.now() + 6000 + Math.random() * 8000; } catch { nextAt = Date.now() + 8000; }
     const clock = () => { if (t0 === null) { let p = null; try { p = JSON.parse(ss.get('sk-pos') || 'null'); } catch {} t0 = ac.currentTime - (p ? p.t + (Date.now() - p.at) / 1000 : 0); } return ac.currentTime - t0; };

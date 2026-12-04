@@ -35,3 +35,6 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
 .as-au-flare{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fff 0 8%,rgba(59,232,168,.9) 18%,rgba(167,123,255,.4) 45%,transparent 70%);}
 .as-au-glass{width:72%;height:52%;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(190,240,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 30px -6px rgba(59,232,168,.5);backdrop-filter:blur(8px);}
 .asg .au-shoot.pp-still{position:relative;}
+
+/* announcements from a world (ctx.announce) are for screen readers only, on any host page */
+#w-live,.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}

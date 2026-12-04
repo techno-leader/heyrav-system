@@ -66,7 +66,7 @@ for (const w of WORLDS) {
   const unpaired = Object.keys(light).filter(k => !(k in dark));
   if (unpaired.length) throw new Error(`world ${w.id}: light sets ${unpaired.join(', ')} with no dark value`);
   const decl = o => Object.entries(o || {}).map(([k, v]) => `  --${k}:${css(v)};\n`).join('');
-  if (w.id !== 'studio') wcss += `\n/* ---- ${w.name} ---- */\n[data-world="${w.id}"]{\n${decl(w.base)}${decl(light)}  color-scheme:light;\n}\n[data-world="${w.id}"][data-theme="dark"]{\n${decl(dark)}  color-scheme:dark;\n}\n`;
+  if (w.id !== 'studio') wcss += `\n/* ---- ${w.name} ---- */\n[data-world="${w.id}"]{\n${decl(w.base)}${decl(light)}  color-scheme:light;\n}\n[data-world="${w.id}"][data-theme="dark"],[data-world="${w.id}"][data-w-dark]{\n${decl(dark)}  color-scheme:dark;\n}\n`;
   if (existsSync(`css/worlds/${w.id}.css`)) wcss += rd(`css/worlds/${w.id}.css`, 'utf8');
   /* contrast: text tokens on paper and panel, the action text on the action colour */
   for (const mode of ['light', 'dark']) {

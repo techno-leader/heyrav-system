@@ -38,6 +38,9 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
 .as-au-glass{width:72%;height:52%;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(190,240,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 30px -6px rgba(59,232,168,.5);backdrop-filter:blur(8px);}
 .asg .au-shoot.pp-still{position:relative;}
 
+/* announcements from a world (ctx.announce) are for screen readers only, on any host page */
+#w-live,.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+
 /* ---- Pixel ---- */
 [data-world="pixel"]{
   --sans:"Pixelify Sans",system-ui,sans-serif;
@@ -108,7 +111,7 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
   --tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' d='M9 2h2v2H9zM8 4h2v2H8zM7 6h2v2H7zM5 7h2v2H5zM3 6h2v2H3zM2 4h2v2H2z'/%3E%3C/svg%3E");
   color-scheme:light;
 }
-[data-world="pixel"][data-theme="dark"]{
+[data-world="pixel"][data-theme="dark"],[data-world="pixel"][data-w-dark]{
   --paper:#111638;
   --surface:#0b0f2a;
   --surface-2:#1b2253;
@@ -420,7 +423,7 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
   --tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.3 0 0 0 0 0.3 0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme:light;
 }
-[data-world="paper"][data-theme="dark"]{
+[data-world="paper"][data-theme="dark"],[data-world="paper"][data-w-dark]{
   --lift:0 1px 0 rgba(255,255,255,.04) inset,0 14px 28px -18px rgba(0,0,0,.8);
   --lift-hover:0 1px 0 rgba(255,255,255,.06) inset,0 22px 36px -18px rgba(0,0,0,.85);
   --btn-lift:0 3px 0 #8a8a8a,0 9px 14px -8px rgba(0,0,0,.6);
@@ -538,7 +541,7 @@ html.pp-toy[data-world="paper"] :is(input:not([type=range]):not([type=checkbox])
   --tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%23ffffff' d='M232.49 80.49l-128 128a12 12 0 0 1-17 0l-56-56a12 12 0 1 1 17-17L96 183 215.51 63.51a12 12 0 0 1 17 17z'/%3E%3C/svg%3E");
   color-scheme:light;
 }
-[data-world="aurora"][data-theme="dark"]{
+[data-world="aurora"][data-theme="dark"],[data-world="aurora"][data-w-dark]{
   --paper:#060a18;
   --surface:#04070f;
   --surface-2:#0e1531;
@@ -769,7 +772,7 @@ html[data-world="aurora"]{background-color:var(--paper);}
   --danger:#a8221f;
   color-scheme:light;
 }
-[data-world="sunken"][data-theme="dark"]{
+[data-world="sunken"][data-theme="dark"],[data-world="sunken"][data-w-dark]{
   --paper:#031726;
   --surface:#04192b;
   --surface-2:#072538;
@@ -832,7 +835,9 @@ html[data-world="aurora"]{background-color:var(--paper);}
 /* ---------- the water: the sea and its life are drawn behind the page ---------- */
 [data-world="sunken"] body{background:var(--paper);}
 [data-world="sunken"].sk-live body{background:transparent;}
-.sk-sea{z-index:-3;}
+.sk-sea{z-index:-3;animation:sk-rise 1.4s ease both;}
+.sk-life{animation:sk-rise 2s ease .2s both;}
+@keyframes sk-rise{from{opacity:0}to{opacity:1}}
 .sk-life{z-index:-2;}
 .sk-sea canvas,.sk-life canvas{display:block;width:100%;height:100%;}
 [data-world="sunken"] .d-side{background:var(--sk-glass);box-shadow:inset -1px 0 0 var(--line);}
@@ -940,7 +945,8 @@ html[data-world="aurora"]{background-color:var(--paper);}
 .sk-gauge button:focus-visible{box-shadow:0 0 0 2px var(--focus);}
 .sk-gauge button[aria-pressed="true"]{background:var(--sk-nacre);color:#0a2a30;}
 .sk-gauge svg{width:15px;height:15px;}
-@media (max-width:640px){.sk-gauge{gap:6px;padding:5px 5px 5px 10px;font-size:10px;}.sk-gauge .sk-z{display:none;}.sk-gauge b{min-width:5em;}.sk-gauge button{width:26px;height:26px;}}
+@media (max-width:640px){.sk-gauge{gap:6px;padding:4px 4px 4px 12px;font-size:10px;}.sk-gauge .sk-z{display:none;}.sk-gauge b{min-width:5em;}.sk-gauge button{width:36px;height:36px;}.sk-gauge button::after{content:"";position:absolute;inset:-4px;}}
+.sk-gauge button{position:relative;}
 .sk-bubble{position:fixed;z-index:var(--z-toast,60);border-radius:50%;pointer-events:none;border:1px solid rgba(255,255,255,.9);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 16%,rgba(200,245,240,.2) 42%,transparent 70%);}
 
 /* ---------- the Assets page ---------- */
@@ -964,6 +970,8 @@ html[data-world="sunken"] body .toast.toast{background:var(--sk-glass);backdrop-
 /* the R key: a rounded pebble of sea glass that bobs back up */
 [data-world="sunken"] .keycap{--kc-round:.38;--kc-h:.34;--kc-taper:.11;--kc-mark:.56;--kc-top:#a6e6df;--kc-left:#cdf4ee;--kc-right:#4fb0b1;--kc-line:#0b5e6e;--kc-ink:#06303a;--kc-hole:color-mix(in srgb,var(--paper) 70%,#0b5e6e);--kc-dots:color-mix(in srgb,#0b5e6e 50%,transparent);--kc-rel:1000ms;}
 @supports (transition-timing-function:linear(0,1)){[data-world="sunken"] .keycap{--kc-spring:linear(0,.3 8%,.82 18%,1.14 30%,1.2 36%,1.12 46%,.97 60%,.95 68%,1.01 82%,1);}}
+/* small chips on the water turn over with their ink, not with the slower ground */
+[data-world="sunken"][data-sk-deep] .sk-gauge{background:rgba(3,22,36,.86);}
 
 /* ---- Kolam ---- */
 [data-world="kolam"]{
@@ -1021,7 +1029,7 @@ html[data-world="sunken"] body .toast.toast{background:var(--sk-glass);backdrop-
   --tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.022' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0.5 -.18'/%3E%3C/filter%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.28 0 0 0 0 0.2 0 0 0 0 0.12 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23m)'/%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme:light;
 }
-[data-world="kolam"][data-theme="dark"]{
+[data-world="kolam"][data-theme="dark"],[data-world="kolam"][data-w-dark]{
   --paper:#291f1a;
   --surface:#1f1814;
   --surface-2:#352a24;
