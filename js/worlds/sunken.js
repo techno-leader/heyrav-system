@@ -993,7 +993,7 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
   const collectGlass = () => { glassEls = [doc.querySelector('.d-panel'), ...doc.querySelectorAll('.d-hero,.d-tile,.d-wcard,.card,.d-ex,[data-w-glass]')].filter(Boolean); };
   function rects(res) {
     const out = [], H = innerHeight;
-    for (const el of glassEls) { if (out.length >= 8) break; const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H || r.width < 40) continue;
+    for (const el of glassEls) { if (out.length >= 8) break; const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H || r.width < 40 || +getComputedStyle(el).opacity < .05) continue;   // a caption that has faded out bends no water
       out.push([r.left * res, r.top * res, r.width * res, r.height * res]); }
     return out;
   }
