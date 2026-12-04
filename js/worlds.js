@@ -112,16 +112,28 @@
     ctx._off = () => { while (offs.length) try { offs.pop()(); } catch {} };
     return ctx;
   }
-  function unmount() { if (live) { try { live.api && live.api.unmount && live.api.unmount(); } catch {} live.ctx._off(); } live = null; liveId = null; }
+  /* ---------- site skins: a site's own sections, made natively for a world ----------
+     A site registers heyravWorlds.skin(id, load): load() fetches whatever the skin needs
+     (its css and js) and resolves to a factory (ctx, world) => ({ unmount }). The skin
+     warms with its world (so an R press stays instant), mounts after the world's module
+     (so it can hand the module anchors) and is torn down with it. */
+  const SKINS = {}; let skinLive = null;
+  const skinOf = id => { const s = SKINS[id]; if (!s) return Promise.resolve();
+    return s.p || (s.p = Promise.resolve().then(s.load).then(f => { s.f = f; if (current() === id && liveId === id) mountSkin(id); }).catch(e => console.warn('skin', id, e))); };
+  function unmountSkin() { if (skinLive) { try { skinLive.api && skinLive.api.unmount && skinLive.api.unmount(); } catch {} skinLive.ctx._off(); } skinLive = null; }
+  function mountSkin(id) { const s = SKINS[id]; if (!s || !s.f || (skinLive && skinLive.id === id)) return; unmountSkin(); const ctx = context(id);
+    skinLive = { id, ctx, api: null }; try { skinLive.api = s.f(ctx, live && live.api) || {}; } catch (e) { console.error(e); } }
+  function unmount() { unmountSkin(); if (live) { try { live.api && live.api.unmount && live.api.unmount(); } catch {} live.ctx._off(); } live = null; liveId = null; }
   function mount(id) {
     if (liveId === id) return;
     unmount();
-    if (!DEFS[id]) return;
+    if (!DEFS[id]) { liveId = id; live = { ctx: context(id), api: {} }; mountSkin(id); return; }
     const ctx = context(id);
     liveId = id; live = { ctx, api: null };
     try { live.api = DEFS[id](ctx) || {}; } catch (e) { console.error(e); }
+    mountSkin(id);
   }
-  function define(id, factory) { DEFS[id] = factory; if (current() === id) mount(id); }
+  function define(id, factory) { DEFS[id] = factory; if (current() === id) { if (liveId === id) { liveId = null; } mount(id); } }
 
   /* ---------- switching ---------- */
   function apply(id) {
@@ -136,7 +148,7 @@
   async function set(id, from) {
     if (lookId && EXTRA[lookId] && EXTRA[lookId].world !== id) { try { EXTRA[lookId].off(); } catch {} lookId = null; } // a world picked by hand ends a laid-over look
     if (!BY[id] || id === current()) return;
-    await Promise.all([warm(BY[id]), moduleOf(BY[id])]);
+    await Promise.all([warm(BY[id]), moduleOf(BY[id]), skinOf(id)]);
     const done = () => root.classList.remove('w-switching');
     if (!document.startViewTransition || reduce.matches) {
       root.classList.add('w-switching'); apply(id);
@@ -196,7 +208,7 @@
       k.setAttribute('aria-label', `A new look. Next: ${w.name}`);
     });
   }
-  const warmLook = (l, full) => { if (!l) return; warm(BY[l.world]); if (full) moduleOf(BY[l.world]); try { l.warm && l.warm(); } catch {} };
+  const warmLook = (l, full) => { if (!l) return; warm(BY[l.world]); if (full) { moduleOf(BY[l.world]); skinOf(l.world); } try { l.warm && l.warm(); } catch {} };
   const prepare = full => { next = draw(); paintKeys(); const l = lookOf(next); idle(() => warmLook(l, full)); };
   /* go to a look: change the world if it differs, then lay the look's own layer over it */
   async function look(id, from) {
@@ -254,7 +266,7 @@
   /* a world picked by hand may be the one that was coming next: draw again */
   addEventListener('worldchange', () => { if (next === currentLook()) prepare(false); });
 
-  window.heyravWorlds = { set, random, back, look, addLook: l => { EXTRA[l.id] = l; }, first: id => { firstLook = id; if (!rolling) prepare(false); }, home: id => { homeLook = id; }, current, currentLook, peek: () => next, say, celebrate, define, list: () => LIST.map(w => w.id), get: id => BY[id || current()] };
+  window.heyravWorlds = { set, random, back, look, addLook: l => { EXTRA[l.id] = l; }, skin: (id, load) => { SKINS[id] = { load }; if (current() === id) skinOf(id); }, first: id => { firstLook = id; if (!rolling) prepare(false); }, home: id => { homeLook = id; }, current, currentLook, peek: () => next, say, celebrate, define, list: () => LIST.map(w => w.id), get: id => BY[id || current()] };
 
   const start = BY[current()] ? current() : 'studio';
   if (start !== current()) delete root.dataset.world;

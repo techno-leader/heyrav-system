@@ -990,7 +990,7 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
 
   // panels the water bends under: the main glass, then whatever tiles are on screen
   let glassEls = [];
-  const collectGlass = () => { glassEls = [doc.querySelector('.d-panel'), ...doc.querySelectorAll('.d-hero,.d-tile,.d-wcard,.card,.d-ex')].filter(Boolean); };
+  const collectGlass = () => { glassEls = [doc.querySelector('.d-panel'), ...doc.querySelectorAll('.d-hero,.d-tile,.d-wcard,.card,.d-ex,[data-w-glass]')].filter(Boolean); };
   function rects(res) {
     const out = [], H = innerHeight;
     for (const el of glassEls) { if (out.length >= 8) break; const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H || r.width < 40) continue;
@@ -1041,7 +1041,7 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
   function markDepths() {
     marked.forEach(h => h.removeAttribute('data-sk-m')); marked.length = 0;
     const [a, b] = range(), total = root.scrollHeight;
-    doc.querySelectorAll('.d-doc > h2, .d-doc section > h2').forEach(h => { if (!h.offsetParent) return;
+    doc.querySelectorAll('.d-doc > h2, .d-doc section > h2, [data-w-h]').forEach(h => { if (!h.offsetParent) return;
       const y = h.getBoundingClientRect().top + scrollY, p = clamp((y - innerHeight * .35) / pageMax()), m = Math.round(Sea3D.metres(a + (b - a) * p) / 5) * 5;
       h.setAttribute('data-sk-m', m.toLocaleString() + ' m · ' + zoneOf(m)); marked.push(h); });
   }
@@ -1123,7 +1123,7 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
   const split = [];
   function surface() {
     if (ctx.reduce()) return;
-    const els = [...doc.querySelectorAll('.d-head h1, .d-hero h1, .d-head .d-lede, .d-doc > h2, .d-doc section > h2')].filter(e => !e.dataset.skSplit && e.offsetParent);
+    const els = [...doc.querySelectorAll('.d-head h1, .d-hero h1, .d-head .d-lede, .d-doc > h2, .d-doc section > h2, [data-w-title], [data-w-h]')].filter(e => !e.dataset.skSplit && e.offsetParent);
     els.forEach(el => {
       split.push([el, el.innerHTML]); el.dataset.skSplit = '1'; let i = 0;
       const walk = n => { [...n.childNodes].forEach(c => {
@@ -1277,5 +1277,6 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
       bb.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 40}px,${-90 - Math.random() * 140}px)`, opacity: 0 }], { duration: 1000 + Math.random() * 800, easing: 'cubic-bezier(.2,.6,.3,1)' }).onfinish = () => bb.remove();
     }
   };
-  return { celebrate(el) { burst(el, 18); }, nudge(el) { burst(el, 4); } };
+  /* a site skin that marks its own glass and headings asks for them to be picked up (heyravWorlds.skin) */
+  return { celebrate(el) { burst(el, 18); }, nudge(el) { burst(el, 4); }, refresh() { ctx.later(build, 30); }, depth: () => Sea3D.metres(depthNow()) };
 });
