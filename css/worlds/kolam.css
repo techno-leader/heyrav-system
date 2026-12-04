@@ -52,5 +52,6 @@
 .kl-spec figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;background:linear-gradient(transparent,rgba(20,14,10,.72));font-family:var(--label-font);text-transform:var(--label-case);letter-spacing:calc(.06em * var(--label-track));font-size:calc(var(--t-label) * var(--label-scale));color:#f2ece1;text-shadow:0 1px 2px rgba(0,0,0,.5);}
 @media (max-width:560px){.kl-spec.wide{grid-column:span 1;aspect-ratio:1;}}
 
-/* the R key: a washed stone tile with its dots laid and the letter in kaavi, on a ledge of red earth */
-[data-world="kolam"] .keycap{--kc-round:.12;--kc-h:.4;--kc-taper:.07;--kc-pulli:1;--kc-top:var(--paper);--kc-left:color-mix(in srgb,var(--paper) 80%,var(--accent));--kc-right:color-mix(in srgb,var(--paper) 52%,var(--accent));--kc-line:color-mix(in srgb,var(--ink) 70%,transparent);--kc-ink:var(--accent);--kc-hole:var(--surface-2);--kc-dots:color-mix(in srgb,var(--ink) 40%,transparent);--kc-rel:720ms;}
+/* the R key: a washed stone tile with only the mark on it, the sides stained with red earth,
+   and a chain kolam drawn on the floor round it - one line weaving round every dot */
+[data-world="kolam"] .keycap{--kc-kolam:1;--kc-round:.12;--kc-h:.4;--kc-taper:.07;--kc-top:var(--paper);--kc-left:color-mix(in srgb,var(--paper) 80%,var(--accent));--kc-right:color-mix(in srgb,var(--paper) 52%,var(--accent));--kc-line:color-mix(in srgb,var(--ink) 70%,transparent);--kc-ink:var(--accent);--kc-hole:var(--surface-2);--kc-kolam-ink:color-mix(in srgb,var(--accent) 80%,transparent);--kc-rel:720ms;}

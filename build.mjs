@@ -28,6 +28,9 @@ for (const s of ['ok', 'warn', 'danger']) tok += `  --${s}-inv:${flat.find(t => 
 tok += `  color-scheme:dark;\n}\n@media (max-width:900px){:root{--case-pad:64px;}}\n@media (max-width:640px){:root{--gutter:22px;}}\n`;
 wr('css/tokens.css', tok);
 wr('heyrav.css', `/* heyrav design system v1 - ${SITE}\n   tokens + components in one file. Link it, then use the classes. */\n` + tok + '\n' + rd('css/components.css', 'utf8'));
+/* the keycap on its own, for a site that has the tokens but not the whole component sheet (heyrav.in) */
+{ const c = rd('css/components.css', 'utf8'), i = c.indexOf('/* ---------- keycap [spec]'), j = c.indexOf('/* ---------- ', i + 10);
+  wr('keycap.css', `/* heyrav keycap - ${SITE}/keycap/ . Needs css/tokens.css and js/keycap.js. */\n` + c.slice(i, j)); }
 
 /* contrast helpers for swatches */
 const lin = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

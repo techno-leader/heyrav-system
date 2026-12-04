@@ -290,21 +290,22 @@ img{max-width:100%;}
 .kc-lip{fill:none;stroke:var(--kc-line);stroke-width:var(--kc-lw);}
 .kc-glyph{fill:var(--kc-ink);font-family:var(--head-font);font-weight:var(--w-head);font-size:50px;text-transform:none;}
 .kc-rivet{fill:var(--kc-line);}
-.kc-pulli{fill:var(--kc-line);opacity:.55;}
-.kc-gloss{fill:#fff;opacity:.45;}
+/* a kolam on the plate (--kc-kolam) */
+.kc-kolam-line{fill:none;stroke:var(--kc-kolam-ink,var(--kc-line));stroke-width:calc(var(--kc-lw) * 1.15);}
+.kc-kolam-dot{fill:var(--kc-kolam-ink,var(--kc-line));}
 /* the travel: the cap is a group inside the clip, so it disappears behind the lip */
 .kc-cap{transform-box:fill-box;transform-origin:50% 100%;transition:transform var(--kc-rel) var(--kc-spring);}
 .keycap:active .kc-cap,.keycap.is-down .kc-cap{transform:translateY(var(--kc-sink,33px)) scale(.978);transition-duration:var(--d-press);transition-timing-function:var(--ease-out);}
 .keycap:focus-visible{outline:2px solid var(--focus);outline-offset:6px;border-radius:var(--r-md);}
 /* the next look, rippling out of the hole in its own colours */
-.kc-ring{fill:none;stroke-width:2.5px;opacity:0;transform-box:fill-box;transform-origin:center;animation:kc-ring 3.2s var(--ease-out) infinite;}
+.kc-ring{fill:none;stroke-width:2.5px;opacity:0;transform-box:fill-box;transform-origin:center;}
+.keycap.is-rolling .kc-ring{animation:kc-ring 1.1s var(--ease-out) both;}
 .kc-ring-a{stroke:var(--kc-next-a,var(--line-2));}
 .kc-ring-b{stroke:var(--kc-next-b,var(--line-2));animation-delay:.22s;}
 .kc-ring-c{stroke:var(--kc-next-c,var(--line-2));animation-delay:.44s;}
-.keycap.is-down .kc-ring,.keycap:active .kc-ring{animation:none;opacity:0;}
-@keyframes kc-ring{0%{opacity:0;transform:scale(1);}12%{opacity:.9;}60%{opacity:0;transform:scale(1.75);}100%{opacity:0;transform:scale(1.75);}}
+@keyframes kc-ring{0%{opacity:0;transform:scale(1);}15%{opacity:.95;}100%{opacity:0;transform:scale(1.9);}}
 .keycap-note{display:block;margin-top:calc(10px * var(--space-k));font-family:var(--label-font);font-size:calc(var(--t-label) * var(--label-scale));letter-spacing:calc(.14em * var(--label-track));text-transform:var(--label-case);color:var(--ink-3);}
-@media (prefers-reduced-motion:reduce){.kc-cap{transition:none;}.kc-ring{animation:none;}.kc-ring-a{opacity:.6;transform:scale(1.25);}}
+@media (prefers-reduced-motion:reduce){.kc-cap{transition:none;}.keycap.is-rolling .kc-ring{animation:none;}.keycap.is-rolling .kc-ring-a{opacity:.6;transform:scale(1.25);}}
 
 /* ---------- avatar [spec] ---------- */
 .avatar{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--surface-2);color:var(--ink-2);font-size:var(--t-ui);font-weight:var(--w-head);flex:none;box-shadow:inset 0 0 0 1px var(--line);}

@@ -8,7 +8,9 @@
    Markup:  <button data-world-set="pixel">Pixel</button>
             <svg class="icon" data-i="check">   - swapped for the world's icon set
             <span data-say="toc">On this page</span> - reworded in the world's voice
-   Keys:    R - a random world (not while typing) · Esc - back to the world before the first R
+   Keys:    R - a random look (not while typing) · Esc - back to the look before the first R
+   Looks:   heyravWorlds.addLook({ id, world, name, chips, warm, on, off }) adds a world with
+            something laid over it to what R picks from; .first(id) makes it the first R
             <button class="keycap" data-world-random> - the same, as a key you press
    Script:  heyravWorlds.set(id) · .random() · .current() · .say(key, fallback) · .celebrate(el)
             heyravWorlds.define(id, ctx => ({ unmount, celebrate }))   (modules)
@@ -132,6 +134,7 @@
     dispatchEvent(new CustomEvent('worldchange', { detail: { world: id } }));
   }
   async function set(id, from) {
+    if (lookId && EXTRA[lookId] && EXTRA[lookId].world !== id) { try { EXTRA[lookId].off(); } catch {} lookId = null; } // a world picked by hand ends a laid-over look
     if (!BY[id] || id === current()) return;
     await Promise.all([warm(BY[id]), moduleOf(BY[id])]);
     const done = () => root.classList.remove('w-switching');
@@ -147,7 +150,10 @@
     root.style.setProperty('--wr', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 'px');
     root.classList.add('w-switching');
     const t = document.startViewTransition(() => apply(id));
-    t.finished.finally(done); setTimeout(done, 2500);
+    /* a quick second press skips this transition: that is expected, not an error */
+    t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {});
+    t.finished.catch(() => {}).finally(done); setTimeout(done, 2500);
+    return t.updateCallbackDone.catch(() => {}); // resolves once the new world is applied
   }
   /* a success worth celebrating: each world answers in its own way */
   const celebrate = (el, kind) => { try { live && live.api && live.api.celebrate && live.api.celebrate(el, kind); } catch {} };
@@ -160,41 +166,69 @@
   document.addEventListener('pointerover', e => { const b = e.target.closest('[data-world-set]'); if (b) { const w = BY[b.dataset.worldSet]; warm(w); moduleOf(w); } }, { passive: true });
   addEventListener('storage', e => { if (e.key === 'hr-world' && e.newValue && BY[e.newValue] && e.newValue !== current()) Promise.all([warm(BY[e.newValue]), moduleOf(BY[e.newValue])]).then(() => apply(e.newValue)); });
 
-  /* R: a random world. Every world comes round once before any repeats, and the
-     next one's fonts, icons and module load while this one is being looked at,
-     so the press after this one switches at once. */
+  /* R: a random look. A look is a world, or a world with something laid over it - a page
+     adds those with heyravWorlds.addLook({ id, world, name, chips, warm, on, off }). Every look
+     comes round once before any repeats, and the next one's fonts, icons, module and anything
+     it brings load while this one is being looked at, so the press after this one is instant. */
+  const EXTRA = {}; let lookId = null, firstLook = null;
+  const lookOf = id => EXTRA[id] || (BY[id] && { id, world: id, name: BY[id].name, chips: BY[id].chips });
+  const currentLook = () => lookId || current();
+  const allLooks = () => LIST.map(w => w.id).concat(Object.keys(EXTRA));
   let bag = [], next = null, rolling = false;
   const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 200)))(fn);
   function draw() {
+    if (firstLook && lookOf(firstLook) && firstLook !== currentLook()) { const f = firstLook; firstLook = null; bag = bag.filter(x => x !== f); return f; }
     if (!bag.length) {
-      bag = LIST.map(w => w.id);
+      bag = allLooks();
       for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
     }
     let id = bag.shift();
-    if (id === current()) { bag.push(id); id = bag.shift(); }
+    if (id === currentLook()) { bag.push(id); id = bag.shift(); }
     return id;
   }
-  /* keys ([data-world-random], the .keycap component) show the next world in their pulse */
+  /* keys ([data-world-random], the .keycap component) carry the next look's colours for their rings */
   const keys = () => document.querySelectorAll('[data-world-random]');
-  function paintKeys() {
-    const w = BY[next]; if (!w) return;
+  function paintKeys(id = next) {
+    const w = lookOf(id); if (!w) return;
     keys().forEach(k => {
       (w.chips || []).forEach((c, i) => k.style.setProperty('--kc-next-' + 'abc'[i], c));
       k.dataset.next = w.name;
-      k.setAttribute('aria-label', `A random world. Next: ${w.name}`);
+      k.setAttribute('aria-label', `A new look. Next: ${w.name}`);
     });
   }
-  const prepare = full => { next = draw(); paintKeys(); const w = BY[next]; idle(() => { warm(w); if (full) moduleOf(w); }); };
-  let origin = null; // the world before the first R, for Esc
-  function random(from) {
-    if (rolling || LIST.length < 2) return;
-    if (origin == null) origin = current();
-    const id = next && next !== current() ? next : draw(); next = null;
-    const pick = document.querySelector(`.d-worlds [data-world-set="${id}"]`);
-    rolling = true;
-    set(id, from || (pick && pick.offsetParent ? pick : null)).finally(() => { rolling = false; prepare(true); });
+  const warmLook = (l, full) => { if (!l) return; warm(BY[l.world]); if (full) moduleOf(BY[l.world]); try { l.warm && l.warm(); } catch {} };
+  const prepare = full => { next = draw(); paintKeys(); const l = lookOf(next); idle(() => warmLook(l, full)); };
+  /* go to a look: change the world if it differs, then lay the look's own layer over it */
+  async function look(id, from) {
+    const l = lookOf(id); if (!l) return;
+    const prev = lookId && EXTRA[lookId];
+    if (prev && prev.id !== id) { try { prev.off(); } catch {} lookId = null; }
+    if (l.world !== current()) await set(l.world, from);
+    if (EXTRA[id] && lookId !== id) { lookId = id; try { await l.on(); } catch (e) { console.error(e); } }
+    dispatchEvent(new CustomEvent('lookchange', { detail: { look: currentLook(), world: current() } }));
   }
-  function back() { if (origin == null || rolling) return false; const o = origin; origin = null; if (o !== current()) set(o); return true; }
+  let origin = null; // the look before the first R, for Esc
+  /* while a look changes, rings in its colours ripple out of the key; at rest the key is still */
+  let settle = 0;
+  function random(from) {
+    if (rolling || allLooks().length < 2) return;
+    if (origin == null) origin = currentLook();
+    const id = next && next !== currentLook() ? next : draw(); next = null;
+    const l = lookOf(id), pick = document.querySelector(`.d-worlds [data-world-set="${l.world}"]`);
+    rolling = true; clearTimeout(settle);
+    paintKeys(id);
+    keys().forEach(k => { k.classList.remove('is-rolling'); void k.offsetWidth; k.classList.add('is-rolling'); });
+    look(id, from || (pick && pick.offsetParent ? pick : null)).finally(() => {
+      rolling = false;
+      settle = setTimeout(() => { keys().forEach(k => k.classList.remove('is-rolling')); prepare(true); }, 1100);
+    });
+  }
+  let homeLook = null; // a page can say where Esc always returns (the site as it ships)
+  function back() {
+    if (rolling) return false;
+    const o = homeLook || origin; if (o == null || o === currentLook()) { origin = null; return false; }
+    origin = null; look(o); return true;
+  }
   const typing = t => t.closest?.('input,textarea,select,[contenteditable]');
   const busy = () => document.querySelector('dialog[open],[aria-expanded="true"][aria-controls]') || root.classList.contains('ed-on');
   const press = on => keys().forEach(k => k.classList.toggle('is-down', on));
@@ -218,15 +252,16 @@
   document.addEventListener('click', e => { const k = e.target.closest?.('[data-world-random]'); if (k) random(k); });
   addEventListener('load', () => idle(() => prepare(false)), { once: true });
   /* a world picked by hand may be the one that was coming next: draw again */
-  addEventListener('worldchange', () => { if (next === current()) prepare(false); });
+  addEventListener('worldchange', () => { if (next === currentLook()) prepare(false); });
 
-  window.heyravWorlds = { set, random, back, peek: () => next, current, say, celebrate, define, list: () => LIST.map(w => w.id), get: id => BY[id || current()] };
+  window.heyravWorlds = { set, random, back, look, addLook: l => { EXTRA[l.id] = l; }, first: id => { firstLook = id; if (!rolling) prepare(false); }, home: id => { homeLook = id; }, current, currentLook, peek: () => next, say, celebrate, define, list: () => LIST.map(w => w.id), get: id => BY[id || current()] };
 
   const start = BY[current()] ? current() : 'studio';
   if (start !== current()) delete root.dataset.world;
   document.querySelectorAll('[data-world-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.worldSet === start)));
   if (start !== 'studio') {
     const w = BY[start];
+    fonts(w); // a page that opened in this world may not have linked its faces itself
     iconSet(w).then(() => swapIcons(document, w));
     voice(w);
     moduleOf(w);

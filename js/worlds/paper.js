@@ -378,6 +378,16 @@ window.heyravWorlds && heyravWorlds.define('paper', ctx => {
       out.push({ kind: 'grass', U: 3.4, at: () => { const r = hero.getBoundingClientRect(); return { x: r.right - 170, y: r.bottom - 1, room: 999 }; } });
     }
     if (pn) out.push({ kind: plantFor(1), U: 3.6, at: () => { const r = pn.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top, room: 999 }; } });
+    // a keycap: a daisy and a sprout on its plate, at the corners keycap.js reports
+    doc.querySelectorAll('.keycap').forEach(key => {
+      const corner = side => () => {
+        const art = key.querySelector('.kc-art'); if (!art) return { x: -999, y: -999, room: 0 };
+        const r = art.getBoundingClientRect(), f = (key._kcAnchors || {})[side] || (side === 'left' ? [.14, .66] : [.86, .5]);
+        return { x: r.left + f[0] * r.width, y: r.top + f[1] * r.height, room: r.width ? 999 : 0 };
+      };
+      out.push({ kind: 'daisy', U: 3.2, at: corner('left') });
+      out.push({ kind: 'sprout', U: 3.6, at: corner('right') });
+    });
     return out;
   }
 

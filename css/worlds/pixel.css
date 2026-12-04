@@ -123,8 +123,6 @@
 [data-world="pixel"] .toast-danger .icon{color:var(--danger);}
 
 /* ---------- loading: a coin that flips, a health bar in segments ---------- */
-[data-world="pixel"] .spinner{border:0;background:var(--px-gold);box-shadow:inset -3px -3px 0 var(--px-gold-2),inset 3px 3px 0 #fff3b0,0 0 0 2px var(--line-2);animation:px-coin .8s steps(4,end) infinite;}
-@keyframes px-coin{0%{transform:scaleX(1);}25%{transform:scaleX(.5);}50%{transform:scaleX(.12);}75%{transform:scaleX(.5);}}
 [data-world="pixel"] .skel{background:var(--surface-2);}
 [data-world="pixel"] .skel::after{background:repeating-conic-gradient(rgba(255,255,255,.55) 0 25%,transparent 0 50%) 0 0/4px 4px;animation-timing-function:steps(8,end);}
 [data-world="pixel"] .bar{height:14px;border:2px solid var(--line-2);background:var(--panel);}
@@ -193,7 +191,6 @@
 @keyframes px-bump{40%{transform:translateY(-10px);}}
 .px-block.spent{background:#b0793e;box-shadow:inset -4px -4px 0 #7a5228,inset 4px 4px 0 #d39a5c;cursor:default;}
 .px-block.spent svg{opacity:0;animation:none;}
-.px-coin{position:fixed;z-index:var(--z-toast);width:16px;height:20px;margin:-10px 0 0 -8px;pointer-events:none;background:#ffd23f;box-shadow:inset -3px -3px 0 #e0a91a,inset 3px 3px 0 #fff3b0,0 0 0 2px #14183d;animation:px-coin .4s steps(4,end) infinite;}
 .px-plus{position:fixed;z-index:var(--z-toast);pointer-events:none;font:700 14px "Tiny5",monospace;color:#14183d;text-shadow:2px 2px 0 #ffd23f;}
 /* the score appears once the first coin is found */
 .px-hud{position:fixed;z-index:var(--z-nav);right:16px;top:12px;display:flex;align-items:center;gap:8px;padding:6px 10px;font:12px "Tiny5",monospace;color:#14183d;background:#fff7e1;border:2px solid #14183d;box-shadow:3px 3px 0 #14183d;}
@@ -205,7 +202,6 @@
 .px-rain{position:absolute;width:2px;height:8px;background:#7fb6ff;animation:px-fall .6s steps(6,end) forwards;}
 @keyframes px-fall{to{transform:translateY(60vh);opacity:0;}}
 .px-star{position:fixed;z-index:var(--z-toast);width:8px;height:8px;pointer-events:none;background:#ffd23f;box-shadow:8px 0 0 #ffd23f,-8px 0 0 #ffd23f,0 8px 0 #ffd23f,0 -8px 0 #ffd23f;}
-@media (prefers-reduced-motion:reduce){.px-block svg,.px-coin,.px-hud,.badge .dot{animation:none!important;}}
 
 /* ---------- the wider palette: grass, earth, wood, stone, water, berry ---------- */
 [data-world="pixel"]{--px-grass:#5bbf63;--px-grass-2:#3e9a4b;--px-grass-3:#9be08a;--px-dirt:#c27c45;--px-dirt-2:#9a5b34;--px-wood:#a8693c;--px-stone:#a7b0c4;--px-water:#4aa3ff;--px-berry:#e2557a;--px-sun:#ffd23f;}
@@ -246,10 +242,19 @@
 .px-spec canvas{image-rendering:pixelated;max-width:90%;}
 .px-spec figcaption{position:absolute;left:8px;bottom:6px;font:12px "Tiny5",monospace;color:var(--ink-3);}
 
-/* the R key: a bonus block - square, outlined hard, four rivets, moving in frames */
-[data-world="pixel"] .keycap{--kc-round:0;--kc-taper:.05;--kc-h:.46;--kc-lw:3px;--kc-rivets:1;--kc-top:#ffd23f;--kc-left:#f2b01e;--kc-right:#c2741a;--kc-line:#14183d;--kc-ink:#14183d;--kc-hole:color-mix(in srgb,var(--paper) 70%,#14183d);--kc-dots:var(--line-2);--kc-spring:steps(3,end);--kc-rel:160ms;}
-[data-world="pixel"] .kc-svg{shape-rendering:crispEdges;}
-[data-world="pixel"] .kc-glyph{shape-rendering:auto;}
-[data-world="pixel"] .keycap.is-down .kc-cap,[data-world="pixel"] .keycap:active .kc-cap{transition-timing-function:steps(2,end);}
-[data-world="pixel"] .kc-ring{animation-timing-function:steps(8,end);}
-[data-world="pixel"] .kc-glyph{font-size:66px;}
+/* the R key: the isometric key, made as Pixel art - square corners like the world's blocks and
+   cards, its gold and cream and the corner dots of the question block, shaded and outlined by the
+   world's own sprite renderer (keycap.js pixelArt), pressed in two frames */
+[data-world="pixel"] .keycap{--kc-pixel:1;--kc-round:0;--kc-taper:.06;--kc-h:.44;--kc-rivets:1;--kc-mark:.66;}
+[data-world="pixel"] .kc-art{position:relative;}
+[data-world="pixel"] .kc-svg > :not(.kc-pulse):not(defs){visibility:hidden;}
+[data-world="pixel"] .kc-svg .kc-glyph{visibility:visible;}
+[data-world="pixel"] .kc-svg{position:relative;z-index:1;}
+[data-world="pixel"] .keycap{--kc-spring:steps(2,end);--kc-rel:120ms;}
+[data-world="pixel"] .keycap.is-down .kc-cap,[data-world="pixel"] .keycap:active .kc-cap{transform:translateY(var(--kc-sink));transition-timing-function:steps(2,end);}
+[data-world="pixel"] .kc-pxa{position:absolute;left:50%;top:50%;translate:-50% -50%;height:auto;image-rendering:pixelated;pointer-events:none;}
+[data-world="pixel"] .kc-pxa-down,[data-world="pixel"] .keycap.is-down .kc-pxa-up,[data-world="pixel"] .keycap:active .kc-pxa-up{visibility:hidden;}
+[data-world="pixel"] .keycap.is-down .kc-pxa-down,[data-world="pixel"] .keycap:active .kc-pxa-down{visibility:visible;}
+[data-world="pixel"] .kc-ring{stroke-width:4px;}
+[data-world="pixel"] .keycap.is-rolling .kc-ring{animation-timing-function:steps(6,end);}
+[data-world="pixel"] .keycap:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:0;}
