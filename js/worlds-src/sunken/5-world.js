@@ -33,8 +33,11 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
   const lifeL = ctx.layer('sk-life'), lifeC = doc.createElement('canvas'); lifeL.append(lifeC);
   const sea = window.WaterSea && WaterSea.create(seaC); let life = null, gone = false;
   // the 3D scene loads three.js on demand; until then (or without WebGL) the water alone is drawn
-  window.Sea3D && Sea3D.load().then(() => { if (gone) return; try { life = Sea3D.create(lifeC, { quality: QUALITY() }); } catch (e) { console.warn(e); } }).catch(() => {});
-  ctx.cleanup(() => { gone = true; life && life.dispose(); });
+  // and close to the glass, a few creatures from this depth, crisp in front of the haze (its own layer, above the far sea)
+  const nearL = ctx.layer('sk-near'), nearC = doc.createElement('canvas'); nearL.append(nearC); let near = null;
+  window.Sea3D && Sea3D.load().then(() => { if (gone) return; try { life = Sea3D.create(lifeC, { quality: QUALITY() }); } catch (e) { console.warn(e); }
+    if (!ctx.reduce()) try { doc.body.append(nearL); near = Sea3D.near(nearC, { quality: QUALITY() }); } catch (e) { console.warn(e); } }).catch(() => {});
+  ctx.cleanup(() => { gone = true; life && life.dispose(); near && near.dispose(); });
   if (sea) { root.classList.add('sk-live'); ctx.cleanup(() => { root.classList.remove('sk-live'); sea.lose(); }); }
   let lifeKey = '';
   const lifeSet = () => {};
@@ -329,6 +332,7 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
       if (whales && mm < 260) { pass.start(whales === 'pass' ? 'pass' : 'pod', fog, z.top); whales = false; }
       life.frame(t, { depth: d, range: range(), w: vw, h: vh, pointer: ptr, fog, top: z.top, whales });
       pass.draw();
+      if (near) near.frame(t, { depth: d, w: vw, h: vh, pointer: ptr, fog, top: z.top, scroll: scrollY, count: narrow() ? 2 : 5 });
     }
     // the glass gets clearer near the surface, where the water is bright
     const m0 = Sea3D.metres(d); ground(m0, t);

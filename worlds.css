@@ -972,6 +972,8 @@ html[data-world="sunken"] body .toast.toast{background:var(--sk-glass);backdrop-
 @supports (transition-timing-function:linear(0,1)){[data-world="sunken"] .keycap{--kc-spring:linear(0,.3 8%,.82 18%,1.14 30%,1.2 36%,1.12 46%,.97 60%,.95 68%,1.01 82%,1);}}
 /* small chips on the water turn over with their ink, not with the slower ground */
 [data-world="sunken"][data-sk-deep] .sk-gauge{background:rgba(3,22,36,.86);}
+/* creatures close to the glass: above the far sea and the whales, still behind the page */
+.sk-near{animation:sk-rise 2.4s ease .4s both;}
 
 /* ---- Kolam ---- */
 [data-world="kolam"]{

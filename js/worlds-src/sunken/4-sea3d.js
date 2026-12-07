@@ -18,6 +18,7 @@
    s.frame(t, cam)  cam: { depth 0-1, range [a, b], w, h, pointer, fog [r,g,b], top [r,g,b], whales }
    s.whales(kind)   sends a pod across ('humpback' near the top, 'sperm' in the deep, 'pass': a pod of huge humpbacks close by)
    Sea3D.specimens(o) -> { add(type, canvas2d), frame(t) }  one creature per tile
+   Sea3D.near(canvas, o) -> { frame(t, cam) }  cam as above plus { scroll, count }: a few creatures close to the glass
    Sea3D.metres(d), Sea3D.frac(m)                                                           */
 (function () {
   const metres = d => d <= 1 / 3 ? d * 600 : d <= 2 / 3 ? 200 + (d - 1 / 3) * 2400 : 1000 + (d - 2 / 3) * 9000;
@@ -547,5 +548,77 @@
     return { add, frame, list, dispose() { renderer.dispose(); } };
   }
 
-  window.Sea3D = { load, create, specimens, metres, frac };
+  /* ---------- near: a few creatures close to the glass, in front of the haze ----------
+     Their own scene with almost no fog, so they stay crisp at any depth. Each comes from the zone
+     it lives in and swims or drifts across; scrolling slides them past, as things pass on a dive,
+     and they shy a little from the pointer. */
+  function near(canvas, opts = {}) {
+    T = T || window.THREE;
+    const q = opts.quality ?? 1, renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setClearColor(0x000000, 0); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q > .6 ? 1.5 : 1));
+    const scene = new T.Scene(), camera = new T.PerspectiveCamera(40, 1, .5, 120); camera.position.set(0, 0, 30); camera.lookAt(0, 0, 0);
+    scene.fog = new T.FogExp2(0x2a7f95, .006);
+    const hemi = new T.HemisphereLight(0xbff3ec, 0x0a1c26, .9), sun = new T.DirectionalLight(0xfff6df, 1), amb = new T.AmbientLight(0x1a2f3a, .4); sun.position.set(.3, 1, .45); scene.add(hemi, sun, amb);
+    // the diver's lamp: as the sunlight runs out, a soft light from where you are keeps whatever is close in view
+    const lamp = new T.PointLight(0xdffcff, 0, 90, 1.1); lamp.position.set(-3, 5, 27); scene.add(lamp);
+    // who lives where (metres), how big, how they move, and how many at once
+    const CAST = [
+      { k: 'turtle', a: 0, b: 170, s: 1.5, go: 'swim', v: .9, n: 1 },
+      { k: 'manta', a: 25, b: 230, s: 2, go: 'swim', v: 1.1, n: 1 },
+      { k: 'jelly', a: 140, b: 800, s: .85, go: 'drift', n: 2 },
+      { k: 'lantern', a: 260, b: 1300, s: 1.1, go: 'swim', v: 1.2, n: 3 },
+      { k: 'squid', a: 380, b: 1600, s: 1.3, go: 'swim', v: .8, n: 1 },
+      { k: 'glowjelly', a: 600, b: 7000, s: .8, go: 'drift', n: 2 },
+      { k: 'siphon', a: 900, b: 4500, s: .5, go: 'drift', n: 1 },
+      { k: 'angler', a: 1100, b: 7000, s: 1.1, go: 'swim', v: .45, n: 1 }
+    ];
+    const make = k => k === 'jelly' ? C.jelly('#cfeeff') : k === 'glowjelly' ? C.jelly('#bff6f6', Math.random() < .3 ? '#9fd8ff' : '#63f2d6') : C[k]();
+    const live = []; let W = 0, H = 0, lastT = 0, lastY = null, m = 0, spawnAt = 0, still = 0, drawn = false;
+    const halfH = z => Math.tan(20 * Math.PI / 180) * (30 - z), halfW = z => halfH(z) * camera.aspect;
+    // fade a creature in (or out) through every material it has, keeping each one's own opacity
+    function fade(o, f) {
+      o.traverse(n => { const ms = n.material ? [].concat(n.material) : []; ms.forEach(mt => { const u = mt.userData; if (u.o0 == null) { u.o0 = mt.opacity; u.tr = mt.transparent; }
+        const want = f < 1 || u.tr; if (mt.transparent !== want) { mt.transparent = want; mt.needsUpdate = true; } mt.opacity = u.o0 * f; }); });
+    }
+    function spawn(dir, inside) {
+      const free = CAST.filter(c => m >= c.a && m < c.b && live.filter(x => x.c === c).length < c.n); if (!free.length) return;
+      const c = free[Math.floor(Math.random() * free.length)], o = make(c.k), z = -7 + Math.random() * 15, hw = halfW(z), hh = halfH(z), s = c.s * (.8 + Math.random() * .45);
+      o.scale.setScalar(s); let x, y, vx = 0, vy = 0;
+      if (c.go === 'swim') { vx = (Math.random() < .5 ? 1 : -1) * c.v * (.8 + Math.random() * .4); x = -Math.sign(vx) * (hw + 4 * s); y = (Math.random() * 1.3 - .65) * hh; o.rotation.y = (vx > 0 ? 0 : Math.PI) + (Math.random() - .5) * .7; }
+      else { vx = (Math.random() - .5) * .3; vy = .18 + Math.random() * .25; x = (Math.random() * 1.6 - .8) * hw; y = -hh - 3 * s; o.rotation.set((Math.random() - .5) * .3, Math.random() * 6, (Math.random() - .5) * .3); }
+      if (dir) y = dir > 0 ? -hh - (c.k === 'siphon' ? 1 : 3) * s : hh + (c.k === 'siphon' ? 8 : 3) * s;     // scrolling: come in from the edge the page moves toward
+      if (inside) { if (c.go === 'swim') { x = -Math.sign(vx) * hw * (.6 + Math.random() * .35); } else x = (Math.random() * 1.6 - .8) * hw; y = (Math.random() * 1.3 - .75) * hh; }
+      o.position.set(x, y, z); scene.add(o);
+      for (let i = 0; i < 30; i++) o.traverse(n => n.userData.update && n.userData.update(i * .05, .05));       // tentacles settle before they are seen
+      const a = { o, c, vx, vy, s, ph: Math.random() * 6, f: inside ? 0 : 1 }; if (inside) fade(o, 0); live.push(a);
+    }
+    function frame(t, cam) {
+      const dt = lastT ? Math.min(.1, t - lastT) : .016; lastT = t;
+      if (cam.w !== W || cam.h !== H) { W = cam.w; H = cam.h; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); }
+      m = metres(cam.depth); const dark = sstep(250, 1800, m), lit = Math.pow(1 - cam.depth, 1.5), want = cam.count ?? opts.count ?? 5;
+      const fog = cam.fog || [.16, .5, .58], top = cam.top || [.75, .95, .93];
+      scene.fog.color.setRGB(fog[0], fog[1], fog[2]); hemi.color.setRGB(.55 + top[0] * .45, .7 + top[1] * .3, .7 + top[2] * .3); hemi.intensity = .55 + .5 * lit; sun.intensity = .2 + 1 * lit;
+      amb.color.setRGB(.16 + dark * .06, .3 + dark * .12, .36 + dark * .18); amb.intensity = .5 + dark * .4; lamp.intensity = 1.6 * (1 - lit) + .9 * dark;
+      const sy = cam.scroll ?? 0, dy = lastY == null ? 0 : sy - lastY; lastY = sy;
+      // while the page moves, newcomers come in from the edge it moves toward; once it rests, they appear in the water and fade up
+      still = Math.abs(dy) > 2 ? 0 : still + dt;
+      if (live.length < want && t > spawnAt) { const moving = still < .4; spawn(moving ? Math.sign(dy) : 0, !moving);
+        spawnAt = t + (live.length < Math.ceil(want / 2) ? .7 : 2.5) + Math.random() * 2.5; }
+      const px = cam.pointer ? cam.pointer[0] / W * 2 - 1 : null, py = cam.pointer ? -(cam.pointer[1] / H * 2 - 1) : null;
+      for (let i = live.length - 1; i >= 0; i--) {
+        const a = live[i], o = a.o, hh = halfH(o.position.z), hw = halfW(o.position.z);
+        o.position.x += a.vx * dt; o.position.y += a.vy * dt + dy * (2 * hh / H) * .9;
+        if (a.c.go === 'swim') o.position.y += Math.sin(t * .5 + a.ph) * .004;
+        if (px != null) { const dx = o.position.x - px * hw, dyp = o.position.y - py * hh, d = Math.hypot(dx, dyp), r = 3.2 * a.s; if (d < r) { const k = (1 - d / r) * 2.2 * dt; o.position.x += dx / (d || 1) * k; o.position.y += dyp / (d || 1) * k; } }
+        if (a.f < 1) { a.f = Math.min(1, a.f + dt / 1.8); fade(o, a.f * a.f * (3 - 2 * a.f)); }
+        o.traverse(n => { if (n.userData.update) n.userData.update(t, dt); if (n.material && n.material.userData && n.material.userData.u) n.material.userData.u.uTime.value = t; });
+        const out = Math.abs(o.position.x) > hw + 7 * a.s || o.position.y > hh + (a.c.k === 'siphon' ? 9 : 5) * a.s || o.position.y < -hh - (a.c.k === 'siphon' ? 2 : 6) * a.s - 2;
+        if (out) { scene.remove(o); live.splice(i, 1); }
+      }
+      if (live.length) { renderer.render(scene, camera); drawn = true; } else if (drawn) { renderer.clear(); drawn = false; }
+    }
+    return { frame, dispose() { live.forEach(a => scene.remove(a.o)); live.length = 0; renderer.dispose(); } };
+  }
+
+  window.Sea3D = { load, create, specimens, near, metres, frac };
 })();
