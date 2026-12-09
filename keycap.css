@@ -7,7 +7,7 @@
    a world can reshape the key with --kc-* numbers (see keycap.js). A pulse of
    the next look's colours ripples out of the hole (--kc-next-a/b/c). */
 .keycap{--kc:clamp(220px,62vw,320px);
-  --kc-line:color-mix(in srgb,var(--ink) 80%,#7a5b45);--kc-top:color-mix(in srgb,var(--paper) 93%,#b08f72);--kc-left:var(--paper);--kc-right:color-mix(in srgb,var(--paper) 89%,#b08f72);
+  --kc-line:color-mix(in srgb,var(--ink) 80%,var(--kc-warm-line));--kc-top:color-mix(in srgb,var(--paper) 93%,var(--kc-warm));--kc-left:var(--paper);--kc-right:color-mix(in srgb,var(--paper) 89%,var(--kc-warm));
   --kc-hole:color-mix(in srgb,var(--paper) 90%,var(--ink));--kc-dots:color-mix(in srgb,var(--ink) 35%,transparent);--kc-ink:var(--kc-line);--kc-lw:1.4px;
   --kc-spring:cubic-bezier(.34,1.56,.64,1);--kc-rel:560ms;
   position:relative;display:inline-block;width:var(--kc);max-width:100%;padding:0;border:0;background:none;color:var(--kc-ink);line-height:0;
@@ -21,8 +21,7 @@
 .kc-hole{fill:var(--kc-hole);stroke:var(--kc-line);stroke-width:var(--kc-lw);}
 .kc-left{fill:var(--kc-left);}
 .kc-right{fill:var(--kc-right);}
-.kc-outline,.kc-edge,.kc-strata{fill:none;stroke:var(--kc-line);stroke-width:var(--kc-lw);}
-.kc-strata{stroke-width:calc(var(--kc-lw) * .7);opacity:.7;}
+.kc-outline,.kc-edge{fill:none;stroke:var(--kc-line);stroke-width:var(--kc-lw);}
 .kc-top{fill:var(--kc-top);stroke:var(--kc-line);stroke-width:var(--kc-lw);}
 .kc-lip{fill:none;stroke:var(--kc-line);stroke-width:var(--kc-lw);}
 .kc-glyph{fill:var(--kc-ink);font-family:var(--head-font);font-weight:var(--w-head);font-size:50px;text-transform:none;}

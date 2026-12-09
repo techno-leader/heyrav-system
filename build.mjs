@@ -4,6 +4,7 @@
 import { readFileSync as rd, writeFileSync as wr, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { check } from './scripts/check.mjs';
 
 const SITE = 'https://system.heyrav.in';
 const T = JSON.parse(rd('tokens/tokens.json', 'utf8'));
@@ -259,3 +260,12 @@ wr('js/search-index.js', 'window.DS_INDEX=' + JSON.stringify(index) + ';');
 wr('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${order.filter(o => pages[o.slug]).map(o => `<url><loc>${SITE}/${o.slug === 'index' ? '' : o.slug + '/'}</loc></url>`).join('\n')}\n</urlset>\n`);
 wr('404.html', layout({ slug: '404', title: 'Not found', status: '', lede: 'That page is not part of the system. Try search (⌘K) or start from the introduction.', body: `<p><a class="btn btn-primary" href="/">Back to the introduction ${icon('arrow-right')}</a></p>` }, 0).html.replace(/"\.\.\//g, '"/'));
 console.log(`built ${index.length} pages, ${flat.length} tokens`);
+
+/* ---------------- check ----------------
+   Nothing unused, nothing undeclared, no raw colours in the interface, no unexplained !important, and the
+   navigation in step with the pages. See scripts/check.mjs; the build fails until it is clean. */
+{ const names = flat.map(t => t.name); names.values = Object.fromEntries(flat.map(t => [t.name, t.value]));
+  const { errors, warnings } = check({ nav: all.map(o => o.slug), pages, tokens: names });
+  warnings.forEach(w => console.warn('check: ' + w));
+  if (errors.length) { errors.forEach(e => console.error('check: ' + e)); console.error(`check: ${errors.length} problem${errors.length > 1 ? 's' : ''} - the build is not clean`); process.exitCode = 1; }
+  else console.log('check: clean'); }

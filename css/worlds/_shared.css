@@ -3,7 +3,7 @@
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal;}
 html.w-switching::view-transition-new(root){animation:w-reveal var(--w-reveal-d,720ms) var(--w-reveal-ease,cubic-bezier(.65,0,.15,1)) both;}
 /* the reveal is the only motion: components arrive settled, not mid-transition */
-html.w-switching *,html.w-switching *::before,html.w-switching *::after{transition:none!important;}
+html.w-switching *,html.w-switching *::before,html.w-switching *::after{transition:none!important;}   /* forced: a world swap must land in one frame, over every component's own transition */
 @keyframes w-reveal{from{clip-path:circle(0 at var(--wx,50%) var(--wy,50%));}to{clip-path:circle(var(--wr,150vmax) at var(--wx,50%) var(--wy,50%));}}
 
 /* ---- scene layers a world module adds: behind everything unless in front,
@@ -28,12 +28,6 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
 .asg figcaption{position:absolute;left:12px;right:12px;bottom:10px;font-family:var(--label-font);text-transform:var(--label-case);letter-spacing:calc(.06em * var(--label-track));font-size:calc(var(--t-label) * var(--label-scale));color:var(--ink-3);}
 .asg .icon{width:40px;height:40px;color:var(--ink);}
 .asg img{max-width:70%;max-height:62%;}
-/* Aurora's things, still */
-.as-au-curtain{width:80%;height:60%;border-radius:8px;background:linear-gradient(180deg,transparent,rgba(59,232,168,.75) 55%,rgba(59,232,168,.1)),linear-gradient(90deg,rgba(167,123,255,.6),rgba(80,200,255,.5),rgba(59,232,168,.6));filter:blur(.5px);mask:repeating-linear-gradient(90deg,#000 0 6px,rgba(0,0,0,.55) 6px 9px);}
-.as-au-sky{background:#060a18!important;}
-.as-au-stars{width:86%;height:62%;background:radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/22px 18px,radial-gradient(circle,rgba(255,255,255,.6) 0 .8px,transparent 1.2px) 9px 7px/31px 23px;}
-.as-au-flare{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fff 0 8%,rgba(59,232,168,.9) 18%,rgba(167,123,255,.4) 45%,transparent 70%);}
-.as-au-glass{width:72%;height:52%;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(190,240,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 30px -6px rgba(59,232,168,.5);backdrop-filter:blur(8px);}
 .asg .au-shoot.pp-still{position:relative;}
 
 /* announcements from a world (ctx.announce) are for screen readers only, on any host page */

@@ -5,7 +5,7 @@
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal;}
 html.w-switching::view-transition-new(root){animation:w-reveal var(--w-reveal-d,720ms) var(--w-reveal-ease,cubic-bezier(.65,0,.15,1)) both;}
 /* the reveal is the only motion: components arrive settled, not mid-transition */
-html.w-switching *,html.w-switching *::before,html.w-switching *::after{transition:none!important;}
+html.w-switching *,html.w-switching *::before,html.w-switching *::after{transition:none!important;}   /* forced: a world swap must land in one frame, over every component's own transition */
 @keyframes w-reveal{from{clip-path:circle(0 at var(--wx,50%) var(--wy,50%));}to{clip-path:circle(var(--wr,150vmax) at var(--wx,50%) var(--wy,50%));}}
 
 /* ---- scene layers a world module adds: behind everything unless in front,
@@ -30,12 +30,6 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
 .asg figcaption{position:absolute;left:12px;right:12px;bottom:10px;font-family:var(--label-font);text-transform:var(--label-case);letter-spacing:calc(.06em * var(--label-track));font-size:calc(var(--t-label) * var(--label-scale));color:var(--ink-3);}
 .asg .icon{width:40px;height:40px;color:var(--ink);}
 .asg img{max-width:70%;max-height:62%;}
-/* Aurora's things, still */
-.as-au-curtain{width:80%;height:60%;border-radius:8px;background:linear-gradient(180deg,transparent,rgba(59,232,168,.75) 55%,rgba(59,232,168,.1)),linear-gradient(90deg,rgba(167,123,255,.6),rgba(80,200,255,.5),rgba(59,232,168,.6));filter:blur(.5px);mask:repeating-linear-gradient(90deg,#000 0 6px,rgba(0,0,0,.55) 6px 9px);}
-.as-au-sky{background:#060a18!important;}
-.as-au-stars{width:86%;height:62%;background:radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/22px 18px,radial-gradient(circle,rgba(255,255,255,.6) 0 .8px,transparent 1.2px) 9px 7px/31px 23px;}
-.as-au-flare{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fff 0 8%,rgba(59,232,168,.9) 18%,rgba(167,123,255,.4) 45%,transparent 70%);}
-.as-au-glass{width:72%;height:52%;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(190,240,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 30px -6px rgba(59,232,168,.5);backdrop-filter:blur(8px);}
 .asg .au-shoot.pp-still{position:relative;}
 
 /* announcements from a world (ctx.announce) are for screen readers only, on any host page */
@@ -216,7 +210,7 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
 [data-world="pixel"] :is(.card,.case-nav a,.dlg,.drawer,.menu,.pop,.define-box,.toast,.d-panel,.d-ex,.d-wcard,.ia-tree,.ia-leaf,.code,.fig,.vid,.d-k,.morph-panel,.phone,.fx-wrap){border-color:var(--line-2);}
 [data-world="pixel"] .case-nav a{background:var(--panel);}
 [data-world="pixel"] .card i{display:inline-block;padding:2px 6px;background:var(--ink);color:var(--panel);}
-@media (hover:hover) and (pointer:fine){[data-world="pixel"] :is(a.card,.card-link,.case-nav a,.d-wcard):hover{translate:-2px -2px;}}
+@media (hover:hover) and (pointer:fine){[data-world="pixel"] :is(a.card,.case-nav a,.d-wcard):hover{translate:-2px -2px;}}
 [data-world="pixel"] :is(a.card,.case-nav a,.d-wcard){transition:translate 80ms steps(2,end),box-shadow 80ms steps(2,end);}
 [data-world="pixel"] .divider,[data-world="pixel"] hr.divider,[data-world="pixel"] .sec-label::after,[data-world="pixel"] .sec-head::before,[data-world="pixel"] .sec-head::after,[data-world="pixel"] .divider-label::before,[data-world="pixel"] .divider-label::after{height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px);}
 [data-world="pixel"] .divider-v{background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 10px);}
@@ -348,12 +342,10 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
 /* Bit, who lives along the bottom of the screen */
 .px-say{position:fixed;z-index:var(--z-sticky);bottom:46px;max-width:240px;padding:8px 10px;font:600 13px/1.35 "Pixelify Sans",monospace;color:#14183d;background:#fff7e1;border:2px solid #14183d;box-shadow:3px 3px 0 #14183d;pointer-events:none;}
 .px-say::after{content:"";position:absolute;left:12px;top:100%;width:10px;height:8px;background:#14183d;clip-path:polygon(0 0,100% 0,60% 100%,40% 100%);}
-.px-rain{position:absolute;width:2px;height:8px;background:#7fb6ff;animation:px-fall .6s steps(6,end) forwards;}
-@keyframes px-fall{to{transform:translateY(60vh);opacity:0;}}
 .px-star{position:fixed;z-index:var(--z-toast);width:8px;height:8px;pointer-events:none;background:#ffd23f;box-shadow:8px 0 0 #ffd23f,-8px 0 0 #ffd23f,0 8px 0 #ffd23f,0 -8px 0 #ffd23f;}
 
 /* ---------- the wider palette: grass, earth, wood, stone, water, berry ---------- */
-[data-world="pixel"]{--px-grass:#5bbf63;--px-grass-2:#3e9a4b;--px-grass-3:#9be08a;--px-dirt:#c27c45;--px-dirt-2:#9a5b34;--px-wood:#a8693c;--px-stone:#a7b0c4;--px-water:#4aa3ff;--px-berry:#e2557a;--px-sun:#ffd23f;}
+[data-world="pixel"]{--px-grass:#5bbf63;--px-grass-2:#3e9a4b;--px-grass-3:#9be08a;--px-dirt:#c27c45;--px-dirt-2:#9a5b34;}
 [data-world="pixel"][data-theme="dark"]{--px-grass:#3d6b5a;--px-grass-2:#2c5548;--px-grass-3:#4f8a6f;--px-dirt:#5a3d36;--px-dirt-2:#45302c;}
 [data-world="pixel"] .badge-ok,[data-world="pixel"] .badge.ok{box-shadow:inset 0 0 0 2px var(--px-grass-2);}
 
@@ -442,8 +434,8 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
 [data-world="paper"] .btn-primary:active{box-shadow:var(--btn-lift-press);transform:translateY(var(--press-y));}
 
 /* the feather on a string replaces the pointer on a mouse; fields keep a caret */
-html.pp-toy[data-world="paper"],html.pp-toy[data-world="paper"] *{cursor:none!important;}
-html.pp-toy[data-world="paper"] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable]){cursor:auto!important;}
+html.pp-toy[data-world="paper"],html.pp-toy[data-world="paper"] *{cursor:none!important;}   /* forced: the toy draws its own pointer, so no component may show one */
+html.pp-toy[data-world="paper"] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable]){cursor:auto!important;}   /* forced: except where you type */
 
 /* plants and the box stand on the page's lines, in document coordinates */
 .pp-garden{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;}

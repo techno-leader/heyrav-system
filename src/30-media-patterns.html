@@ -198,11 +198,12 @@
 <ul><li>A real cylinder: rows rotate about the drum axis and push out by the radius, so they compress toward the edges.</li><li>Laid out by the same <code>.wrap</code> and <code>h1</code> rules as the hero, so landing is structural, not a magic number.</li><li>No progress bar - the drum already is the progress indicator.</li><li>Exits by fading (the veil is the same paper as the page), and still runs under reduced motion with every transition snapped.</li></ul>
 </page>
 
-<page slug="reveal" title="Scroll reveal" status="shipped" lede="Content rises 36px out of a 6px blur as it enters, once. Visuals add a 3.5% scale. Siblings stagger by 100ms." keywords="animation entrance fade in scroll intersection" used="Every page|index.html">
+<page slug="reveal" title="Scroll reveal" status="shipped" lede="Content rises 12px as it fades in, once. Visuals add a 1.5% scale. Siblings stagger in 30ms steps: .rv-d1, .rv-d2, .rv-d3." keywords="animation entrance fade in scroll intersection" used="Every page|index.html">
 <example class="col">
   <p class="h3 rv">The heading arrives</p>
-  <p class="prose rv rv-d1">then the line under it, 100ms later</p>
+  <p class="prose rv rv-d1">then the line under it, 30ms later</p>
   <div class="card rv rv-vis rv-d2 d-w-sm"><b>and the visual</b><p>with a little scale.</p></div>
+  <p class="prose rv rv-d3">and a last line, 90ms in.</p>
   <button class="btn btn-ghost btn-sm" data-replay>Replay</button>
 </example>
 <p>Driven by one IntersectionObserver at 15% visibility; <code>.in</code> is added once and the element is unobserved. <code>--d-reveal</code> (400ms) on <code>--ease-out</code>. Under reduced motion, everything is simply visible.</p>

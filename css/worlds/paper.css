@@ -8,8 +8,8 @@
 [data-world="paper"] .btn-primary:active{box-shadow:var(--btn-lift-press);transform:translateY(var(--press-y));}
 
 /* the feather on a string replaces the pointer on a mouse; fields keep a caret */
-html.pp-toy[data-world="paper"],html.pp-toy[data-world="paper"] *{cursor:none!important;}
-html.pp-toy[data-world="paper"] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable]){cursor:auto!important;}
+html.pp-toy[data-world="paper"],html.pp-toy[data-world="paper"] *{cursor:none!important;}   /* forced: the toy draws its own pointer, so no component may show one */
+html.pp-toy[data-world="paper"] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable]){cursor:auto!important;}   /* forced: except where you type */
 
 /* plants and the box stand on the page's lines, in document coordinates */
 .pp-garden{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;}

@@ -67,7 +67,7 @@
 [data-world="pixel"] :is(.card,.case-nav a,.dlg,.drawer,.menu,.pop,.define-box,.toast,.d-panel,.d-ex,.d-wcard,.ia-tree,.ia-leaf,.code,.fig,.vid,.d-k,.morph-panel,.phone,.fx-wrap){border-color:var(--line-2);}
 [data-world="pixel"] .case-nav a{background:var(--panel);}
 [data-world="pixel"] .card i{display:inline-block;padding:2px 6px;background:var(--ink);color:var(--panel);}
-@media (hover:hover) and (pointer:fine){[data-world="pixel"] :is(a.card,.card-link,.case-nav a,.d-wcard):hover{translate:-2px -2px;}}
+@media (hover:hover) and (pointer:fine){[data-world="pixel"] :is(a.card,.case-nav a,.d-wcard):hover{translate:-2px -2px;}}
 [data-world="pixel"] :is(a.card,.case-nav a,.d-wcard){transition:translate 80ms steps(2,end),box-shadow 80ms steps(2,end);}
 [data-world="pixel"] .divider,[data-world="pixel"] hr.divider,[data-world="pixel"] .sec-label::after,[data-world="pixel"] .sec-head::before,[data-world="pixel"] .sec-head::after,[data-world="pixel"] .divider-label::before,[data-world="pixel"] .divider-label::after{height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px);}
 [data-world="pixel"] .divider-v{background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 10px);}
@@ -199,12 +199,10 @@
 /* Bit, who lives along the bottom of the screen */
 .px-say{position:fixed;z-index:var(--z-sticky);bottom:46px;max-width:240px;padding:8px 10px;font:600 13px/1.35 "Pixelify Sans",monospace;color:#14183d;background:#fff7e1;border:2px solid #14183d;box-shadow:3px 3px 0 #14183d;pointer-events:none;}
 .px-say::after{content:"";position:absolute;left:12px;top:100%;width:10px;height:8px;background:#14183d;clip-path:polygon(0 0,100% 0,60% 100%,40% 100%);}
-.px-rain{position:absolute;width:2px;height:8px;background:#7fb6ff;animation:px-fall .6s steps(6,end) forwards;}
-@keyframes px-fall{to{transform:translateY(60vh);opacity:0;}}
 .px-star{position:fixed;z-index:var(--z-toast);width:8px;height:8px;pointer-events:none;background:#ffd23f;box-shadow:8px 0 0 #ffd23f,-8px 0 0 #ffd23f,0 8px 0 #ffd23f,0 -8px 0 #ffd23f;}
 
 /* ---------- the wider palette: grass, earth, wood, stone, water, berry ---------- */
-[data-world="pixel"]{--px-grass:#5bbf63;--px-grass-2:#3e9a4b;--px-grass-3:#9be08a;--px-dirt:#c27c45;--px-dirt-2:#9a5b34;--px-wood:#a8693c;--px-stone:#a7b0c4;--px-water:#4aa3ff;--px-berry:#e2557a;--px-sun:#ffd23f;}
+[data-world="pixel"]{--px-grass:#5bbf63;--px-grass-2:#3e9a4b;--px-grass-3:#9be08a;--px-dirt:#c27c45;--px-dirt-2:#9a5b34;}
 [data-world="pixel"][data-theme="dark"]{--px-grass:#3d6b5a;--px-grass-2:#2c5548;--px-grass-3:#4f8a6f;--px-dirt:#5a3d36;--px-dirt-2:#45302c;}
 [data-world="pixel"] .badge-ok,[data-world="pixel"] .badge.ok{box-shadow:inset 0 0 0 2px var(--px-grass-2);}
 
