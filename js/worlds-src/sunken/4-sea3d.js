@@ -1,5 +1,7 @@
 /* Sea3D - the Sunken world's sea, in three dimensions (three.js r128).
-   After ABZÛ: low-poly forms, flat-shaded, coloured by the light that is left.
+   After ABZÛ: low-poly forms, coloured by the light that is left. The forms keep their few triangles,
+   but read smooth: normals are shared across gentle bends (creases stay sharp), the facet colours run
+   into their neighbours, and edges seen side-on melt into the water instead of stepping.
    The camera dives as the page scrolls; distance is fog in the water's own
    colour, so near things are crisp and far things become silhouettes.
    - Reef walls of broken rock down both sides in three planes, each face its
@@ -45,13 +47,36 @@
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
 
-  /* ---------- geometry kit: triangles with a colour each (flat, faceted, like ABZÛ) ---------- */
+  /* ---------- smooth without more triangles ----------
+     Every corner takes the normal of all the faces that meet at that point and bend less than the crease
+     (weighted by their area), so a fish of six sides lights like a round body while a fin edge or a basalt
+     side stays crisp. The facet colours are pulled part of the way toward their neighbours' at each corner.
+     Done once, when the shape is built: nothing extra runs per frame, and no vertices are added. */
+  function smooth(g, crease = 70, blend = .4) {
+    const p = g.attributes.position.array, n = p.length / 3, F = (n / 3) | 0, fa = new Float32Array(F * 3), fu = new Float32Array(F * 3), out = new Float32Array(n * 3), lim = Math.cos(crease * Math.PI / 180);
+    for (let f = 0; f < F; f++) { const i = f * 9, ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2];
+      const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = Math.hypot(x, y, z) || 1; fa[f * 3] = x; fa[f * 3 + 1] = y; fa[f * 3 + 2] = z; fu[f * 3] = x / l; fu[f * 3 + 1] = y / l; fu[f * 3 + 2] = z / l; }
+    const at = new Map(); for (let i = 0; i < n; i++) { const k = Math.round(p[i * 3] * 1e4) + ',' + Math.round(p[i * 3 + 1] * 1e4) + ',' + Math.round(p[i * 3 + 2] * 1e4); const a = at.get(k); a ? a.push(i) : at.set(k, [i]); }
+    const ca = g.attributes.color, col = ca && blend ? ca.array : null, nc = col ? new Float32Array(col) : null;
+    for (const a of at.values()) for (const i of a) {
+      const fi = (i / 3) | 0; let x = 0, y = 0, z = 0, r = 0, gg = 0, b = 0, c = 0;
+      for (const j of a) { const fj = (j / 3) | 0; if (fu[fi * 3] * fu[fj * 3] + fu[fi * 3 + 1] * fu[fj * 3 + 1] + fu[fi * 3 + 2] * fu[fj * 3 + 2] < lim) continue;
+        x += fa[fj * 3]; y += fa[fj * 3 + 1]; z += fa[fj * 3 + 2]; if (col) { r += col[j * 3]; gg += col[j * 3 + 1]; b += col[j * 3 + 2]; c++; } }
+      let l = Math.hypot(x, y, z); if (l < 1e-9) { x = fu[fi * 3]; y = fu[fi * 3 + 1]; z = fu[fi * 3 + 2]; l = Math.hypot(x, y, z) || 1; if (l < 1e-9) { y = 1; l = 1; } }
+      out[i * 3] = x / l; out[i * 3 + 1] = y / l; out[i * 3 + 2] = z / l;
+      if (col && c > 1) { nc[i * 3] += (r / c - col[i * 3]) * blend; nc[i * 3 + 1] += (gg / c - col[i * 3 + 1]) * blend; nc[i * 3 + 2] += (b / c - col[i * 3 + 2]) * blend; }
+    }
+    g.setAttribute('normal', new T.BufferAttribute(out, 3)); if (nc) g.setAttribute('color', new T.BufferAttribute(nc, 3));
+    return g;
+  }
+
+  /* ---------- geometry kit: triangles with a colour each ---------- */
   function Tri() {
     const pos = [], col = [];
     return {
       tri(a, b, c, ca, cb = ca, cc = ca) { pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); col.push(...ca, ...cb, ...cc); },
       quad(a, b, c, d, ca) { this.tri(a, b, c, ca); this.tri(a, c, d, ca); },
-      geo() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g; },
+      geo(crease, blend) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return smooth(g, crease, blend); },
     };
   }
   /* a body lofted along x (tail at -len/2, head at +len/2) from ring cross-sections.
@@ -83,8 +108,21 @@
   const fin = (k, pts, c) => { for (let i = 1; i < pts.length - 1; i++) k.tri(pts[0], pts[i], pts[i + 1], c); };
 
   /* ---------- materials ---------- */
+  /* An edge seen side-on is where a few triangles show as steps against the water. There the surface is
+     taken toward the water's own colour (the fog), so the outline melts instead of stepping: one dot
+     product per pixel, only where there is fog. */
+  const RIM = `#ifdef USE_FOG
+    { float skE = 1. - abs(dot(normal, normalize(vViewPosition))); gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, skE * skE * skE * .5); }
+    #endif
+    #include <fog_fragment>`;
+  function soften(m) {
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey; m.flatShading = false;
+    m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', RIM); };
+    m.customProgramCacheKey = () => (key ? key.call(m) : '') + '|soft';
+    return m;
+  }
   function swimMat(o = {}) {
-    const m = new T.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: o.shine ?? 24, specular: new T.Color(o.spec ?? 0x223038), side: T.DoubleSide, transparent: !!o.opacity, opacity: o.opacity ?? 1, emissive: new T.Color(o.emissive ?? 0x000000) });
+    const m = new T.MeshPhongMaterial({ vertexColors: true, shininess: o.shine ?? 24, specular: new T.Color(o.spec ?? 0x223038), side: T.DoubleSide, transparent: !!o.opacity, opacity: o.opacity ?? 1, emissive: new T.Color(o.emissive ?? 0x000000) });
     const U = { uTime: { value: 0 }, uAmp: { value: o.amp ?? .06 }, uK: { value: o.k ?? 6 }, uW: { value: o.w ?? 8 }, uLen: { value: o.len ?? 1 }, uHead: { value: (o.len ?? 1) * .35 }, uAxis: { value: o.axis ?? 0 } };
     m.userData.u = U;
     m.onBeforeCompile = sh => {
@@ -93,13 +131,16 @@
         float ph = ${o.inst ? 'aPhase' : '0.0'};
         float tw = pow(clamp((uHead - position.x) / uLen, 0., 1.), 1.5);
         float sw = sin(position.x * uK - uTime * uW + ph) * uAmp * tw;
-        if (uAxis < .5) transformed.z += sw; else transformed.y += sw;`);
+        if (uAxis < .5) transformed.z += sw; else transformed.y += sw;`).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        { float tw0 = pow(clamp((uHead - position.x) / uLen, 0., 1.), 1.5);       // the light follows the wag: tilt the normal by its slope
+          float sl = cos(position.x * uK - uTime * uW + ${o.inst ? 'aPhase' : '0.0'}) * uK * uAmp * tw0;
+          if (uAxis < .5) objectNormal.x -= sl * objectNormal.z; else objectNormal.x -= sl * objectNormal.y; }`);
     };
     m.customProgramCacheKey = () => 'swim' + (o.inst ? 'i' : '') + (o.axis || 0);
-    return m;
+    return soften(m);
   }
   function swayMat(o = {}) {          // kelp and grass: bend more toward the tip
-    const m = new T.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 8, side: T.DoubleSide });
+    const m = new T.MeshPhongMaterial({ vertexColors: true, shininess: 8, side: T.DoubleSide });
     const U = { uTime: { value: 0 }, uSway: { value: o.sway ?? .3 } }; m.userData.u = U;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
@@ -109,7 +150,7 @@
         transformed.x += sin(uTime * .7 + ip + h * 1.8) * uSway * h * h;
         transformed.z += cos(uTime * .5 + ip * 1.3 + h * 1.4) * uSway * .6 * h * h;`);
     };
-    m.customProgramCacheKey = () => 'sway'; return m;
+    m.customProgramCacheKey = () => 'sway'; return soften(m);
   }
   let glowTex = null;
   function glow() {
@@ -136,13 +177,15 @@
     },
     // a rock: a displaced icosahedron, each face its own tint; tops catch the light, moss in the shallows
     rock(seed, moss = 0) {
-      const r = rng(seed), g = new T.IcosahedronGeometry(1, 2).toNonIndexed(), p = g.attributes.position, col = [], v = new T.Vector3();
+      const g = new T.IcosahedronGeometry(1, 2).toNonIndexed(), p = g.attributes.position, col = [], v = new T.Vector3();
       for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = fbm(v.x * 1.3 + seed, v.y * 1.3, v.z * 1.3); v.multiplyScalar(.72 + n * .6); v.y *= .8; p.setXYZ(i, v.x, v.y, v.z); }
-      g.computeVertexNormals(); const nrm = g.attributes.normal, base = hex('#3f5b6a');
-      for (let i = 0; i < p.count; i += 3) {
-        const ny = (nrm.getY(i) + nrm.getY(i + 1) + nrm.getY(i + 2)) / 3, t = (r() - .5) * .16, up = sstep(.2, .9, ny);
+      // shade by the smoothed slope at each corner and a grain that belongs to the place on the stone, so the colour
+      // runs across faces instead of changing at every edge
+      smooth(g, 58, 0); const nrm = g.attributes.normal, base = hex('#3f5b6a');
+      for (let i = 0; i < p.count; i++) {
+        const up = sstep(.2, .9, nrm.getY(i)), t = (fbm(p.getX(i) * 3 + seed * 7, p.getY(i) * 3, p.getZ(i) * 3) - .5) * .3;
         let c = base.map(x => x * (.5 + up * .75 + t)); if (moss && up > .4) c = mix(c, hex('#5f8a4a'), moss * up * .7);
-        col.push(...c, ...c, ...c);
+        col.push(...c);
       }
       g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return g;
     },
@@ -158,7 +201,7 @@
       return k.geo();
     },
     blade() { const k = Tri(), c0 = hex('#2f6a5a'), c1 = hex('#a9d6a0'); for (let i = 0; i < 4; i++) { const y0 = i / 4, y1 = (i + 1) / 4, w0 = .05 * (1 - y0), w1 = .05 * (1 - y1); k.quad([-w0, y0, 0], [w0, y0, 0], [w1, y1, .02 * i], [-w1, y1, .02 * i], mix(c0, c1, y1)); } return k.geo(); },
-    basalt() { const g = new T.CylinderGeometry(1, 1, 1, 6, 1).toNonIndexed(), p = g.attributes.position, col = []; for (let i = 0; i < p.count; i += 3) { const top = p.getY(i) > .49 && p.getY(i + 1) > .49 && p.getY(i + 2) > .49; const c = top ? hex('#9fc6d0') : hex('#3c5866'); col.push(...c, ...c, ...c); } g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g; },
+    basalt() { const g = new T.CylinderGeometry(1, 1, 1, 6, 1).toNonIndexed(), p = g.attributes.position, col = []; for (let i = 0; i < p.count; i += 3) { const top = p.getY(i) > .49 && p.getY(i + 1) > .49 && p.getY(i + 2) > .49; const c = top ? hex('#9fc6d0') : hex('#3c5866'); col.push(...c, ...c, ...c); } g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return smooth(g, 45, 0); },      // columns keep their six sharp sides
   };
 
   // creatures are groups; each gets update(t, dt)
@@ -192,8 +235,11 @@
       }
       for (const s of [1, -1]) { const lc = mix(top, white, .15); k.tri([.6, .02, .16 * s], [.95, -.06, .26 * s], [.62, -.05, .3 * s], lc); k.tri([.6, .02, .16 * s], [.62, -.05, .3 * s], [.95, -.06, .26 * s], mix(lc, white, .4)); }  // cephalic lobes
       const mat = swimMat({ amp: 0 }); mat.onBeforeCompile = sh => { sh.uniforms.uTime = mat.userData.u.uTime; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n float zz = abs(position.z) / 2.6; transformed.y += sin(uTime * 1.05 - zz * 1.4) * .85 * zz * zz; transformed.x -= sin(uTime * 1.05 - zz * 1.4 + 1.2) * .08 * zz;'); };
-      mat.customProgramCacheKey = () => 'manta2'; g.add(new T.Mesh(k.geo(), mat));
-      const tail = new T.Mesh(new T.CylinderGeometry(.008, .03, 1.7, 4), new T.MeshPhongMaterial({ color: 0x1e2a33, flatShading: true })); tail.rotation.z = Math.PI / 2; tail.position.x = -1.45; g.add(tail);
+      mat.customProgramCacheKey = () => 'manta2'; soften(mat);
+      { const pre = mat.onBeforeCompile; mat.onBeforeCompile = (sh, r) => { pre(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        { float z0 = abs(position.z) / 2.6, f = uTime * 1.05 - z0 * 1.4, dy = sign(position.z) / 2.6 * .85 * (2. * z0 * sin(f) - 1.4 * z0 * z0 * cos(f)); objectNormal.z -= dy * objectNormal.y; }`); }; }
+      g.add(new T.Mesh(k.geo(), mat));
+      const tail = new T.Mesh(new T.CylinderGeometry(.008, .03, 1.7, 6), soften(new T.MeshPhongMaterial({ color: 0x1e2a33 }))); tail.rotation.z = Math.PI / 2; tail.position.x = -1.45; g.add(tail);
       return g;
     },
     whale() {        // a humpback: flat knobbly head, pleated pale throat, very long white pectorals, notched flukes
@@ -240,7 +286,7 @@
     jelly(col = '#cfeeff', glowCol = null) {
       const g = new T.Group(), pts = [];
       for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push(new T.Vector2(Math.sin(u * Math.PI * .55) * 1 + (u > .85 ? (u - .85) * .8 : 0), Math.cos(u * Math.PI * .5) * .9 - .1)); }
-      const bell = new T.Mesh(new T.LatheGeometry(pts, 16), new T.MeshPhongMaterial({ color: new T.Color(col), emissive: new T.Color(glowCol || '#000000'), emissiveIntensity: .7, transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false, flatShading: true, shininess: 60 }));
+      const bell = new T.Mesh(new T.LatheGeometry(pts, 16), new T.MeshPhongMaterial({ color: new T.Color(col), emissive: new T.Color(glowCol || '#000000'), emissiveIntensity: .7, transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false, shininess: 60 }));
       g.add(bell); const inner = new T.Mesh(new T.SphereGeometry(.35, 8, 6), new T.MeshBasicMaterial({ color: new T.Color(glowCol || '#ffc9e2'), transparent: true, opacity: .35, depthWrite: false })); inner.position.y = .25; g.add(inner);
       if (glowCol) g.add(glowSprite(glowCol, 4.5, .55));
       const arm = Tri(), ac = hex(glowCol ? '#bff6f0' : '#f4c9dd'); for (let i = 0; i < 16; i++) { const y0 = -i * .22, y1 = -(i + 1) * .22, w0 = .16 * (1 - i / 18), w1 = .16 * (1 - (i + 1) / 18), o0 = Math.sin(i * .9) * .08, o1 = Math.sin((i + 1) * .9) * .08; arm.quad([o0 - w0, y0, 0], [o0 + w0, y0, 0], [o1 + w1, y1, 0], [o1 - w1, y1, 0], ac.map(v => v * (.85 + (i % 2) * .15))); }
@@ -324,13 +370,13 @@
       fin(fk, [[-.95, -.02, 0], [-2.7, -1.9, 0], [-2.62, -1.9, 0], [-.95, .06, 0]], fc);                                         // the tail ray
       for (let i = 0; i < 4; i++) fin(fk, [[.55, .05, (i - 1.5) * .08], [1.3 + i * .28, 1.35 + i * .2, (i - 1.5) * .14], [1.34 + i * .28, 1.33 + i * .2, (i - 1.5) * .14], [.6, .02, (i - 1.5) * .08]], fc);   // feelers held into the current
       fin(fk, [[.1, .14, 0], [-.6, .42, 0], [-.9, .12, 0]], mix(fc, hex('#6d7378'), .4));
-      g.add(new T.Mesh(fk.geo(), new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: .85, flatShading: true, shininess: 40 })));
+      g.add(new T.Mesh(fk.geo(), soften(new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: .85, shininess: 40 }))));
       g.position.y = 1.9; return g;
     },
     seapig() {
       const g = new T.Group(), k = loft({ len: 1.6, seg: 10, rad: 10, top: u => .42 * Math.pow(Math.sin(Math.PI * u), .5) + .02, bot: u => .22 * Math.pow(Math.sin(Math.PI * u), .5) + .02, w: u => .38 * Math.pow(Math.sin(Math.PI * u), .5) + .02, back: hex('#f8c9d6'), belly: hex('#e09ab4'), grain: .08, seed: 19 });
       g.add(new T.Mesh(k.geo(), swimMat({ amp: 0, opacity: .86, shine: 70, spec: 0xffeef4, emissive: 0x5a2236 })));
-      const foot = new T.MeshPhongMaterial({ color: 0xf2b6c8, emissive: 0x4a1c2c, flatShading: true, transparent: true, opacity: .85 });
+      const foot = soften(new T.MeshPhongMaterial({ color: 0xf2b6c8, emissive: 0x4a1c2c, transparent: true, opacity: .85 }));
       for (let i = 0; i < 6; i++) for (const s of [1, -1]) { const f = new T.Mesh(new T.CylinderGeometry(.03, .05, .3, 5), foot); f.position.set(-.55 + i * .22, -.32, s * .2); g.add(f); }
       for (let i = 0; i < 2; i++) { const p = new T.Mesh(new T.CylinderGeometry(.015, .04, .55, 5), foot); p.position.set(.35 - i * .2, .6, (i - .5) * .16); p.rotation.z = -.4; g.add(p); }
       g.position.y = .45; return g;
@@ -392,7 +438,7 @@
       const halfW = z => Math.tan(25 * Math.PI / 180) * (30 - z) * aspect;
       const inRange = m => { const y = yOf(m); return y < y0 + 10 && y > y1 - 10; };
       // reef walls: three planes of broken rock down both sides
-      const rockGeo = [B.rock(1), B.rock(2, 1), B.rock(3)], rockMat = new T.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 6 });
+      const rockGeo = [B.rock(1), B.rock(2, 1), B.rock(3)], rockMat = soften(new T.MeshPhongMaterial({ vertexColors: true, shininess: 6 }));
       [[-16, 1.02, 3], [-40, .95, 5.5], [-85, .9, 9]].forEach(([z, edge, size], li) => {
         const step = size * 1.35, count = Math.ceil(span / step) * 2, im = rockGeo.map(g => new T.InstancedMesh(g, rockMat, count)), n = [0, 0, 0], d = new T.Object3D(), col = new T.Color();
         for (let i = 0; i < count / 2; i++) for (const s of [-1, 1]) {
@@ -439,7 +485,7 @@
       big('angler', 2300, 7, -4, 1.6, -.6, { bob: true }); big('angler', 3300, -8, -5, 1.5, .5, { bob: true });
       if (inRange(2300)) { const l = new T.PointLight(0x3fa7c4, 1.2, 40, 2); l.position.set(0, yOf(2300) + 12, -10); scene.add(l); live.push(l); }
       // the deep cave: hexagonal basalt and glowing jellies
-      if (inRange(3600)) { const bg = B.basalt(), bm = new T.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 10 }), N = 90, im = new T.InstancedMesh(bg, bm, N), d = new T.Object3D(), y = yOf(3650);
+      if (inRange(3600)) { const bg = B.basalt(), bm = soften(new T.MeshPhongMaterial({ vertexColors: true, shininess: 10 })), N = 90, im = new T.InstancedMesh(bg, bm, N), d = new T.Object3D(), y = yOf(3650);
         for (let i = 0; i < N; i++) { const s = r() < .5 ? -1 : 1, z = -14 - r() * 40, h = 4 + r() * 22; d.position.set(s * halfW(z) * (.62 + r() * .35), y - 8 + h / 2, z); d.rotation.y = r(); d.scale.set(1.2 + r() * 1.4, h, 1.2 + r() * 1.4); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }
         scene.add(im); live.push(im); for (let i = 0; i < 7; i++) add(C.jelly('#bff6f6', '#63f2d6'), (r() - .5) * 30, y + 2 + r() * 12, -8 - r() * 16, .9 + r() * .6, 0);
         const cl = new T.PointLight(0x7fe8ff, 2.2, 60, 1.6); cl.position.set(0, y + 22, -20); scene.add(cl); live.push(cl); }
@@ -447,8 +493,8 @@
       if (b > .95) {
         const fy = yOf(4000) - 9, pg = new T.PlaneGeometry(260, 160, 60, 30).toNonIndexed(), p = pg.attributes.position, col = [];
         for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, Math.sin(x * .45 + y * .2) * .3 + (fbm(x * .04, y * .04, 3) - .5) * 4 + Math.max(0, -y - 40) * .12); }
-        pg.computeVertexNormals(); for (let i = 0; i < p.count; i += 3) { const c = mix(hex('#3d5562'), hex('#8fa9b0'), hash(i, 3, 3) * .25 + .35); col.push(...c, ...c, ...c); }
-        pg.setAttribute('color', new T.Float32BufferAttribute(col, 3)); const floor = new T.Mesh(pg, new T.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 4 }));
+        for (let i = 0; i < p.count; i += 3) { const c = mix(hex('#3d5562'), hex('#8fa9b0'), hash(i, 3, 3) * .25 + .35); col.push(...c, ...c, ...c); }
+        pg.setAttribute('color', new T.Float32BufferAttribute(col, 3)); smooth(pg, 60, .55); const floor = new T.Mesh(pg, soften(new T.MeshPhongMaterial({ vertexColors: true, shininess: 4 })));
         floor.rotation.x = -Math.PI / 2; floor.position.set(0, fy, -60); scene.add(floor); live.push(floor);
         add(C.tripod(), -7, fy, -18, 1.6, .5); add(C.tripod(), 8, fy, -26, 1.5, 2.6); add(C.seapig(), -1, fy, -16, 1.8, .8); add(C.seapig(), 3, fy, -19, 1.4, 1.4); add(C.sponge(), 14, fy, -18, 1.5, 0); add(C.sponge(), -16, fy, -26, 2, 0);
         const cr = r; for (let i = 0; i < 10; i++) { const rk = new T.Mesh(B.rock(40 + i), rockMat); rk.position.set((cr() - .5) * 80, fy + .5, -10 - cr() * 50); rk.scale.setScalar(1 + cr() * 3); scene.add(rk); live.push(rk); }
@@ -520,8 +566,8 @@
       let obj, sch = null;
       if (type === 'school') { sch = School({ n: 60, c: [0, 0, 0], r: [10, 5, 6], back: '#2c5f78', belly: '#eef6f6', seed: 2, size: 1.6 }); obj = sch.mesh; }
       else if (type === 'kelp') { obj = new T.Group(); const km = swayMat({ sway: .02 }), im = new T.InstancedMesh(B.kelp(), km, 7), d = new T.Object3D(), col = new T.Color(), r = rng(4); for (let i = 0; i < 7; i++) { d.position.set((i - 3) * 2.6, 0, (r() - .5) * 6); d.rotation.y = r() * 6; d.scale.set(26, 24 + r() * 12, 26); d.updateMatrix(); im.setMatrixAt(i, d.matrix); col.setHSL(.24 + (r() - .5) * .1, .5, .5 + r() * .2); im.setColorAt(i, col); } obj.add(im); obj.userData.mat = km; }
-      else if (type === 'rock') { obj = new T.Mesh(B.rock(7, .8), new T.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 6 })); obj.scale.set(1.8, 1.4, 1.6); }
-      else if (type === 'basalt') { obj = new T.Group(); const bm = new T.MeshPhongMaterial({ vertexColors: true, flatShading: true }), r = rng(9); for (let i = 0; i < 9; i++) { const c = new T.Mesh(B.basalt(), bm), h = 2 + r() * 8; c.position.set((i % 3 - 1) * 2.1 + (r() - .5) * .4, h / 2 - 3, (Math.floor(i / 3) - 1) * 2); c.scale.set(1, h, 1); obj.add(c); } }
+      else if (type === 'rock') { obj = new T.Mesh(B.rock(7, .8), soften(new T.MeshPhongMaterial({ vertexColors: true, shininess: 6 }))); obj.scale.set(1.8, 1.4, 1.6); }
+      else if (type === 'basalt') { obj = new T.Group(); const bm = soften(new T.MeshPhongMaterial({ vertexColors: true })), r = rng(9); for (let i = 0; i < 9; i++) { const c = new T.Mesh(B.basalt(), bm), h = 2 + r() * 8; c.position.set((i % 3 - 1) * 2.1 + (r() - .5) * .4, h / 2 - 3, (Math.floor(i / 3) - 1) * 2); c.scale.set(1, h, 1); obj.add(c); } }
       else obj = C[type]();
       if (type === 'whale' || type === 'sperm') obj.rotation.set(.1, .5, .12); else if (type === 'turtle') obj.rotation.set(.1, -.35, 0); else if (type === 'manta') { obj.rotation.order = 'ZYX'; obj.rotation.set(1.0, .25, Math.PI / 2 + .12); } else if (/lantern|glowfish|angler|tripod|seapig|squid/.test(type)) obj.rotation.y = -.45;
       scene.add(obj);
