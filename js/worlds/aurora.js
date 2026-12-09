@@ -317,7 +317,8 @@
    - The sound of the night: wind over snow, on until turned off.
    - The night moves at its own pace: jumping sections lets the sky drift
      there over a few seconds rather than racing.
-   Light theme is the polar blue hour. Reduced motion: one still frame.     */
+   Light theme is the polar blue hour; a site with no dark theme can ask for
+   nightfall(), and the night comes as it scrolls. Reduced motion: one still frame. */
 window.heyravWorlds && heyravWorlds.define('aurora', ctx => {
   const doc = document, root = doc.documentElement;
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -390,18 +391,44 @@ window.heyravWorlds && heyravWorlds.define('aurora', ctx => {
     burst = [e.clientX / innerWidth, e.clientY / innerHeight, now()];
   });
 
+  /* ---------- nightfall: a site with no night of its own (heyrav.in) asks for one ----------
+     The top of a page is the blue hour; over the first screen of scroll the light goes and the night
+     comes, and once the sky is darker than the light theme can be read on, the page takes this world's
+     night palette: the dark theme's own rules, cloned under [data-au-night], so nothing is written twice.
+     The ink turns over quickly, with the ground, so it never passes through no contrast. */
+  let fall = false, dayK = 1, night = false, flipT = 0, nightCss = null;
+  const ease = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+  function nightfall(on = true) {
+    fall = on;
+    if (on && !nightCss) {
+      nightCss = doc.createElement('style'); nightCss.id = 'au-night';
+      try { const out = []; for (const sh of doc.styleSheets) { let rs; try { rs = sh.cssRules; } catch { continue; }
+          for (const r of rs) { const sel = r.selectorText; if (!sel || !sel.includes('[data-theme="dark"]') || sel.includes(':not([data-theme="dark"])')) continue;
+            if (sel.includes('[data-world="') && !sel.includes('[data-world="aurora"]')) continue;          // another world's night
+            out.push(r.cssText.split('[data-theme="dark"]').join('[data-au-night]')); } }
+        nightCss.textContent = out.join('\n') + '\n.au-flip,.au-flip *{transition:color .4s ease,background-color .4s ease,fill .4s ease,stroke .4s ease,border-color .4s ease!important;}'; } catch {}
+      doc.head.append(nightCss); ctx.cleanup(() => { nightCss.remove(); root.removeAttribute('data-au-night'); root.classList.remove('au-flip'); });
+    }
+    draw(now());
+  }
+  function setNight(on) { if (on === night) return; night = on; root.classList.add('au-flip'); clearTimeout(flipT); flipT = setTimeout(() => root.classList.remove('au-flip'), 600); root.toggleAttribute('data-au-night', on); }
+
   /* ---------- the loop ---------- */
   let last = 0, lastPh = '', glowSet = '', lastD = 0;
   function draw(t) {
     if (!sky) return;
     const dtp = lastD ? Math.min(.1, t - lastD) : 0; lastD = t;
     const d = phaseNow() - ph; ph += clamp(d * (1 - Math.exp(-dtp * .9)), -.035 * dtp, .035 * dtp);   // a jump of sections lets the sky drift there, never race
-    pk *= .985; const P = { phase: ctx.reduce() ? .3 : ph, kp: activity(), day: ctx.dark() ? 0 : 1, seed: 3, ptr: [ptr[0], ptr[1], pk], burst };
+    pk *= .985;
+    const dayT = ctx.dark() ? 0 : fall ? 1 - ease(.15, .85, scrollY / innerHeight) : 1;
+    dayK = dtp && !ctx.reduce() ? dayK + (dayT - dayK) * (1 - Math.exp(-dtp * 3)) : dayT;
+    if (fall && !ctx.dark()) setNight(night ? dayK < .55 : dayK < .45); else if (night) setNight(false);
+    const P = { phase: ctx.reduce() ? .3 : ph, kp: activity(), day: dayK, seed: 3, ptr: [ptr[0], ptr[1], pk], burst };
     const s = sky.frame(P, ctx.reduce() ? 4 : t, innerWidth, innerHeight);
     // the glass takes the light
     const g = AuroraSky.glow(P), gs = `rgba(${g.slice(0, 3).map(v => Math.round(v * 255))},${(.12 + .32 * g[3]).toFixed(2)})`;
     if (gs !== glowSet) { root.style.setProperty('--au-glow', gs); glowSet = gs; }
-    const name = AuroraSky.name(P.phase);
+    const name = dayK > .5 && !ctx.dark() && fall ? 'Blue hour' : AuroraSky.name(P.phase);
     gT.textContent = AuroraSky.clock(P.phase); if (name !== lastPh) { gPh.textContent = name; lastPh = name; }
     gauge.title = 'Kp ' + (liveKp == null ? 'about ' + kp.toFixed(1) : liveKp.toFixed(1) + ' now, from NOAA');
   }
@@ -455,6 +482,7 @@ window.heyravWorlds && heyravWorlds.define('aurora', ctx => {
     }
   }
   return {
+    nightfall,
     nudge(el) { const r = el.getBoundingClientRect(); flare(r.left + Math.min(r.width, 44) / 2, r.top + r.height / 2, 8); },
     celebrate(el) { const r = el.getBoundingClientRect(); flare(r.left + r.width / 2, r.top + r.height / 2); },
   };
