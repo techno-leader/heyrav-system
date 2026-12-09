@@ -16,9 +16,9 @@
    ===================================================================== */
 [data-world="sunken"]{--w-reveal-d:900ms;
   --sk-glass:rgba(226,247,243,var(--sk-a,.84));--sk-glass-2:rgba(236,251,248,.62);--sk-rim:rgba(255,255,255,.75);
-  --sk-teal-1:#1a7f8c;--sk-teal-2:#0a5463;--sk-teal-3:#06404c;
+  --sk-teal-1:#136b78;--sk-teal-2:#0a5463;--sk-teal-3:#06404c;
   --sk-nacre:conic-gradient(from var(--nacre-a,0deg),#b9c3fb,#e3fbe6,#f8d6c4,#bccdfb,#d4f8c0,#f5cbe3,#dff9f9,#d6f8e6,#b9c3fb);
-  --sk-sheen:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 44%,rgba(255,255,255,.34) 50%,rgba(255,255,255,.18) 56%,transparent 70%);
+  --sk-sheen:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.07) 44%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.06) 56%,transparent 70%);
   --sk-px:50%;--sk-terminal:#031522;
   --sk-tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
 [data-world="sunken"][data-theme="dark"]{--sk-glass:rgba(3,22,36,var(--sk-a,.82));--sk-glass-2:rgba(6,32,51,.62);--sk-rim:rgba(140,240,230,.22);
@@ -45,7 +45,10 @@
   box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line),var(--lift);}
 [data-world="sunken"][data-theme="dark"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.case-nav a,.acc){
   background:linear-gradient(180deg,rgba(140,240,230,.07),transparent 40%),var(--sk-glass-2);}
-[data-world="sunken"] :is(.dlg,.drawer,.menu,.pop,.toast){background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 45%),var(--sk-glass);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);}
+/* anything that floats over other words (a dialog, menu, popover, toast, a definition) is near-opaque and blurs what is under it,
+   so the words beneath never show through the words on top */
+[data-world="sunken"] body :is(.dlg,.drawer,.menu,.pop,.toast,.define-box){background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 45%),color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);}
+[data-world="sunken"][data-theme="dark"] body :is(.dlg,.drawer,.menu,.pop,.toast,.define-box){background:linear-gradient(180deg,rgba(140,240,230,.07),transparent 45%),color-mix(in srgb,var(--panel) 94%,transparent);}
 @media (hover:hover) and (pointer:fine){[data-world="sunken"] :is(a.card,.d-wcard,.case-nav a):hover{translate:0 -3px;box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line-2),var(--lift-hover);}}
 
 [data-world="sunken"] .toast{color:var(--ink);}
@@ -80,7 +83,7 @@
 /* ---------- buttons: sea glass, and clear glass ---------- */
 [data-world="sunken"] :is(.btn:not(.btn-rect),.case-link,.contact-actions a){border-radius:var(--r-pill);font-weight:600;letter-spacing:.005em;}
 [data-world="sunken"] :is(.btn-primary,.case-link,.contact-actions .primary){color:var(--on-accent);border:0;
-  background:var(--sk-sheen) var(--sk-px) 50%/260% 100% no-repeat,radial-gradient(120% 140% at 30% 0%,rgba(255,255,255,.4),transparent 45%),linear-gradient(180deg,var(--sk-teal-1),var(--sk-teal-2) 55%,var(--sk-teal-3));
+  background:var(--sk-sheen) var(--sk-px) 50%/260% 100% no-repeat,radial-gradient(120% 140% at 30% 0%,rgba(255,255,255,.14),transparent 40%),linear-gradient(180deg,var(--sk-teal-1),var(--sk-teal-2) 55%,var(--sk-teal-3));
   box-shadow:var(--btn-lift);text-shadow:0 1px 0 rgba(0,30,36,.25);}
 [data-world="sunken"][data-theme="dark"] :is(.btn-primary,.case-link,.contact-actions .primary){text-shadow:none;}
 [data-world="sunken"] :is(.btn-primary,.case-link,.contact-actions .primary):active{box-shadow:var(--btn-lift-press);}
@@ -119,6 +122,7 @@
 [data-world="sunken"] .seg{background:var(--sk-glass-2);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r-pill);}
 [data-world="sunken"] .seg button{border-radius:var(--r-pill);}
 [data-world="sunken"] .seg button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.2)),var(--sk-glass);box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line-2),0 4px 10px -6px rgba(3,50,64,.5);}
+[data-world="sunken"][data-theme="dark"] .seg button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(140,240,230,.16),rgba(140,240,230,.04)),var(--sk-glass);}
 [data-world="sunken"] .tabs [role="tab"][aria-selected="true"]{box-shadow:inset 0 -2px 0 var(--accent);}
 [data-world="sunken"] .d-nav a[aria-current="page"]{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 16%,transparent),transparent);color:var(--ink);box-shadow:inset 2px 0 0 var(--accent);border-radius:6px;}
 [data-world="sunken"] .tip [role="tooltip"]{background:var(--sk-terminal);color:#e6f7f6;font-family:var(--label-font);font-size:11px;letter-spacing:.04em;border-radius:8px;}
@@ -148,7 +152,7 @@
 .asg figure.sk-wet figcaption{right:auto;padding:4px 7px;border-radius:6px;background:rgba(3,22,36,.62);color:#e6f7f6;}
 .sk-spec{display:block;width:100%;height:100%;}
 .sk-a-btn{display:inline-grid;place-items:center;min-width:120px;height:46px;padding:0 22px;border-radius:999px;font:600 14px var(--sans);}
-.sk-a-btn.glass{color:var(--on-accent);background:var(--sk-sheen) var(--sk-px) 50%/260% 100% no-repeat,radial-gradient(120% 140% at 30% 0%,rgba(255,255,255,.4),transparent 45%),linear-gradient(180deg,var(--sk-teal-1),var(--sk-teal-2) 55%,var(--sk-teal-3));box-shadow:var(--btn-lift);}
+.sk-a-btn.glass{color:var(--on-accent);background:var(--sk-sheen) var(--sk-px) 50%/260% 100% no-repeat,radial-gradient(120% 140% at 30% 0%,rgba(255,255,255,.14),transparent 40%),linear-gradient(180deg,var(--sk-teal-1),var(--sk-teal-2) 55%,var(--sk-teal-3));box-shadow:var(--btn-lift);}
 /* Lalique-style opalescence: milky blue at the edges, a warm amber core where light passes through */
 .sk-a-btn.opal{color:#0b3a43;background:radial-gradient(60% 90% at 50% 120%,rgba(255,196,120,.75),transparent 70%),radial-gradient(120% 140% at 30% 0%,rgba(255,255,255,.95),transparent 50%),linear-gradient(180deg,#eefbff,#bfe3ef 60%,#8fc3d6);box-shadow:inset 0 1px 0 #fff,inset 0 -8px 14px -8px rgba(30,80,110,.45),0 10px 22px -14px rgba(3,50,64,.6);}
 .sk-a-btn.abalone{color:#f1fbfa;background:var(--sk-sheen) var(--sk-px) 50%/200% 100% no-repeat,radial-gradient(120% 140% at 30% 0%,rgba(255,255,255,.25),transparent 45%),linear-gradient(180deg,#24495a,#10293a);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -14px rgba(3,30,40,.8);}
@@ -159,7 +163,7 @@
 .sk-a-zone{position:absolute;inset:0 0 34px 0;display:flex;align-items:flex-end;padding:12px;font:500 10px var(--label-font);letter-spacing:.1em;text-transform:uppercase;color:#e6f7f6;border-radius:var(--r-md) var(--r-md) 0 0;}
 @media (prefers-reduced-motion:reduce){[data-world="sunken"] :is(.btn-primary,.case-link){transition:none;}}
 [data-world="sunken"] .check input:indeterminate{border:1.5px solid var(--accent);border-radius:6px;background:var(--accent) linear-gradient(var(--on-accent),var(--on-accent)) center/9px 2px no-repeat;}
-html[data-world="sunken"] body .toast.toast{background:var(--sk-glass);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line-2),var(--shadow-pop);}
+html[data-world="sunken"] body .toast.toast{background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line-2),var(--shadow-pop);}
 
 /* the R key: a rounded pebble of sea glass that bobs back up */
 [data-world="sunken"] .keycap{--kc-round:.38;--kc-h:.34;--kc-taper:.11;--kc-mark:.56;--kc-top:#a6e6df;--kc-left:#cdf4ee;--kc-right:#4fb0b1;--kc-line:#0b5e6e;--kc-ink:#06303a;--kc-hole:color-mix(in srgb,var(--paper) 70%,#0b5e6e);--kc-dots:color-mix(in srgb,#0b5e6e 50%,transparent);--kc-rel:1000ms;}
@@ -168,3 +172,5 @@ html[data-world="sunken"] body .toast.toast{background:var(--sk-glass);backdrop-
 [data-world="sunken"][data-sk-deep] .sk-gauge{background:rgba(3,22,36,.86);}
 /* creatures close to the glass: above the far sea and the whales, still behind the page */
 .sk-near{animation:sk-rise 2.4s ease .4s both;}
+/* nav links at rest are dimmed; over moving water the dim has to stay above AA */
+[data-world="sunken"] .nav a:not([aria-current]){opacity:.8;}

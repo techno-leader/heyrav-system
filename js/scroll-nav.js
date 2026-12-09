@@ -301,7 +301,7 @@
     box.setAttribute('role', 'navigation'); box.setAttribute('aria-label', 'Sections');
     const vars = {
       '--sn-bg': cfg.bg, '--sn-fg': cfg.fg, '--sn-accent': cfg.accent, '--sn-rest': cfg.rest,
-      '--sn-mut': `color-mix(in srgb, ${cfg.fg} 58%, transparent)`, '--sn-font': cfg.font + 'px',
+      '--sn-mut': `color-mix(in srgb, ${cfg.fg} 72%, transparent)`, '--sn-font': cfg.font + 'px',
       '--sn-edge': cfg.edge + 'px', '--sn-insetT': cfg.insetT + 'px', '--sn-insetB': cfg.insetB + 'px', '--sn-ease': EASE[cfg.ease] || EASE['out-quint'],
       '--sn-dur': dur + 'ms', '--sn-swap': swapMs + 'ms', '--sn-mdur': sp.ms + 'ms', '--sn-mease': sp.ease, '--sn-shadow': cfg.shadow, '--sn-row': cfg.iRow + 'px',
       '--sn-irest': cfg.iRest + 'px', '--sn-irestA': cfg.iRestA, '--sn-iw': cfg.iW + 'px', '--sn-irad': cfg.iRad + 'px', '--sn-icard': cfg.iCardW + 'px',

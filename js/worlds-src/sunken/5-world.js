@@ -73,40 +73,60 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
     return out;
   }
 
-  /* ---------- when the light runs out: past 200 m by day the page takes the midnight palette ----------
+  /* ---------- when the light runs out: once the water is darker than mid-grey the page takes the midnight palette ----------
      The dark theme's own rules are cloned under [data-sk-deep], so nothing is written twice. */
   const deepCss = doc.createElement('style'); deepCss.id = 'sk-deep';
   try { const out = []; for (const sh of doc.styleSheets) { let rs; try { rs = sh.cssRules; } catch { continue; }
       for (const r of rs) { const sel = r.selectorText; if (!sel || !sel.includes('[data-theme="dark"]') || sel.includes(':not([data-theme="dark"])')) continue;
         if (sel.includes('[data-world="') && !sel.includes('[data-world="sunken"]')) continue;          // another world's night
         out.push(r.cssText.split('[data-theme="dark"]').join('[data-sk-deep]')); } }
-    deepCss.textContent = out.join('\n') + '\n.sk-flip,.sk-flip *{transition:color 2.6s cubic-bezier(.45,0,.25,1),background-color 2.6s cubic-bezier(.45,0,.25,1),fill 2.6s cubic-bezier(.45,0,.25,1),stroke 2.6s cubic-bezier(.45,0,.25,1),border-color 2.6s cubic-bezier(.45,0,.25,1)!important;}'; } catch {}
+    // the turn-over is quick: any cross-fade of ink against a ground going the other way passes through no contrast at all
+    deepCss.textContent = out.join('\n') + '\n.sk-flip,.sk-flip *{transition:color .4s ease,background-color .4s ease,fill .4s ease,stroke .4s ease,border-color .4s ease!important;}'; } catch {}
   doc.head.append(deepCss);
-  /* The ground (glass, paper, surfaces, lines) is mixed continuously between the day and night values as you
-     descend, easing toward its target so nothing changes in a jump; the ink turns over halfway through. */
+  /* The ground (glass, paper, surfaces, lines) follows the water, and keeps to one side of it.
+     The water runs from a bright top of the screen to a darker bottom, and darkens with depth. So:
+     - the ink turns over where the water itself does (its middle passes mid-grey), not at a fixed depth;
+     - the ground stays near day or near night and never sits between them, so ink always has a side to read
+       against: within a side it eases, and at the turn-over ground and ink change together, quickly;
+     - the glass thickens only as far as it must to hold its side against the worst water behind it
+       (the dark bottom by day, the bright top by night). */
   const G = { paper: ['#dcf5f0', '#031726'], surface: ['#e9f8f5', '#04192b'], 'surface-2': ['#d6f0eb', '#072538'], 'surface-3': ['#c2e7e1', '#0b3048'], panel: ['#e3f6f2', '#062033'],
     'sk-glass': ['rgba(226,247,243,.6)', 'rgba(3,22,36,.74)'], 'sk-glass-2': ['rgba(236,251,248,.62)', 'rgba(6,32,51,.62)'], 'sk-rim': ['rgba(255,255,255,.75)', 'rgba(140,240,230,.22)'],
     line: ['rgba(3,37,45,.14)', 'rgba(200,240,240,.13)'], 'line-2': ['rgba(3,37,45,.26)', 'rgba(200,240,240,.24)'] };
   const parseC = c => c[0] === '#' ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).concat(1) : c.match(/[\d.]+/g).map(Number);
   const GP = Object.fromEntries(Object.entries(G).map(([k, [l, d]]) => [k, [parseC(l), parseC(d)]]));
-  let deep = false, flipT = 0, kNow = 0, kSet = -1, lastT = 0;
-  const flip = () => { root.classList.add('sk-flip'); clearTimeout(flipT); flipT = setTimeout(() => root.classList.remove('sk-flip'), 2800); };
+  let deep = false, flipT = 0, kNow = 0, kSet = -1, dSet = -1, lastT = 0;
+  const flip = () => { root.classList.add('sk-flip'); clearTimeout(flipT); flipT = setTimeout(() => root.classList.remove('sk-flip'), 600); };
   function setDeep(on) { if (on === deep) return; deep = on; flip();
     on ? (root.setAttribute('data-sk-deep', ''), root.setAttribute('data-w-dark', '')) : (root.removeAttribute('data-sk-deep'), root.removeAttribute('data-w-dark')); nacre(); ctx.announce(on ? 'The light runs out: twilight zone' : 'Back in the sunlight'); }
   const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
   let aim = false;
-  function ground(m, t) {
+  const lin = c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4, lum = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+  const DAY = .12, NIGHT = .84;                                       // the ground never sits between these
+  // the rendered sea is darker than its water colour (fog, rock, kelp): measured behind the panes it is about a third as bright,
+  // so the bottom is taken at half the water's own colour
+  const water = d => { const z = WaterSea.zone(Object.assign({}, WaterSea.DEFAULTS, WATER), d), f = c => c.map(v => v <= 1.001 ? v * 255 : v); return [f(z.top), f(z.bot)]; };
+  const seaDim = c => c.map(v => v * .5);
+  // the least alpha that keeps glass of colour g over water w on its side: day composite at least L .6, night at most L .07
+  const hold = (g, w, night, lo) => { for (let a = lo; a < .95; a += .02) { const L = lum(g.map((x, i) => x * a + w[i] * (1 - a))); if (night ? L <= .07 : L >= .6) return a; } return .95; };
+  function ground(m, t, d) {
     if (ctx.dark()) { if (kSet !== -1) { Object.keys(G).forEach(k => root.style.removeProperty('--' + k)); kSet = -1; } setDeep(false); return; }
-    aim = aim ? m > 170 : m > 240;
-    const target = aim ? .72 + .28 * sstep(240, 900, m) : .3 * sstep(60, 240, m), dt = lastT ? Math.min(.1, t - lastT) : 1; lastT = t;
-    kNow += (target - kNow) * (1 - Math.exp(-dt * 0.55));          // a slow, even fade: about five seconds from day to night
-    if (Math.abs(kNow - kSet) < .004) return; kSet = kNow;
+    const [top, bot] = water(d), Lm = lum(top.map((v, i) => (v + bot[i]) / 2));
+    const was = aim; aim = aim ? Lm < .21 : Lm < .17;                // the water's middle passes mid-grey: turn over (with a little hysteresis)
+    const target = aim ? NIGHT + (1 - NIGHT) * sstep(.17, .02, Lm) : DAY * sstep(.6, .2, Lm), dt = lastT ? Math.min(.1, t - lastT) : 1; lastT = t;
+    if (aim !== was || kSet === -1) kNow = aim ? Math.max(kNow, NIGHT) : Math.min(kNow, DAY);
+    kNow += (target - kNow) * (1 - Math.exp(-dt * 0.55));          // within a side, a slow even ease
+    kNow = aim ? Math.max(kNow, NIGHT) : Math.min(kNow, DAY);
+    // the glass follows the depth too: the mix can rest while the water behind it keeps darkening
+    if (Math.abs(kNow - kSet) < .004 && Math.abs(d - dSet) < .002 && aim === was) return; kSet = kNow; dSet = d;
+    const mixed = {};
+    for (const [k, [l, dk]] of Object.entries(GP)) mixed[k] = l.map((x, i) => x + (dk[i] - x) * kNow);
+    // glass thick enough to hold its side: by day against the dark bottom of the screen, by night against the bright top
     const lightA = .52 + .2 * clamp(m / 200);
-    for (const [k, [l, d]] of Object.entries(GP)) {
-      const v = l.map((x, i) => x + (d[i] - x) * kNow); if (k === 'sk-glass') v[3] = lightA + (.74 - lightA) * kNow;
-      root.style.setProperty('--' + k, v[3] >= .999 ? `rgb(${v.slice(0, 3).map(Math.round)})` : `rgba(${v.slice(0, 3).map(Math.round)},${v[3].toFixed(3)})`);
-    }
-    setDeep(kNow > .5);
+    mixed['sk-glass'][3] = hold(mixed['sk-glass'], aim ? top : seaDim(bot), aim, aim ? .74 : lightA);
+    mixed['sk-glass-2'][3] = hold(mixed['sk-glass-2'], aim ? top : seaDim(bot), aim, .62);
+    for (const [k, v] of Object.entries(mixed)) root.style.setProperty('--' + k, v[3] >= .999 ? `rgb(${v.slice(0, 3).map(Math.round)})` : `rgba(${v.slice(0, 3).map(Math.round)},${v[3].toFixed(3)})`);
+    setDeep(aim);
   }
   ctx.onTheme(flip);
   ctx.cleanup(() => { deepCss.remove(); root.removeAttribute('data-sk-deep'); root.removeAttribute('data-w-dark'); root.classList.remove('sk-flip'); Object.keys(G).forEach(k => root.style.removeProperty('--' + k)); });
@@ -335,7 +355,7 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
       if (near) near.frame(t, { depth: d, w: vw, h: vh, pointer: ptr, fog, top: z.top, scroll: scrollY, count: narrow() ? 2 : 5 });
     }
     // the glass gets clearer near the surface, where the water is bright
-    const m0 = Sea3D.metres(d); ground(m0, t);
+    const m0 = Sea3D.metres(d); ground(m0, t, d);
     const m = Sea3D.metres(d); gM.textContent = Math.round(m).toLocaleString() + ' m'; gZ.textContent = zoneOf(m);
     if (specR && tick % 2 === 0) specR.frame(t);
     if (++tick % 90 === 0) collectGlass();

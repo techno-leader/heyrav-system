@@ -232,7 +232,7 @@ body.d{background:var(--surface);font-size:var(--t-ui);}
 .d-grid-cap{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:0 20px;}
 .d-grid-cap .h3{max-width:20ch;}
 .d-drum{display:inline-grid;vertical-align:middle;line-height:1.05;text-align:left;}
-.d-drum span{font-size:.5em;color:var(--mut);opacity:.5;}
+.d-drum span{font-size:.5em;color:var(--mut);opacity:.78;}
 .d-drum b{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ink-2);}
 .d-tool{display:grid;grid-template-columns:260px 1fr;min-height:420px;background:var(--surface-2);}
 .d-tool-rail{background:var(--paper);border-right:var(--bw) var(--bs) var(--line);padding:20px;display:grid;gap:14px;align-content:start;}
