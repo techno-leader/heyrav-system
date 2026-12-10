@@ -129,6 +129,89 @@
   S.adcard = [AD('r', ['XXXXXX', 'XXyyXX', 'XyyyyX', 'XXyyXX', 'XXXXXX']), AD('b', ['XXXXXX', 'XXXXXX', 'XXwXXX', 'XwwwXX', 'wwwwwX']), AD('h', ['XXXXyX', 'XXXXXX', 'XXgXXX', 'XgggXX', 'gggggX']), AD('v', ['XXXXXX', 'XpXXpX', 'XXXXXX', 'XpXXpX', 'XXXXXX'])];
   S.pennant = ['y', 'r', 'b', 'G', 'm'].map(k => ['n' + k.repeat(5), 'n' + k.repeat(4) + '.', 'n' + k.repeat(3) + '..', 'n' + k.repeat(2) + '...', 'n' + k + '....', 'n.....', 'n.....', 'n.....']);
 
+  /* ---------- things to find: critters and curios placed round a page ---------- */
+  const recolor = (rows, map) => rows.map(r => [...r].map(c => map[c] || c).join(''));
+  S.snail = [['...ooo....', '..oQQQo.u.', '.oQoooQouu', '.oQoQoQouu', '..oQQQouuu', 'uuuuuuuuuu'], ['...ooo..u.', '..oQQQo.uu', '.oQoooQouu', '.oQoQoQouu', '..oQQQouuu', '.uuuuuuuuuu'], ['...ooo....', '..oQQQo...', '.oQoooQo..', '.oQoQoQo..', '..oQQQo...', '.oooooo...']];
+  S.frog = [['..GG..GG..', '.GWKGGWKG.', '.GGGGGGGG.', 'GhhhhhhhhG', 'GGggggggGG', 'GGg.GG.gGG', 'hh..hh..hh'], ['..GG..GG..', '.GWKGGWKG.', '.GGGGGGGG.', 'GhhhhhhhhG', 'GGuuuuuuGG', 'GGg.GG.gGG', 'hh..hh..hh'], ['..GG..GG..', '.GWKGGWKG.', '.GGGGGGGG.', 'GhhhhhhhhG', '.GGggggGG.', 'GG......GG', 'h........h']];
+  S.bird = [['....bbb..', '...bbWKb.', '...bbbbby', '.Bbbbbbb.', 'BBbcccbb.', '.BBbccb..', '...y.y...'], ['.........', '....bbb..', '...bbWKb.', '.BbbbbbbY', 'BBbcccbb.', '.BBbccb..', '...y.y...'],
+    ['B......B.', 'BB....BB.', '.Bbbbbbby', '..bcccbK.', '.........'], ['.........', '..bbbbbby', '.Bbcccb..', 'BB....BB.', 'B......B.']];
+  S.butterfly = [['pp.....pp', 'pmp.K.pmp', 'ppppKpppp', '.pmpKpmp.', '..pp.pp..'], ['.........', '...pKp...', '..pmKmp..', '...pKp...', '.........']];
+  S.ladybug = [['..zzz..', '.rrKrr.', 'rzrKrzr', 'rrrKrrr', '.rzKzr.', '..rrr..'], ['..zzz..', 'rr.K.rr', 'rz.K.zr', 'rr.K.rr', '.r.K.r.', '.......']];
+  S.bee = [['...cc.cc', '...cccc.', '.yzyzyyK', 'yzyzyyyy', '.yzyzyy.'], ['........', '..cccc..', '.yzyzyyK', 'yzyzyyyy', '.yzyzyy.']];
+  const OWL = ['.N......N.', '.NN....NN.', '.NNNNNNNN.', 'NuuuNNuuuN', 'NuKuNNuKuN', 'NuuuooouuN', '.NnnnonnN.', 'NnLnLnLnN.', 'NnnLnLnnN.', '.NnnnnnnN.', '..o....o..'];
+  S.owl = [OWL, OWL.map((r, y) => y === 4 ? 'NKKKNNKKKN' : r), OWL.map((r, y) => y === 4 ? 'NuuKNNuuKN' : r)];
+  const SQ = ['.QQ........', 'QooQ.....o.', 'QoooQ...oo.', '.Qooo..oooo', '..Qoo.ooKoy', '..Qoo.oooo.', '...QooouLo.', '....QoouLo.', '....QooQo..', '...QQ.QQ...'];
+  S.squirrel = [SQ, ['..QQ.......', '.QooQ....o.', 'QoooQ...oo.', ...SQ.slice(3)], [...SQ.slice(0, 9), '..QQ....QQ.']];
+  S.duck = [['...WWW....', '..WWKW....', '..WWWWoo..', '...WWW....', '.WWWWWW...', 'WWjWWWWWW.', 'WWWjjWWWW.', '.WWWWWWW..', '...o.o....'], ['...WWW....', '..WWKW....', '..WWWWoo..', '...WWW....', '.WWWWWW...', 'WWjWWWWWW.', 'WWWjjWWWW.', '.WWWWWWW..', '..o...o...'], ['...WWW....', '..WWKWoo..', '..WWWW....', '...WWWoo..', '.WWWWWW...', 'WWjWWWWWW.', 'WWWjjWWWW.', '.WWWWWWW..', '...o.o....']];
+  S.chick = [['..yyy..', '.yyKyo.', '.yyyyy.', 'yyuyyyy', 'yyuuyyy', '.yyyyy.', '..o.o..'], ['.......', '..yyy..', '.yyyKy.', 'yyuyyyo', 'yyuuyyy', '.yyyyy.', '..o.o..']];
+  S.hedgehog = [['...NeNeNe...', '..NeNeNeNe..', '.NeNeNeNeNL.', 'eNeNeNeNLKLL', '.NeNeNeLLLLz', '..L..L..L...'], ['....NeN.....', '...NeNeN....', '..NeNeNeN...', '..eNeNeNe...', '..NeNeNeN...', '...NeNeN....', '....NeN.....']];
+  S.crab = [['.r.......r.', 'rR.......Rr', '.r.K...K.r.', '..rrrrrrr..', '.rrRrrrRrr.', 'r.rrrrrrr.r', '.r.r...r.r.'], ['r.........r', '.rR.....Rr.', '.r.K...K.r.', '..rrrrrrr..', '.rrRrrrRrr.', 'r.rrrrrrr.r', 'r..r...r..r']];
+  S.turtle = [['...hhhhh....', '..hGhGhGh...', '.hGhGhGhGh..', 'hGhGhGhGhGgg', 'hhhhhhhhhgKg', '.gg....gg.g.'], ['...hhhhh....', '..hGhGhGh...', '.hGhGhGhGh..', 'hGhGhGhGhG..', 'hhhhhhhhhh..', '............']];
+  S.mouse = [['.xx.....', 'xpxx....', '.xxxxx..', '.xxxKxx.', 'Xxxxxxxp', '.x.x..x.'], ['........', '.xx.....', 'xpxx....', '.xxxxx..', 'XxxxKxxp', '.x.x..x.']];
+  S.worm = [['..pp..', '.pKp..', '.pppp.', '..pp..', '..pp..', '..pp..'], ['...pp.', '..pKp.', '..ppp.', '..pp..', '.pp...', '..pp..']];
+  S.mole = [['..AAAAAA..', '.AAAAAAAA.', '.AKAAAAKA.', '.AAAppAAA.', '.AAAAAAAA.', 'eeAAAAAAee', 'eddeddedde', '.dddddddd.'], ['..........', '..........', '..........', '..........', '..........', '...AAAA...', 'eddeddedde', '.dddddddd.']];
+  S.fish = [['o...ooo..', 'oo.ooooo.', 'ooooooKoo', 'oo.ooQoo.', 'o...ooo..'], ['...ooo...', '..ooooo..', '..ooKoo..', '..ooooo..', '...oQo...', '...ooo...', '..o.o.o..']];
+  S.puddle = [['..bbbbbbbbbb..', '.bcbbbbcbbbbb.', '..bbbbbbbbbb..']];
+  S.slime = [['..........', '...gggg...', '..gWgggg..', '.gWggggGg.', '.gggKggKg.', 'gggggggggG', 'ggggggggGG', '.GGGGGGGG.'], ['..........', '..........', '..........', '..gggggg..', '.gWggggggg', 'gggKgggKgG', 'gggggggggG', 'GGGGGGGGGG']];
+  S.ghost = [['..WWWWW..', '.WWWWWWW.', 'WWKWWWKWW', 'WWKWWWKWW', 'WWWWWWWWW', 'WWWWKWWWW', 'WWWWWWWWW', 'WWWWWWWWW', 'WjWWjWWjW', 'j.Wj.jW.j'], ['..WWWWW..', '.WWWWWWW.', 'WWKWWWKWW', 'WWKWWWKWW', 'WWWWWWWWW', 'WWWKKKWWW', 'WWWWWWWWW', 'WWWWWWWWW', 'WWjWWjWWj', '.jW.jW.jW']];
+  S.bat = [['...K..K...', '..vvvvv...', '.vvvvvvv..', '.vvvvvvv..', '..vyvyv...', '...vvv....'], ['v........v', 'vv.vvvv.vv', '.vvvyvyvv.', '..vvvvvv..', '..........', '..........'], ['..........', '.v.vvvv.v.', 'vvvvyvyvvv', 'v.vvvvvv.v', '..........', '..........']];
+  S.spider = [['.K...K.', 'K.zzz.K', '.zzzzz.', 'KzyzyzK', '.zzzzz.', 'K.....K'], ['K.....K', '.K.zz.K', '.zzzzz.', 'KzyzyzK', '.zzzzz.', '.K...K.']];
+  S.firefly = [['..u..', '.uyu.', 'uyYyu', '.uyu.', '..u..'], ['.....', '..z..', '.zYz.', '..z..', '.....']];
+  const FOX = ['..o..o.......', '.oooooo......', 'oQooQoooooo..', 'ooowoooooooo.', '.oowwoooooooww', '..oooooooooww.', '...QQQQQQQQ...'];
+  S.fox = [FOX, FOX.map((r, y) => y === 2 ? 'oKooKoooooo..' : r)];
+  S.dragonfly = [['.cc..cc....', '..cc.cc....', 'bbbbbbbbbKb', '..cc.cc....', '.cc..cc....'], ['...........', '.cccccc....', 'bbbbbbbbbKb', '.cccccc....', '...........']];
+  S.chest = [['.nnnnnnnnnn.', 'nNnnnnnnnnNn', 'nnnnnnnnnnnn', 'yyyyyyyyyyyy', 'nnnnnyynnnnn', 'nNnnnKynnnNn', 'nnnnnyynnnnn', 'nnnnnnnnnnnn', 'NNNNNNNNNNNN'],
+    ['.NNNNNNNNNN.', 'nnnnnnnnnnnn', 'yuyuyuyuyuyy', 'yyyyyyyyyyyy', 'nnnnnyynnnnn', 'nNnnnKynnnNn', 'nnnnnyynnnnn', 'nnnnnnnnnnnn', 'NNNNNNNNNNNN']];
+  S.pot = [['..DDDDD..', '...ddd...', '..ddddd..', '.dLdddddD', 'ddLddddDD', 'ddddddDDD', '.ddddDDD.', '..DDDDD..'], ['.........', '.........', '.........', '..d...D..', '.dd.d.DD.', 'dd.ddd.DD', '.dD..dDD.', '..DDDDD..']];
+  const LAMP = ['...K...', '..nnn..', '.nyyyn.', '.yuuuy.', '.yuWuy.', '.yuuuy.', '.nyyyn.', '..nnn..'];
+  S.lantern = [LAMP, recolor(LAMP, { y: 'Z', u: 'z', W: 'Z' })];
+  const POT = ['ddddddd', '.dDdDd.', '.ddddd.', '..ddd..'];
+  S.flowerpot = [['.......', '.......', '.......', '.......', '.......', '..eee..'], ['.......', '.......', '.......', '..g.g..', '...G...', '..eGe..'], ['.......', '...p...', '..pmp..', '.g.G...', '..gG.g.', '..eGe..'], ['..ppp..', '.pmymp.', '.ppmpp.', '..pGp..', '.gGG...', '..eGg..']].map(f => [...f, ...POT]);
+  S.gift = [['..y..y..', '...yy...', 'rrryyrrr', 'rrryyrrr', 'yyyyyyyy', 'rrryyrrr', 'rrryyrrr', 'RRRyyRRR'], ['...y....', '..yuy...', '...y....', 'r......r', 'yyyyyyyy', 'rrryyrrr', 'rrryyrrr', 'RRRyyRRR']];
+  S.balloon = [['..rrr..', '.rWrrr.', 'rWrrrrr', 'rrrrrrR', 'rrrrrRR', '.rrrRR.', '..rRR..', '...R...', '...x...', '..x....', '...x...', '....x..']];
+  S.kite = [['....y....', '...yyr...', '..yyyrr..', '.yyyyrrr.', 'yyyyKrrrr', '.bbbKggg.', '..bbKgg..', '...bKg...', '....K....', '....r....', '...r.....', '....r....', '.....r...'], ['....y....', '...yyr...', '..yyyrr..', '.yyyyrrr.', 'yyyyKrrrr', '.bbbKggg.', '..bbKgg..', '...bKg...', '....K....', '....r....', '.....r...', '....r....', '...r.....']];
+  S.bell = [['...KK...', '..yyyy..', '.yuyyyY.', '.yuyyyY.', '.yuyyyY.', 'yyyyyyYY', 'YYYYYYYY', '...yY...']];
+  S.crystal = [['...W...', '..cWb..', '.ccWbb.', '.cWcbB.', 'ccWcbBB', '.cWcbB.', '.ccbbB.', '..cbB..', '...B...'], ['W..W..W', '..cWb..', '.ccWbb.', 'WcWcbBW', 'ccWcbBB', '.cWcbB.', '.ccbbB.', '..cbB..', '...B...']];
+  const CUP = ['WNNNNNWWW', 'WWWWWWW.W', 'WWWWWWWWW', '.WWWWW...', 'jjjjjjj..'];
+  S.teacup = [['..c...c..', '...c.c...', '..c......', ...CUP], ['...c.c...', '..c...c..', '.....c...', ...CUP]];
+  const CANDLE = ['wwwww', 'wwwww', 'wjwww', 'wwwww', 'wwwjw', 'jjjjj'];
+  S.candle = [['..o..', '.oyo.', '.yuy.', '..y..', ...CANDLE], ['.o...', '.oyo.', '.yuy.', '..y..', ...CANDLE]];
+  S.telescope = [['..........yy', '........yyuy', '......yyuyY.', '....yyuyY...', '..yyuyY.....', 'yyuyY.......', '.Yy.n.......', '....n.......', '...n.n......']];
+  S.hourglass = [['nnnnnnn', '.wyyyw.', '..wyw..', '...y...', '..w.w..', '.w.y.w.', '.wyyyw.', 'nnnnnnn'], ['nnnnnnn', '.w...w.', '..wyw..', '...y...', '..wyw..', '.wyyyw.', '.wyyyw.', 'nnnnnnn']];
+  const PIPS = { 1: [[3, 3]], 2: [[1, 1], [5, 5]], 3: [[1, 1], [3, 3], [5, 5]], 4: [[1, 1], [5, 1], [1, 5], [5, 5]], 5: [[1, 1], [5, 1], [3, 3], [1, 5], [5, 5]], 6: [[1, 1], [5, 1], [1, 3], [5, 3], [1, 5], [5, 5]] };
+  S.dice = [1, 2, 3, 4, 5, 6].map(n => grid(7, 7, (x, y) => PIPS[n].some(([a, b]) => a === x && b === y) ? 'K' : x === 6 || y === 6 ? 'j' : 'W'));
+  S.pinwheel = [0, 1, 2, 3].map(f => [...grid(9, 9, (x, y) => { const dx = x - 4, dy = y - 4, r = Math.hypot(dx, dy); if (r > 4.6) return null; if (r < 1) return 'y'; const a = (Math.atan2(dy, dx) / (Math.PI * 2) + 1 + f / 16) % 1, q = Math.floor(a * 4); return (a * 4) % 1 < .62 ? 'rbGy'[q] : null; }), '....n....', '....n....', '....n....', '....n....']);
+  const LOGS = ['.x.NnnnnN.x.', 'xNnnnNNnnnNx', '.NNNNNNNNNN.'];
+  S.campfire = [['.....o......', '....oo......', '...oyo.o....', '...oyuyoo...', '..ooyuuyo...', '...oyuyo....', ...LOGS], ['......o.....', '.....oo.....', '...o.oyo....', '...ooyuyo...', '...oyuuyoo..', '....oyuyo...', ...LOGS]];
+  S.map = [['............', '............', '.LLLLLLLLLL.', 'LuuuuuuuuuuL', 'LuuuuuuuuuuL', '.LLLLLLLLLL.', '............', '............'], ['LLLLLLLLLLLL', 'LuuGGuuubbuL', 'LuGGGuuubbbL', 'LuuKuKuuubuL', 'LuuuuuKuuuuL', 'LuuuuuuKrurL', 'LuuuuuuuuruL', 'LLLLLLLLrurL'].map((r, y) => y === 7 ? 'LLLLLLLLLLLL' : r)];
+  S.boat = [['....W....', '...WjW...', 'WWWWWWWWW', '.WjWjWjW.', '..WWWWW..']];
+  S.gull = [['x.......x', '.xW...Wx.', '..WWKWW..', '...WWy...'], ['.........', '.xWWKWWx.', 'x..WWy..x', '.........']];
+  /* ---------- scene pieces: a lighthouse and the sea, boats, a village, a pavilion ---------- */
+  S.lighthouse = [grid(16, 44, (x, y) => {
+    if (y <= 2) return x >= 5 && x <= 10 ? (y === 0 && (x < 7 || x > 8) ? null : 'z') : null;
+    if (y <= 3) return x >= 4 && x <= 11 ? 'Z' : null;
+    if (y <= 8) return x >= 5 && x <= 10 ? (x === 5 || x === 10 ? 'z' : y === 5 || y === 6 ? 'W' : 'y') : null;
+    if (y === 9) return x >= 2 && x <= 13 ? 'z' : null;
+    if (y === 10) return x >= 3 && x <= 12 ? (x % 2 ? 'Z' : null) : null;
+    const half = 3 + Math.floor((y - 11) / 9), l = 8 - half - 1, r = 7 + half + 1; if (x < l || x > r) return null;
+    if (y >= 37 && x >= 6 && x <= 9) return y === 37 ? 'z' : 'n';
+    const band = Math.floor((y - 11) / 7) % 2 ? 'r' : 'W'; return x === r ? (band === 'r' ? 'R' : 'j') : x === l ? (band === 'r' ? 'r' : 'W') : band;
+  })];
+  S.sailboat = [['.....r......', '.....rW.....', '.....rWW....', '.....rWWW...', '.....rWWWW..', '.....rWWWWW.', '.....rjjjjj.', '.....n......', 'nnnnnnnnnnnn', '.NnNnNnNnNn.', '..NNNNNNNN..'], ['.....r......', '.....rW.....', '.....rWW....', '.....rWWW...', '.....rWWWW..', '.....rWWWWW.', '.....rjjjjj.', '.....n......', '.nnnnnnnnnnn', '.NnNnNnNnNnn', '..NNNNNNNN..']];
+  S.crate = [['nnnnnnnn', 'nGhnGhNn', 'nnnnnnnn', 'nNnnnnNn', 'nnNnnNnn', 'nNnnnnNn', 'NNNNNNNN']];
+  S.lamppost = [['.yyy.', 'yuWuy', '.yyy.', '..z..', '..z..', '..z..', '..z..', '..z..', '..z..', '..z..', '..z..', '..z..', '..z..', '.zzz.', 'zzzzz']];
+  S.bench = [['nnnnnnnnnnnn', 'NNNNNNNNNNNN', 'nnnnnnnnnnnn', '.z........z.', '.z........z.']];
+  S.bike = [['....z.......', '...zzzzz.zz.', '..z..z.zz...', '.xxx.zzz.xxx', 'x.z.x...x.zx', 'x...x...x..x', '.xxx.....xxx']];
+  S.board = [['nnnnnnnnnnnn', 'nwwjwwwwjwwn', 'nwjjjwwujjwn', 'nwwwwwwwwwwn', 'nwujjwwjjjwn', 'nwwwwwwwwwwn', 'nnnnnnnnnnnn', '.N........N.', '.N........N.', '.N........N.']];
+  S.cottage = [rects(20, 17, [[2, 6, 17, 16, 'w'], [16, 6, 17, 16, 'j'], [4, 9, 7, 12, 'c'], [12, 9, 15, 12, 'c'], [8, 10, 11, 16, 'n'], [10, 13, 10, 13, 'y'],
+    ...Array.from({ length: 6 }, (_, i) => [9 - i * 2, i, 10 + i * 2, i, i % 2 ? 'R' : 'r']), [13, 0, 14, 3, 'x']])];
+  S.chhatri = [rects(24, 18, [[11, 0, 12, 0, 'y'], [11, 1, 12, 1, 'Y'], [5, 2, 18, 6, (x, y) => (x - 11.5) ** 2 / 42 + (y - 6.5) ** 2 / 20 <= 1 ? (x > 14 || y === 6 ? 'j' : 'W') : null], [3, 6, 20, 6, 'w'], [2, 6, 21, 6, 'j'],
+    [3, 7, 4, 14, 'W'], [10, 7, 10, 14, 'W'], [13, 7, 13, 14, 'W'], [19, 7, 20, 14, 'W'], [5, 7, 9, 8, (x) => x % 2 ? 'W' : null], [14, 7, 18, 8, (x) => x % 2 ? null : 'W'], [1, 15, 22, 15, 'j'], [0, 16, 23, 17, 'w']])];
+  S.rowboat = [['....n.....', 'NNNNNNNNNN', '.nnnnnnnn.', '..NNNNNN..']];
+  S.airship = [['...rrrrr...', '..rWryyrr..', '.rWryyyrrr.', 'rrWryyyrrrR', 'rrryyyyrrRR', 'rrryyyyrrRR', '.rrryyrrRR.', '..rrryyRR..', '...rryRR...', '....x.x....', '....x.x....', '...nnnnn...', '...nNNNn...']];
+  S.windmill = [0, 1].map(f => [...grid(15, 15, (x, y) => { const dx = x - 7, dy = y - 7, r = Math.hypot(dx, dy); if (r < 1.2) return 'n'; if (r > 7.2) return null; const a = (Math.atan2(dy, dx) / (Math.PI * 2) + 1 + f / 8) % 1, k = (a * 4) % 1; return k < .16 ? 'n' : k < .4 ? 'W' : null; }),
+    ...['.....wwwww.....', '.....wjwww.....', '....wwwwwww....', '....wwnnwww....', '....wwnnwww....', '...wwwnnwwww...'].map(r => r)]);
+
   /* ---------- the explorer: built from parts so frames stay consistent ---------- */
   const HEAD = ['......wwww......', '.....wwwwww.....', '....bbbbbbbb....', '...bbbbbbbbbb...', '..bbBbbbbbbbbb..', '..BBBBBBBBBBBB..', '..aaAllllllaaa..', '.aaAllllllllaaa.', '.aallKllllKllaa.', '.aallKllllKllaa.', '.aalpllllllplaa.', '..aallllRllllaa.', '...LLllllllLL...'];
   const LOOK = ['......wwww......', '.....wwwwww.....', '....bbbbbbbb....', '...bbbbbbbbbb...', '..bbBbbbbbbbbb..', '..BBBBBBBBBBBB..', '..aaaAllllllla..', '.aaaAlllllllll..', '.aaalllKllllKl..', '.aaalllKllllKl..', '.aaallpllllllp..', '..aaallllllRll..', '...aLLlllllLL...'];

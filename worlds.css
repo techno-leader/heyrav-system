@@ -400,6 +400,44 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
 [data-world="pixel"] .keycap.is-rolling .kc-ring{animation-timing-function:steps(6,end);}
 [data-world="pixel"] .keycap:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:0;}
 
+/* ---------- things to find (js/worlds-src/pixel/1-eggs.js) ---------- */
+.px-eggs{position:absolute;left:0;top:0;width:0;height:0;z-index:calc(var(--z-nav) - 1);pointer-events:none;}
+.px-eggs-fixed{position:fixed;left:0;right:0;bottom:0;height:0;z-index:calc(var(--z-sticky) - 1);pointer-events:none;}
+.px-egg{position:absolute;pointer-events:auto;cursor:var(--px-hand,pointer);}
+.px-eggs-fixed .px-egg{top:auto;}
+.px-egg-b{position:relative;}
+.px-egg canvas{display:block;image-rendering:pixelated;}
+.px-egg-bell canvas{transform-origin:50% 0;}
+.px-egg-ghost{opacity:.12;transition:opacity 300ms steps(3,end);}
+.px-egg-ghost.near{opacity:1;}
+.px-egg.gold canvas{filter:drop-shadow(0 0 0 #fff3b0);animation:px-glint 1.6s steps(2,end) infinite;}
+@keyframes px-glint{50%{filter:drop-shadow(2px -2px 0 #fff3b0);}}
+.px-thread{position:absolute;left:50%;width:2px;margin-left:-1px;background:#14183d;transform-origin:50% 0;}
+.px-pool{position:absolute;left:50%;bottom:0;transform:translateX(-50%) scale(3);transform-origin:50% 100%;image-rendering:pixelated;}
+@media (max-width:699px){.px-pool{transform:translateX(-50%) scale(2);}}
+.px-bit{position:fixed;z-index:var(--z-nav);pointer-events:none;image-rendering:pixelated;}
+.px-say.px-say-egg{position:fixed;bottom:auto;transform:translateY(-100%);z-index:var(--z-nav);}
+/* the score opens into the log of what lives on the page */
+button.px-hud{cursor:pointer;flex-wrap:wrap;justify-content:flex-end;max-width:min(360px,calc(100vw - 32px));}
+button.px-hud:focus-visible{outline:3px dashed var(--focus);outline-offset:3px;}
+.px-finds{font:inherit;padding-left:8px;border-left:2px solid #14183d;}
+.px-log{flex:1 0 100%;order:-1;text-align:left;padding-bottom:8px;margin-bottom:4px;border-bottom:2px solid #14183d;}
+.px-log-h{display:block;margin-bottom:8px;font:12px "Tiny5",monospace;text-transform:uppercase;letter-spacing:.06em;}
+.px-log-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:4px;}
+.px-log-c{display:grid;place-items:center;height:30px;background:#a3daff;border:1px solid #4f8fc9;}
+.px-log-c:not(.got){opacity:.4;}
+.px-log-c canvas{image-rendering:pixelated;max-width:26px;max-height:26px;width:auto;height:auto;transform:scale(2);transform-origin:center;}
+@media (prefers-reduced-motion:reduce){.px-egg.gold canvas{animation:none;}}
+@media print{.px-eggs,.px-eggs-fixed{display:none;}}
+.px-scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:16px 0 32px;}
+.px-scene-fig{margin:0;}
+.px-scene-fig.wide{grid-column:1/-1;}
+.px-scene-fig .px-scene{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;border:2px solid var(--line);border-radius:9px;corner-shape:notch;background:var(--paper);}
+.px-scene-fig.wide .px-scene{aspect-ratio:3/1;}
+.px-scene-fig[data-px-scene="valley"] .px-scene{aspect-ratio:2/1;}
+.px-scene-fig figcaption{margin-top:6px;font:12px "Tiny5",monospace;text-transform:uppercase;letter-spacing:.06em;}
+.px-eggs-sky{position:fixed;inset:0;z-index:calc(var(--z-nav) - 1);pointer-events:none;}
+
 /* ---- Paper Pixel ---- */
 [data-world="paper"]{
   --label-font:"Silkscreen",var(--mono);

@@ -71,9 +71,13 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
   const KEY = 'hr-px-coins';
   let coins = 0; try { coins = +localStorage.getItem(KEY) || 0; } catch {}
   let hud = null;
+  /* the score: coins, and once a page has things to find, how many are found; a press opens the log */
+  const makeHud = () => {
+    if (!hud) { hud = doc.createElement('button'); hud.type = 'button'; hud.className = 'px-hud'; hud.setAttribute('aria-expanded', 'false'); hud.setAttribute('aria-label', 'Coins'); hud.innerHTML = '<i></i><span class="px-n"></span>'; doc.body.append(hud); ctx.cleanup(() => { hud && hud.remove(); hud = null; }); }
+    hud.querySelector('.px-n').textContent = '×' + String(coins).padStart(2, '0'); return hud;
+  };
   const showHud = () => {
-    if (!hud) { hud = doc.createElement('div'); hud.className = 'px-hud'; hud.setAttribute('aria-hidden', 'true'); hud.innerHTML = '<i></i><span></span>'; doc.body.append(hud); ctx.cleanup(() => hud && hud.remove()); }
-    hud.querySelector('span').textContent = '×' + String(coins).padStart(2, '0');
+    makeHud();
     hud.classList.remove('ding'); void hud.offsetWidth; hud.classList.add('ding');
   };
   if (coins > 0) showHud();
@@ -192,6 +196,10 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
   });
   drawChars();
 
+  /* ---------- things to find round the page ---------- */
+  const EGGS = window.PixelEggs ? window.PixelEggs(ctx, { coinAt, hud: makeHud, foot: () => foot(), left: () => parseFloat(strip.style.left) || 0 }) : null;
+  if (EGGS && doc.querySelector('.d-doc')) ctx.later(() => EGGS.place({ count: 24, sky: '.d-hero', seed: 3 }), 500);
+
   /* ---------- the Assets page: each sprite on show, animated where it moves ---------- */
   const specs = [...doc.querySelectorAll('[data-px-sprite]')].map(host => {
     const n = host.dataset.pxSprite; if (!SP.S[n]) return null;
@@ -202,6 +210,12 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
   const drawSpecs = i => specs.forEach(s => { s.x.clearRect(0, 0, s.z.w, s.z.h); SP.draw(s.x, s.n, s.seq[i % s.seq.length], 0, 0, 1, { night: ctx.dark() && !['kid', 'cat', 'coin', 'heart', 'star', 'gem', 'key', 'egg', 'qblock', 'folk', 'robot', 'adcard', 'digit', 'phone', 'tick', 'cross', 'envelope', 'tooth', 'bottle', 'roomBusy', 'roomFree'].includes(s.n) }); });
   drawSpecs(0);
   if (specs.length) { let si = 0, st = 0; ctx.loop((s, now) => { if (now - st < 220) return; st = now; drawSpecs(++si); }); ctx.onTheme(() => drawSpecs(si)); }
+
+  /* ---------- little worlds: scenes on show where a page asks for one ---------- */
+  if (window.PixelScenes) doc.querySelectorAll('[data-px-scene]').forEach(host => {
+    const c = doc.createElement('canvas'); c.className = 'px-scene'; c.setAttribute('aria-hidden', 'true'); host.prepend(c);
+    const m = PixelScenes.mount(c, host.dataset.pxScene); ctx.cleanup(() => { m && m.stop(); c.remove(); });
+  });
 
   /* ---------- the code everyone knows ---------- */
   const CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
@@ -244,6 +258,8 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
     /* hooks for a site that lives in this world: blocks where it wants them, coins under its own
        headings, Juni's hints in its own words */
     blocks(host) { placeBlocks(host); },
+    /* critters and curios round the page: { count, anchors, boxes, text, sky, kinds } */
+    eggs(opt) { return EGGS ? EGGS.place(opt) : 0; },
     coinsUnder(list) { lingerCoins(list); },
     lines(list) { if (list && list.length) { LINES = list; line = 0; } },
     nudge(el) { blip(el); },
