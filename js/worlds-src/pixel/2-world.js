@@ -91,8 +91,9 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
 
   /* ---------- bonus blocks by the page title ---------- */
   const GEM = '<svg viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 1h6v2h2v2H9v2H7v2H5V7H3V5H1V3h2z"/></svg>';
-  const host = doc.querySelector('.d-eyebrow') || doc.querySelector('.d-hero .in');
-  if (host) {
+  /* placeBlocks(host): a bonus block between two bricks, added to host. A page title gets them
+     here; a site can call world.blocks(host) to stand them anywhere it likes. */
+  function placeBlocks(host) {
     const b = doc.createElement('button'); b.type = 'button'; b.className = 'px-block'; b.setAttribute('aria-label', 'Bonus block'); b.innerHTML = GEM;
     let left = 3 + (location.pathname.length % 3);
     if (host.classList.contains('d-eyebrow')) b.style.marginLeft = 'auto';
@@ -119,15 +120,18 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
     });
     if (host.classList.contains('d-eyebrow')) { b.style.marginLeft = '4px'; b.previousElementSibling.style.marginLeft = 'auto'; }
   }
+  const host = doc.querySelector('.d-eyebrow') || doc.querySelector('.d-hero .in');
+  if (host) placeBlocks(host);
 
   /* ---------- coins hidden under section headings: linger to find one ---------- */
   const found = new Set();
-  doc.querySelectorAll('.d-doc > h2, .d-doc section > h2').forEach(h => {
+  const lingerCoins = list => list.forEach(h => {
     let t = 0;
     const enter = () => { if (found.has(h)) return; t = setTimeout(() => { found.add(h); const r = h.getBoundingClientRect(); coinAt(Math.min(r.right + 18, r.left + h.scrollWidth + 18), r.top + r.height / 2); }, 900); };
     const leave = () => clearTimeout(t);
     ctx.on(h, 'pointerenter', enter); ctx.on(h, 'pointerleave', leave);
   });
+  lingerCoins(doc.querySelectorAll('.d-doc > h2, .d-doc section > h2'));
 
   /* ---------- Juni and the cat ---------- */
   const SC = 3, foot = () => (STRIP - 2) * PX;
@@ -135,7 +139,7 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
   const kz = SP.size('kid'), cz = SP.size('cat');
   const [kid, kx] = mk('px-kid', 'Juni, an explorer with hints', kz.w, kz.h);
   const [cat, cx2] = mk('px-cat', 'The cat - pet it', cz.w, cz.h);
-  const LINES = [
+  let LINES = [
     'Blocks by the titles hide coins.', 'Linger on a heading. Sometimes there is a coin under it.',
     'Every text colour here clears 4.5:1. Even at night.', 'Night falls with the theme switch - the land changes too.',
     'The cat likes to be petted. Try it.', 'Every tree and flower out there is on the Assets page.',
@@ -148,7 +152,7 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
     bubble.textContent = text; bubble.style.left = Math.max(8, Math.min(innerWidth - 250, J.x - 4)) + 'px'; bubble.style.bottom = foot() + kz.h * SC + 12 + 'px'; bubble.hidden = false;
     ctx.announce(text); clearTimeout(bubbleT); bubbleT = setTimeout(() => { if (bubble) bubble.hidden = true; }, 3600);
   };
-  const minX = () => (innerWidth > 900 ? 270 : 12), maxX = () => innerWidth - kz.w * SC - 8;
+  const minX = () => (innerWidth > 900 && doc.querySelector('.d-side') ? 270 : 12), maxX = () => innerWidth - kz.w * SC - 8;
   J.x = minX() + 80; C.x = J.x - 60;
   const heart = () => { const r = cat.getBoundingClientRect(), h = doc.createElement('i'); h.className = 'px-heart'; h.style.left = r.left + r.width / 2 - 10 + 'px'; h.style.top = r.top - 8 + 'px'; h.style.backgroundImage = `url(${SP.canvas('heart', 0).toDataURL()})`; doc.body.append(h);
     if (ctx.reduce()) { setTimeout(() => h.remove(), 900); return; }
@@ -237,6 +241,11 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
     s.animate([{ transform: 'translateY(0) scale(.5)', opacity: 1 }, { transform: 'translateY(-26px) scale(.5)', opacity: 0 }], { duration: 420, easing: 'steps(6,end)' }).onfinish = () => s.remove();
   };
   return {
+    /* hooks for a site that lives in this world: blocks where it wants them, coins under its own
+       headings, Juni's hints in its own words */
+    blocks(host) { placeBlocks(host); },
+    coinsUnder(list) { lingerCoins(list); },
+    lines(list) { if (list && list.length) { LINES = list; line = 0; } },
     nudge(el) { blip(el); },
     /* a success pays out */
     celebrate(el) { const r = el.getBoundingClientRect(); coinAt(r.left + r.width / 2, r.top, 1); jump(); },
