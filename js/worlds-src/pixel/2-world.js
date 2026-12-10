@@ -197,9 +197,9 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
     const n = host.dataset.pxSprite; if (!SP.S[n]) return null;
     const c = doc.createElement('canvas'), z = SP.size(n), k = Math.max(2, Math.min(6, Math.floor(Math.min(110 / z.h, (host.clientWidth - 20) / z.w))));
     c.width = z.w; c.height = z.h; c.style.width = z.w * k + 'px'; c.style.height = z.h * k + 'px'; host.prepend(c); ctx.cleanup(() => c.remove());
-    return { n, x: c.getContext('2d'), z, seq: n === 'kid' ? [0, 0, 1, 0, 2, 3, 4, 5, 2, 3, 4, 5, 7, 0, 7, 6, 0, 8] : n === 'cat' ? [0, 0, 1, 2, 1, 2, 3, 3, 4, 4] : n === 'coin' ? [0, 1, 2, 1] : [0] };
+    return { n, x: c.getContext('2d'), z, seq: n === 'kid' ? [0, 0, 1, 0, 2, 3, 4, 5, 2, 3, 4, 5, 7, 0, 7, 6, 0, 8] : n === 'cat' ? [0, 0, 1, 2, 1, 2, 3, 3, 4, 4] : n === 'coin' ? [0, 1, 2, 1] : n === 'folk' ? [0, 1, 0, 1, 2, 2, 3, 4, 3, 4, 5, 5, 6, 7, 6, 7, 8, 8, 9, 10, 9, 10, 11, 11, 12, 13, 12, 13, 14, 14, 15, 16, 15, 16, 17, 17] : n === 'robot' ? [0, 0, 0, 0, 0, 1] : n === 'stall' ? [0, 0, 0, 0, 1, 1, 1, 1] : ['adcard', 'pennant', 'digit'].includes(n) ? [...SP.S[n].keys()].flatMap(i => [i, i, i]) : [0] };
   }).filter(Boolean);
-  const drawSpecs = i => specs.forEach(s => { s.x.clearRect(0, 0, s.z.w, s.z.h); SP.draw(s.x, s.n, s.seq[i % s.seq.length], 0, 0, 1, { night: ctx.dark() && !['kid', 'cat', 'coin', 'heart', 'star', 'gem', 'key', 'egg', 'qblock'].includes(s.n) }); });
+  const drawSpecs = i => specs.forEach(s => { s.x.clearRect(0, 0, s.z.w, s.z.h); SP.draw(s.x, s.n, s.seq[i % s.seq.length], 0, 0, 1, { night: ctx.dark() && !['kid', 'cat', 'coin', 'heart', 'star', 'gem', 'key', 'egg', 'qblock', 'folk', 'robot', 'adcard', 'digit', 'phone', 'tick', 'cross', 'envelope', 'tooth', 'bottle', 'roomBusy', 'roomFree'].includes(s.n) }); });
   drawSpecs(0);
   if (specs.length) { let si = 0, st = 0; ctx.loop((s, now) => { if (now - st < 220) return; st = now; drawSpecs(++si); }); ctx.onTheme(() => drawSpecs(si)); }
 

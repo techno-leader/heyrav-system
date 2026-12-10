@@ -68,6 +68,67 @@
   /* the ground: a tile of grass over earth, repeated */
   S.ground = [['g..g.g..g...g.g.', 'gGgGGgGgGgGGgGgG', 'GGhGGGhGGhGGGhGG', 'hhGhhhhGhhhhGhhh', 'dhdDhdddhdDdhddd', 'dddDddedddDdddde', 'DddddDddDeddddDd', 'ddeDddddddDddedd', 'DdddDdedddddDddd', 'ddDdddddDddeddDd']];
 
+  /* ---------- little worlds: people, shops, a clinic, a hall and a machine, for small scenes ---------- */
+  const grid = (w, h, f) => Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => f(x, y) || '.').join(''));
+  const rects = (w, h, list) => grid(w, h, (x, y) => { let c = null; for (const [x0, y0, x1, y1, k] of list) if (x >= x0 && x <= x1 && y >= y0 && y <= y1) c = typeof k === 'function' ? k(x, y) : k; return c; });
+  /* a townsperson in a shirt and hair of their own: frames walk, walk, cheer */
+  function folk(sh, hr) {
+    const f = ['........', '........', '..HHHH..', '.HHHHHH.', '.HllllH.', '.lKllKl.', '.llllll.', '..lLLl..', '.SSSSSS.', 'lSSSSSSl', 'lSSSSSSl', '.SSSSSS.', '.kkkkkk.', '.kk..kk.', '.NN..NN.'].map(r => r.replace(/H/g, hr).replace(/S/g, sh));
+    const walk = [...f.slice(0, 13), '..kkkk..', '..NNNN..'];
+    const cheer = f.map((r, y) => y <= 8 ? 'l' + r.slice(1, 7) + 'l' : y === 9 || y === 10 ? '.' + r.slice(1, 7) + '.' : r);
+    return [f, walk, cheer];
+  }
+  S.folk = [['r', 'a'], ['b', 'e'], ['v', 'z'], ['o', 'N'], ['h', 'e'], ['m', 'a']].flatMap(([sh, hr]) => folk(sh, hr));
+  /* a market stall: the sign on top says the same on every stall; frame 0 plain, frame 1 made over */
+  const stall = (a, b, wood, dark, trim) => {
+    const sign = ['nnnnnnnnnnnn', 'nwKKKwKKwKKn', 'nwwwwwwwwwwn', 'nwKKwKKKKwwn', 'nnnnnnnnnnnn'].map(r => '.'.repeat(9) + r + '.'.repeat(9));
+    const awn = [0, 1, 2, 3, 4].map(y => grid(30, 1, x => y === 4 && x % 3 === 2 ? null : Math.floor(x / 3) % 2 ? b : a)[0]);
+    const posts = Array.from({ length: 8 }, () => grid(30, 1, x => x === 1 || x === 28 ? wood : x === 2 || x === 27 ? dark : null)[0]);
+    const counter = [0, 1, 2, 3, 4, 5].map(y => grid(30, 1, x => y === 0 ? trim : y === 5 ? dark : x % 6 === 0 ? dark : wood)[0]);
+    return [...sign, ...awn, ...posts, ...counter];
+  };
+  S.stall = [stall('x', 'j', 'X', 'X', 'j'), stall('r', 'w', 'n', 'N', 'y')];
+  /* a bottle of eye drops' worth of herbs: green glass, a label with an eye */
+  S.bottle = [['..nnn..', '..nNn..', '.hGGGh.', 'hGgGGGh', 'hwwwwwh', 'hwKKKwh', 'hKwbwKh', 'hwKKKwh', 'hwwwwwh', 'hGGGGGh', '.hhhhh.']];
+  /* a dental clinic: blue roof, a door and two windows; room on the peak for a sign (a tooth) */
+  S.clinic = [rects(40, 34, [
+    [4, 18, 35, 33, 'w'], [34, 18, 35, 33, 'j'], [6, 20, 14, 28, 'j'], [7, 21, 13, 27, 'c'], [10, 21, 10, 27, 'b'], [7, 24, 13, 24, 'b'],
+    [25, 20, 33, 28, 'j'], [26, 21, 32, 27, 'c'], [29, 21, 29, 27, 'b'], [26, 24, 32, 24, 'b'], [16, 23, 23, 33, 'n'], [17, 24, 22, 28, 'N'], [18, 25, 21, 27, 'c'], [21, 30, 21, 30, 'y'],
+    ...Array.from({ length: 9 }, (_, i) => [17 - i * 2, 9 + i, 22 + i * 2, 9 + i, i % 3 === 2 ? 'B' : 'b']),
+  ])];
+  /* a smiling tooth */
+  S.tooth = [['WW.WW..', 'WWWWWWj', 'WKWWKWj', 'WWpWpWj', 'WWWWWWj', '.WWWWj.', '.WW.Wj.', '.Wj..j.']];
+  S.mailbox = [['.rrrrr..', 'rrrrrrR.', 'rwwwwrRy', 'rKKKKrRy', 'rrrrrrR.', 'RRRRRRR.', '...nN...', '...nN...', '...nN...', '...nN...', '..GnNG..']];
+  S.envelope = [['wwwwwww', 'jwwwwwj', 'wjwwwjw', 'wwjrjww', 'wwwwwww']];
+  /* a hall of rooms on a campus: brick, three rooms on each of two floors, a door; the
+     windows are left dark for a scene to fill with roomBusy or roomFree */
+  S.hall = [rects(56, 44, [
+    [16, 0, 39, 5, 'w'], [16, 0, 39, 0, 'b'], [16, 5, 39, 5, 'b'], [19, 2, 36, 3, (x, y) => (x + y) % 4 === 0 ? null : 'K'],
+    [0, 6, 55, 7, 'X'], [0, 6, 55, 6, 'x'],
+    [2, 8, 53, 43, (x, y) => y % 4 === 3 ? 'e' : (x + (Math.floor(y / 4) % 2) * 3) % 6 === 0 ? 'D' : 'd'],
+    ...[11, 24].flatMap(y => [6, 22, 38].map(x => [x - 1, y - 1, x + 12, y + 10, 'w'])),
+    ...[11, 24].flatMap(y => [6, 22, 38].map(x => [x, y, x + 11, y + 9, 'k'])),
+    [22, 35, 33, 43, 'w'], [23, 36, 32, 43, 'n'], [27, 36, 28, 43, 'N'], [25, 40, 25, 40, 'y'], [30, 40, 30, 40, 'y'],
+  ])];
+  S.roomBusy = [['uuuuuuuuuuuu', 'uuuuuuuuuuuu', 'uuAAuuuuuAAu', 'uuAAuuuuuAAu', 'urrrruubbbbu', 'urrrruubbbbu', 'unnnnnnnnnnu', 'uNuuuuuuuuNu', 'uNuuuuuuuuNu', 'uuuuuuuuuuuu']];
+  S.roomFree = [['gggggggggggg', 'gggggggggggg', 'ggggggyyyggg', 'gyyyyyyuyggg', 'gyggyggyyygg', 'gggggggggggg', 'gnnnnnnnnnng', 'gNggggggggNg', 'gNggggggggNg', 'gggggggggggg']];
+  /* a petition: a long scroll that runs onto the floor */
+  S.scroll = [['.LLLLLLLL.....', 'LuuuuuuuuL....', '.LLLLLLLL.....', '.wwwwwwww.....', '.wjjjjjww.....', '.wwwwwwww.....', '.wjjjjjjw.....', '.wwwwwwww.....', '.wjjjjwww.....', '.wwwwwwww.....', '.wjjjjjjw.....', '.wwwwwwww.....', '.wjjjjjww.....', '.wwwwwwwwwwww.', '.wjjjwjjjjwwL.', '..wwwwwwwwwLL.']];
+  S.cross = [['rr...rR', 'rrr.rRR', '.rrrRR.', '..rRR..', '.rrRRR.', 'rRR.RRR', 'RR...RR']];
+  S.tick = [['......h', '.....hG', 'h...hG.', 'Gh.hG..', '.GhG...', '..G....']];
+  S.phone = [['zzzzzzz', 'zcccccz', 'zcwwwcz', 'zcwGwcz', 'zcwwwcz', 'zcbbbcz', 'zcccccz', 'zcjjjcz', 'zcccccz', 'zzzZzzz']];
+  /* numbers for signs and stepping stones, 0-9 then a times sign; drawn without an outline */
+  S.digit = [['KKK', 'K.K', 'K.K', 'K.K', 'KKK'], ['.K.', 'KK.', '.K.', '.K.', 'KKK'], ['KKK', '..K', 'KKK', 'K..', 'KKK'], ['KKK', '..K', 'KKK', '..K', 'KKK'], ['K.K', 'K.K', 'KKK', '..K', '..K'],
+    ['KKK', 'K..', 'KKK', '..K', 'KKK'], ['KKK', 'K..', 'KKK', 'K.K', 'KKK'], ['KKK', '..K', '..K', '.K.', '.K.'], ['KKK', 'K.K', 'KKK', 'K.K', 'KKK'], ['KKK', 'K.K', 'KKK', '..K', 'KKK'], ['...', 'K.K', '.K.', 'K.K', '...']];
+  /* a small helper robot, light on: frame 1 blinks */
+  const BOT = ['.....y......', '.....K......', '..xxxxxxx...', '.xjjjjjjjx..', '.xjbjjjbjx..', '.xjjKKKjjx..', '..xxxxxxx...', '...XXXXX....', '.xxbbbbbxx..', 'x.xbbybbx.x.', 'x.xbbbbbx.x.', '..xxxxxxx...', '..XX...XX...', '..XX...XX...'];
+  S.robot = [BOT, BOT.map((r, y) => y === 0 ? r.replace('y', 'Y') : y === 4 ? r.replace(/b/g, 'j') : r)];
+  S.globe = [over(blob(16, 16, [[8, 8, 7.6]], 'b', 'c', 'B'), 3, 3, ['.GG.....', 'GGGg..G.', '.GGG..GG', '..G...Gh', '.......h', '...GG...', '..GGGh..'])];
+  /* an ad in four looks: a picture over two lines of words */
+  const AD = (k, m) => ['wwwwwwww', ...m.map(r => 'w' + r.replace(/X/g, k) + 'w'), 'wwwwwwww', 'wKKKKKww', 'wKKKwwww', 'wwwwwwww'];
+  S.adcard = [AD('r', ['XXXXXX', 'XXyyXX', 'XyyyyX', 'XXyyXX', 'XXXXXX']), AD('b', ['XXXXXX', 'XXXXXX', 'XXwXXX', 'XwwwXX', 'wwwwwX']), AD('h', ['XXXXyX', 'XXXXXX', 'XXgXXX', 'XgggXX', 'gggggX']), AD('v', ['XXXXXX', 'XpXXpX', 'XXXXXX', 'XpXXpX', 'XXXXXX'])];
+  S.pennant = ['y', 'r', 'b', 'G', 'm'].map(k => ['n' + k.repeat(5), 'n' + k.repeat(4) + '.', 'n' + k.repeat(3) + '..', 'n' + k.repeat(2) + '...', 'n' + k + '....', 'n.....', 'n.....', 'n.....']);
+
   /* ---------- the explorer: built from parts so frames stay consistent ---------- */
   const HEAD = ['......wwww......', '.....wwwwww.....', '....bbbbbbbb....', '...bbbbbbbbbb...', '..bbBbbbbbbbbb..', '..BBBBBBBBBBBB..', '..aaAllllllaaa..', '.aaAllllllllaaa.', '.aallKllllKllaa.', '.aallKllllKllaa.', '.aalpllllllplaa.', '..aallllRllllaa.', '...LLllllllLL...'];
   const LOOK = ['......wwww......', '.....wwwwww.....', '....bbbbbbbb....', '...bbbbbbbbbb...', '..bbBbbbbbbbbb..', '..BBBBBBBBBBBB..', '..aaaAllllllla..', '.aaaAlllllllll..', '.aaalllKllllKl..', '.aaalllKllllKl..', '.aaallpllllllp..', '..aaallllllRll..', '...aLLlllllLL...'];
