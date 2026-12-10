@@ -186,6 +186,17 @@
   S.map = [['............', '............', '.LLLLLLLLLL.', 'LuuuuuuuuuuL', 'LuuuuuuuuuuL', '.LLLLLLLLLL.', '............', '............'], ['LLLLLLLLLLLL', 'LuuGGuuubbuL', 'LuGGGuuubbbL', 'LuuKuKuuubuL', 'LuuuuuKuuuuL', 'LuuuuuuKrurL', 'LuuuuuuuuruL', 'LLLLLLLLrurL'].map((r, y) => y === 7 ? 'LLLLLLLLLLLL' : r)];
   S.boat = [['....W....', '...WjW...', 'WWWWWWWWW', '.WjWjWjW.', '..WWWWW..']];
   S.gull = [['x.......x', '.xW...Wx.', '..WWKWW..', '...WWy...'], ['.........', '.xWWKWWx.', 'x..WWy..x', '.........']];
+  /* the rest of a thing's life: a candle blown out, a fire doused, a cup poured */
+  S.candle.push(['.....', '..c..', '.c...', '..K..', 'wwwww', 'wwwww', 'wjwww', 'wwwww', 'wwwjw', 'jjjjj']);
+  S.campfire.push(['....c.......', '.....c......', '....c..c....', '.......c....', '............', '.....xx.....', '.x.NnnnnN.x.', 'xNnnnNNnnnNx', '.NNNNNNNNNN.']);
+  S.teacup.push(['.........', '.........', '.........', 'WjjjjjWWW', 'WWWWWWW.W', 'WWWWWWWWW', '.WWWWW...', 'jjjjjjj..']);
+  /* what a thing feels, over its head: surprise, a question, sleep, a song, a sweat */
+  S.emote = [['rr', 'rr', 'rr', 'rr', '..', 'rr'], ['.bbb.', 'b...b', '...b.', '..b..', '.....', '..b..'], ['bbbb.', '..b..', '.b...', 'bbbb.', '...bb', '....b', '...bb'], ['..vvv', '..v.v', '..v.v', 'vvv.v', 'vvv..', 'vvv..'], ['.s.', 'scs', 'sss', '.s.']];
+  /* a puff of dust or smoke, a drop of water, a hint pointing up or down the page */
+  S.puff = [['.ww.', 'wwww', 'wwww', '.ww.'], ['w..w', '.ww.', '.ww.', 'w..w'], ['w...w', '.....', '.....', 'w...w']];
+  S.drop = [['..s..', '.sss.', 'scsss', 'sssss', '.sss.']];
+  S.arrow = [['..y..', '.yyy.', 'yyyyy', '.uyy.', '.uyy.', '.uyy.'], ['.uyy.', '.uyy.', '.uyy.', 'yyyyy', '.yyy.', '..y..']];
+
   /* ---------- scene pieces: a lighthouse and the sea, boats, a village, a pavilion ---------- */
   S.lighthouse = [grid(16, 44, (x, y) => {
     if (y <= 2) return x >= 5 && x <= 10 ? (y === 0 && (x < 7 || x > 8) ? null : 'z') : null;

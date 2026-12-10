@@ -417,17 +417,38 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
 @media (max-width:699px){.px-pool{transform:translateX(-50%) scale(2);}}
 .px-bit{position:fixed;z-index:var(--z-nav);pointer-events:none;image-rendering:pixelated;}
 .px-say.px-say-egg{position:fixed;bottom:auto;transform:translateY(-100%);z-index:var(--z-nav);}
-/* the score opens into the log of what lives on the page */
-button.px-hud{cursor:pointer;flex-wrap:wrap;justify-content:flex-end;max-width:min(360px,calc(100vw - 32px));}
-button.px-hud:focus-visible{outline:3px dashed var(--focus);outline-offset:3px;}
+.px-egg canvas{transform-origin:50% 100%;}
+.px-egg.carry{cursor:grab;touch-action:none;}
+.px-egg.carry:active{cursor:grabbing;}
+.px-egg-ghost.dark{opacity:.85;}
+.px-emote{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);image-rendering:pixelated;pointer-events:none;z-index:1;}
+.px-split{position:absolute;left:0;bottom:0;image-rendering:pixelated;pointer-events:none;transform-origin:50% 100%;}
+.px-carry{position:fixed;z-index:var(--z-nav);pointer-events:none;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 rgba(20,24,61,.35));}
+/* a carried thing over something it can be used on; a hint, or the hourglass, makes a thing glint */
+.px-egg.px-drop canvas{animation:px-bump 300ms steps(3,end) infinite;filter:drop-shadow(0 0 0 #fff3b0) drop-shadow(2px 0 0 #fff3b0) drop-shadow(-2px 0 0 #fff3b0);}
+.px-egg.glint canvas{animation:px-hint 700ms steps(2,end) infinite;}
+@keyframes px-hint{50%{filter:drop-shadow(2px 0 0 #ffd23f) drop-shadow(-2px 0 0 #ffd23f) drop-shadow(0 2px 0 #ffd23f) drop-shadow(0 -2px 0 #ffd23f);}}
+/* the score: a button for coins and finds; it opens into the field guide, and says a find's idea for a moment */
+.px-hud{flex-wrap:wrap;justify-content:flex-end;max-width:min(340px,calc(100vw - 32px));}
+.px-hud-b{all:unset;display:flex;align-items:center;gap:8px;cursor:pointer;}
+.px-hud-b i{display:block;width:10px;height:12px;background:#ffd23f;box-shadow:inset -2px -2px 0 #e0a91a,0 0 0 2px #14183d;}
+.px-hud-b:focus-visible{outline:3px dashed var(--focus);outline-offset:5px;}
 .px-finds{font:inherit;padding-left:8px;border-left:2px solid #14183d;}
-.px-log{flex:1 0 100%;order:-1;text-align:left;padding-bottom:8px;margin-bottom:4px;border-bottom:2px solid #14183d;}
+.px-tell{display:none;flex:1 0 100%;order:2;margin-top:6px;padding-top:6px;border-top:2px solid #14183d;text-align:left;font:600 12px/1.4 "Pixelify Sans",monospace;}
+.px-hud.telling .px-tell{display:block;}
+.px-hud.open .px-tell{display:none;}
+.px-log{flex:1 0 100%;order:-1;text-align:left;padding-bottom:8px;margin-bottom:6px;border-bottom:2px solid #14183d;}
 .px-log-h{display:block;margin-bottom:8px;font:12px "Tiny5",monospace;text-transform:uppercase;letter-spacing:.06em;}
-.px-log-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:4px;}
-.px-log-c{display:grid;place-items:center;height:30px;background:#a3daff;border:1px solid #4f8fc9;}
-.px-log-c:not(.got){opacity:.4;}
-.px-log-c canvas{image-rendering:pixelated;max-width:26px;max-height:26px;width:auto;height:auto;transform:scale(2);transform-origin:center;}
-@media (prefers-reduced-motion:reduce){.px-egg.gold canvas{animation:none;}}
+.px-log-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px;max-height:min(40vh,220px);overflow:auto;padding:2px;}
+.px-log-c{all:unset;box-sizing:border-box;display:grid;place-items:center;height:32px;background:#a3daff;border:1px solid #4f8fc9;cursor:pointer;}
+.px-log-c:not(.got){background:#d6ecfb;}
+.px-log-c:not(.got) canvas{opacity:.45;}
+.px-log-c.on{border:2px solid #14183d;background:#ffe27a;}
+.px-log-c:focus-visible{outline:3px dashed var(--focus);outline-offset:1px;}
+.px-log-c canvas{image-rendering:pixelated;max-width:13px;max-height:13px;width:auto;height:auto;transform:scale(2);}
+.px-log-d{margin:8px 0 0;min-height:4.2em;font:600 12px/1.4 "Pixelify Sans",monospace;}
+.px-log-d b{display:block;font:12px "Tiny5",monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
+@media (prefers-reduced-motion:reduce){.px-egg.gold canvas,.px-egg.glint canvas,.px-egg.px-drop canvas{animation:none;}}
 @media print{.px-eggs,.px-eggs-fixed{display:none;}}
 .px-scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:16px 0 32px;}
 .px-scene-fig{margin:0;}

@@ -73,7 +73,7 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
   let hud = null;
   /* the score: coins, and once a page has things to find, how many are found; a press opens the log */
   const makeHud = () => {
-    if (!hud) { hud = doc.createElement('button'); hud.type = 'button'; hud.className = 'px-hud'; hud.setAttribute('aria-expanded', 'false'); hud.setAttribute('aria-label', 'Coins'); hud.innerHTML = '<i></i><span class="px-n"></span>'; doc.body.append(hud); ctx.cleanup(() => { hud && hud.remove(); hud = null; }); }
+    if (!hud) { hud = doc.createElement('div'); hud.className = 'px-hud'; hud.innerHTML = '<button type="button" class="px-hud-b" aria-expanded="false" aria-label="Coins"><i></i><span class="px-n"></span></button>'; doc.body.append(hud); ctx.cleanup(() => { hud && hud.remove(); hud = null; }); }
     hud.querySelector('.px-n').textContent = '×' + String(coins).padStart(2, '0'); return hud;
   };
   const showHud = () => {
