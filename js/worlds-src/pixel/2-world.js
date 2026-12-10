@@ -217,6 +217,9 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
     const m = PixelScenes.mount(c, host.dataset.pxScene); ctx.cleanup(() => { m && m.stop(); c.remove(); });
   });
 
+  /* ---------- missions: a scene that is also a small game, where a page asks for one ---------- */
+  if (window.PixelMissions) doc.querySelectorAll('[data-px-mission]').forEach(host => window.PixelMissions.mount(ctx, host, host.dataset.pxMission, { coinAt }));
+
   /* ---------- the code everyone knows ---------- */
   const CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   let pos = 0;
@@ -264,6 +267,8 @@ window.heyravWorlds && heyravWorlds.define('pixel', ctx => {
     lines(list) { if (list && list.length) { LINES = list; line = 0; } },
     nudge(el) { blip(el); },
     /* a success pays out */
+    /* a title scene that is also the case's story as a game: { card, ... } */
+    mission(host, name, opt = {}) { return window.PixelMissions ? window.PixelMissions.mount(ctx, host, name, { coinAt, ...opt }) : null; },
     celebrate(el) { const r = el.getBoundingClientRect(); coinAt(r.left + r.width / 2, r.top, 1); jump(); },
   };
 });

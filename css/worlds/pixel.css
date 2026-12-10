@@ -315,3 +315,40 @@
 .px-scene-fig[data-px-scene="valley"] .px-scene{aspect-ratio:2/1;}
 .px-scene-fig figcaption{margin-top:6px;font:12px "Tiny5",monospace;text-transform:uppercase;letter-spacing:.06em;}
 .px-eggs-sky{position:fixed;inset:0;z-index:calc(var(--z-nav) - 1);pointer-events:none;}
+
+/* ---------- missions (js/worlds-src/pixel/1-missions.js): the scene behind, the card in front ---------- */
+[data-world="pixel"] .px-mission-host{position:relative;isolation:isolate;padding-bottom:calc(var(--px-stage,216px) + 12px);}
+.px-mission-host > .px-mission-cv{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;}
+.px-mission-host > .wrap,.px-mission{position:relative;z-index:1;}
+.px-mission{max-width:580px;margin-top:28px;background:var(--panel);color:var(--ink);border:2px solid var(--line-2);box-shadow:4px 4px 0 var(--line-2);padding:14px 16px 16px;}
+.px-mission-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:12px "Tiny5",monospace;text-transform:uppercase;letter-spacing:.06em;}
+.px-mission-k{color:var(--accent);}
+.px-mission-n{padding:1px 6px;border:2px solid var(--line-2);background:var(--px-gold,#ffd23f);color:#14183d;}
+.px-mission.was-done .px-mission-n::after{content:" \2605";}
+.px-mission p.px-mission-h{margin:8px 0 6px;font:400 30px/1.05 var(--head-font,"Jersey 15"),monospace;color:var(--ink);text-shadow:none;}
+.px-mission-goal{margin:0 0 12px;font-size:16px;line-height:1.5;color:var(--ink-body);}
+.px-mission-steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;}
+.px-mission-s{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 10px;border:2px solid transparent;cursor:var(--px-hand,pointer);font-size:15px;line-height:1.35;color:var(--ink-body);}
+.px-mission-s i{width:14px;height:14px;box-sizing:border-box;border:2px solid var(--line-2);background:var(--panel);position:relative;}
+.px-mission-s.ok i{background:var(--ok);}
+.px-mission-s.ok i::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);}
+.px-mission-s em{font:12px "Tiny5",monospace;font-style:normal;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;color:#14183d;padding:3px 6px;border:2px solid var(--line-2);background:var(--px-gold,#ffd23f);box-shadow:0 2px 0 var(--line-2);display:none;}
+.px-mission-s.now{background:var(--surface);border-color:var(--line-2);color:var(--ink);}
+.px-mission-s.now em{display:block;}
+.px-mission-s.ok{color:var(--mut);}
+.px-mission-s.ok span{text-decoration:line-through;text-decoration-thickness:2px;}
+@media (hover:hover) and (pointer:fine){.px-mission-s.now:hover em{transform:translateY(-1px);box-shadow:0 3px 0 var(--line-2);}}
+.px-mission-s:focus-visible,.px-mission-again:focus-visible{outline:3px dashed var(--focus);outline-offset:2px;}
+.px-mission-say{margin:10px 0 0;min-height:1.45em;font-size:15px;line-height:1.45;color:var(--ink);}
+.px-mission-say:not(:empty)::before{content:"\25B8  ";color:var(--accent);}
+.px-mission.said .px-mission-say{animation:px-say-in 240ms steps(3,end);}
+@keyframes px-say-in{from{transform:translateY(4px);opacity:.4;}}
+.px-mission-end{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line-2);}
+.px-mission-end b{display:block;font:400 24px/1.1 var(--head-font,"Jersey 15"),monospace;color:var(--accent);}
+.px-mission-end p{margin:6px 0 12px;font-size:16px;line-height:1.5;color:var(--ink-body);}
+.px-mission-again{font:500 14px "Pixelify Sans",monospace;color:var(--on-accent);background:var(--accent);border:2px solid var(--line-2);box-shadow:0 3px 0 var(--line-2);padding:6px 12px;cursor:var(--px-hand,pointer);}
+.px-mission-again:active{transform:translateY(3px);box-shadow:none;}
+@media (max-width:560px){.px-mission{padding:12px;}.px-mission-h{font-size:26px;}.px-mission-s{grid-template-columns:14px minmax(0,1fr);}.px-mission-s.now em{display:none;}}
+@media (prefers-reduced-motion:reduce){.px-mission.said .px-mission-say{animation:none;}}
+.px-mission-demo{margin:16px 0 32px;padding:16px;border:2px solid var(--line-2);box-shadow:4px 4px 0 var(--line-2);}
+.px-mission-demo .px-mission{margin-top:0;}
