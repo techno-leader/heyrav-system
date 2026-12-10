@@ -18,6 +18,8 @@ window.heyravWorlds && heyravWorlds.define('aurora', ctx => {
   const doc = document, root = doc.documentElement;
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const T0 = performance.now(), now = () => (performance.now() - T0) / 1000;
+  // the sky keeps its own, slower clock: curtains drift and flares spread at half of real time
+  const SKY_RATE = .5, skyT = () => now() * SKY_RATE;
   const layer = ctx.layer('au-sky'), cv = doc.createElement('canvas'); layer.append(cv);
   const narrow = () => innerWidth < 760 || (navigator.hardwareConcurrency || 8) < 5;
   const meA = doc.querySelector('script[src*="js/worlds/aurora.js"]'), treesURL = new URL('../../assets/aurora-treeline.webp', meA ? meA.src : location.href).href;
@@ -83,7 +85,7 @@ window.heyravWorlds && heyravWorlds.define('aurora', ctx => {
   }, { passive: true });
   ctx.on(doc, 'pointerdown', e => {
     if (e.target.closest && e.target.closest('a,button,input,select,textarea,label,summary,[role],.d-panel,.d-side,.d-k,dialog,.ed')) return;
-    burst = [e.clientX / innerWidth, e.clientY / innerHeight, now()];
+    burst = [e.clientX / innerWidth, e.clientY / innerHeight, skyT()];
   });
 
   /* ---------- nightfall: a site with no night of its own (heyrav.in) asks for one ----------
@@ -119,7 +121,7 @@ window.heyravWorlds && heyravWorlds.define('aurora', ctx => {
     dayK = dtp && !ctx.reduce() ? dayK + (dayT - dayK) * (1 - Math.exp(-dtp * 3)) : dayT;
     if (fall && !ctx.dark()) setNight(night ? dayK < .55 : dayK < .45); else if (night) setNight(false);
     const P = { phase: ctx.reduce() ? .3 : ph, kp: activity(), day: dayK, seed: 3, ptr: [ptr[0], ptr[1], pk], burst };
-    const s = sky.frame(P, ctx.reduce() ? 4 : t, innerWidth, innerHeight);
+    const s = sky.frame(P, ctx.reduce() ? 4 : t * SKY_RATE, innerWidth, innerHeight);
     // the glass takes the light
     const g = AuroraSky.glow(P), gs = `rgba(${g.slice(0, 3).map(v => Math.round(v * 255))},${(.12 + .32 * g[3]).toFixed(2)})`;
     if (gs !== glowSet) { root.style.setProperty('--au-glow', gs); glowSet = gs; }
@@ -145,7 +147,7 @@ window.heyravWorlds && heyravWorlds.define('aurora', ctx => {
         const t = now(), dpr = Math.min(2, devicePixelRatio || 1);
         tiles.forEach(o => { const r = o.f.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.width) return;
           const w = Math.round(r.width), h = Math.round(r.height); if (o.c.width !== Math.round(w * dpr)) { o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr); }
-          eng.frame(Object.assign({ day: 0 }, o.P), ctx.reduce() ? 4 : t + o.i * .002, w, h); o.c.getContext('2d').drawImage(off, 0, 0, o.c.width, o.c.height); });
+          eng.frame(Object.assign({ day: 0 }, o.P), ctx.reduce() ? 4 : t * SKY_RATE + o.i * .002, w, h); o.c.getContext('2d').drawImage(off, 0, 0, o.c.width, o.c.height); });
       });
     }
   }
@@ -166,7 +168,7 @@ window.heyravWorlds && heyravWorlds.define('aurora', ctx => {
   let shootT = 0; const schedule = () => { clearTimeout(shootT); shootT = ctx.later(shoot, 25000 + Math.random() * 45000); };
   ctx.later(shoot, 12000);
   function flare(x, y, n = 24) {
-    burst = [x / innerWidth, y / innerHeight, now()];
+    burst = [x / innerWidth, y / innerHeight, skyT()];
     if (ctx.reduce()) return;
     const C = ['#3dff8f', '#7ff5c4', '#ff86d6', '#ffffff'];
     for (let i = 0; i < n; i++) {
