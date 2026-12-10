@@ -9,15 +9,16 @@
     "#ffd23f"
   ],
   "icons": "pixel",
-  "fonts": "family=Jersey+15&family=Pixelify+Sans:wght@400..700&family=Tiny5&family=VT323",
+  "fonts": "family=Geist+Pixel&family=Jersey+15&family=Pixelify+Sans:wght@400..700&family=Tiny5&family=VT323",
   "families": [
     "\"Jersey 15\"",
+    "\"Geist Pixel\"",
     "\"Pixelify Sans\"",
     "\"Tiny5\"",
     "\"VT323\""
   ],
   "base": {
-    "sans": "\"Pixelify Sans\",system-ui,sans-serif",
+    "sans": "\"Geist Pixel\",\"Pixelify Sans\",system-ui,sans-serif",
     "mono": "\"VT323\",ui-monospace,monospace",
     "head-font": "\"Jersey 15\",\"Pixelify Sans\",monospace",
     "em-font": "\"Jersey 15\",\"Pixelify Sans\",monospace",
@@ -135,7 +136,7 @@
     "hero.h1": "The heyrav<br><em>design kit</em>",
     "hero.p": "Every token, component and pattern behind heyrav.in, laid out level by level. Some blocks hide things.",
     "lede.worlds": "One cartridge, many worlds. In this one an 8-bit land sits under every page - mountains, hills, trees and a strip of ground - and an explorer and a black cat walk along it.",
-    "lede.typography": "Jersey 15 sets the titles - tall, game-poster pixels; Pixelify Sans carries the reading, a pixel face drawn to be read in paragraphs; Tiny5 is for labels and VT323 for code.",
+    "lede.typography": "Jersey 15 sets the titles - tall, game-poster pixels; Geist Pixel carries the reading, a pixel grid on a clean sans skeleton, narrow and open enough for paragraphs; Pixelify Sans sets buttons and small titles; Tiny5 is for labels and VT323 for code.",
     "lede.colour": "Sky, cream and brick by day; deep night and coin gold after dark. Every text colour still clears 4.5:1 against its ground.",
     "lede.spacing": "Everything snaps to a 4px grid, the way sprites sit on tiles. Same steps as Studio, laid out in blocks.",
     "lede.radius": "No curves here: corners step. Where the browser can cut a notch they notch; where it cannot they stay square.",
@@ -148,7 +149,7 @@
     "type.head": "titles",
     "type.head.note": "Jersey 15: tall, narrow pixel capitals and lowercase, like a title screen.",
     "type.sans": "reading",
-    "type.sans.note": "Pixelify Sans: pixel-built but open and even, for long reading.",
+    "type.sans.note": "Geist Pixel: square pixels on a clean sans skeleton, with a tall x-height and open letters, so paragraphs read as words.",
     "type.em.var": "--em-font",
     "type.em": "the accent word",
     "type.em.note": "Jersey 15 again, in the accent colour instead of italics.",
