@@ -134,6 +134,7 @@ body.d{background:var(--surface);font-size:var(--t-ui);}
 .d-hero h1{font-family:var(--head-font);text-transform:var(--head-case);font-size:var(--t-head);font-weight:var(--w-head);letter-spacing:calc(-.035em * var(--head-track));line-height:calc(1.02 * var(--head-lh));}
 .d-hero h1 em{font-family:var(--em-font);text-transform:none;font-style:italic;font-weight:400;color:var(--ink-2);}
 .d-hero p{margin:16px auto 0;max-width:46ch;font-size:var(--t-body);line-height:1.55;color:var(--mut);}
+[data-theme="dark"] .d-hero :is(p,.label){color:var(--ink-2);}   /* the inverted picture lightens the hero's edges: muted grey drops under 4.5:1 there */
 .d-bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:12px;}
 .d-tile{border:var(--bw) var(--bs) var(--line);border-radius:var(--r-lg);background:var(--paper);min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;grid-column:span 2;position:relative;}
 .d-tile.w3{grid-column:span 3;} .d-tile.w4{grid-column:span 4;} .d-tile.w6{grid-column:span 6;}

@@ -353,5 +353,7 @@
 .px-mission-demo{margin:16px 0 32px;padding:16px;border:2px solid var(--line-2);box-shadow:4px 4px 0 var(--line-2);}
 .px-mission-demo .px-mission{margin-top:0;}
 /* the reading face has one weight: emphasis is a coin-gold marker under the words, not a fake bold */
-[data-world="pixel"] :is(p,li,td,dd,blockquote,figcaption) :is(strong,b){font-weight:400;color:var(--ink);background:linear-gradient(transparent 58%,color-mix(in srgb,var(--px-gold,#ffd23f) 60%,transparent) 58%);padding:0 1px;}
-[data-world="pixel"][data-theme="dark"] :is(p,li,td,dd,blockquote,figcaption) :is(strong,b){background:linear-gradient(transparent 58%,color-mix(in srgb,var(--px-gold,#ffd23f) 32%,transparent) 58%);}
+[data-world="pixel"] :is(p,li,td,dd,blockquote,figcaption) :is(strong,b):not(.snav *){font-weight:400;color:var(--ink);background:linear-gradient(transparent 58%,color-mix(in srgb,var(--px-gold,#ffd23f) 60%,transparent) 58%);padding:0 1px;}
+[data-world="pixel"][data-theme="dark"] :is(p,li,td,dd,blockquote,figcaption) :is(strong,b):not(.snav *){background:linear-gradient(transparent 58%,color-mix(in srgb,var(--px-gold,#ffd23f) 32%,transparent) 58%);}
+/* night clouds are as pale as night ink: sidebar words over the open sky get a hard pixel outline in the sky's own colour */
+[data-world="pixel"][data-theme="dark"] .d-side :is(a,h2,h3,h4,span,small,b){text-shadow:1px 0 var(--surface),-1px 0 var(--surface),0 1px var(--surface),0 -1px var(--surface),1px 1px var(--surface),-1px -1px var(--surface),1px -1px var(--surface),-1px 1px var(--surface);}
