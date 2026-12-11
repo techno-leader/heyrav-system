@@ -112,8 +112,8 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
   function ground(m, t, d) {
     if (ctx.dark()) { if (kSet !== -1) { Object.keys(G).forEach(k => root.style.removeProperty('--' + k)); kSet = -1; } setDeep(false); return; }
     const [top, bot] = water(d), Lm = lum(top.map((v, i) => (v + bot[i]) / 2));
-    const was = aim; aim = aim ? Lm < .21 : Lm < .17;                // the water's middle passes mid-grey: turn over (with a little hysteresis)
-    const target = aim ? NIGHT + (1 - NIGHT) * sstep(.17, .02, Lm) : DAY * sstep(.6, .2, Lm), dt = lastT ? Math.min(.1, t - lastT) : 1; lastT = t;
+    const was = aim; aim = aim ? Lm < .28 : Lm < .24;                // the water's middle passes mid-grey: turn over (with a little hysteresis)
+    const target = aim ? NIGHT + (1 - NIGHT) * sstep(.24, .02, Lm) : DAY * sstep(.6, .2, Lm), dt = lastT ? Math.min(.1, t - lastT) : 1; lastT = t;
     if (aim !== was || kSet === -1) kNow = aim ? Math.max(kNow, NIGHT) : Math.min(kNow, DAY);
     kNow += (target - kNow) * (1 - Math.exp(-dt * 0.55));          // within a side, a slow even ease
     kNow = aim ? Math.max(kNow, NIGHT) : Math.min(kNow, DAY);
