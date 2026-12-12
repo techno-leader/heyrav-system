@@ -365,6 +365,10 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
 /* the last lines of a page scroll clear of the ground */
 [data-world="pixel"] .d-main{padding-bottom:calc(var(--px-strip,0px) + 8px);}
 @media print{.px-ground{display:none;}}
+/* the phone section capsule stands on the grass, not in it, and is cut square like every other pixel chip */
+[data-world="pixel"] .snav{--sn-pbottom:calc(var(--px-strip,0px) + 48px) !important;} /* forced: the nav engine writes --sn-pbottom inline */
+[data-world="pixel"] :is(.snav-p,.snav-sheet){border-radius:0;box-shadow:0 0 0 2px var(--line-2),4px 4px 0 var(--line-2);}
+[data-world="pixel"] :is(.snav-pm,.snav-pa,.snav-sheet .snav-row){border-radius:0;}
 .px-kid,.px-cat{position:fixed;z-index:var(--z-sticky);left:0;bottom:21px;padding:0;border:0;background:none;cursor:var(--px-hand,pointer);will-change:transform;}
 .px-kid canvas,.px-cat canvas{display:block;image-rendering:pixelated;}
 .px-kid canvas{width:54px;height:72px;}

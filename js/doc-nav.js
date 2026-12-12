@@ -28,5 +28,7 @@
   }
   const later = () => { clearTimeout(t); t = setTimeout(mount, 350); };
   new MutationObserver(later).observe(root, { attributes: true, attributeFilter: ['data-world'] });
+  /* phones get the bottom capsule, wider screens the edge pill: crossing that width (a turned phone) rebuilds it */
+  matchMedia('(max-width:600px)').addEventListener('change', later);
   doc.readyState === 'loading' ? addEventListener('DOMContentLoaded', later) : later();
 })();

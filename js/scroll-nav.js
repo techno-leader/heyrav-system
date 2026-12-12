@@ -17,6 +17,7 @@
 (() => {
   const DEF = {
     style: 'island',            // island | ruler | pill
+    narrow: 'pill', narrowAt: 600, // at or under narrowAt px wide, this style instead: an edge pill would sit over the ends of lines
     bg: '#161616', fg: '#ffffff', accent: '#bbfff0', rest: '#161616',
     font: 12, edge: 8, insetT: 72, insetB: 16, offset: 72, hideBar: true,
     ease: 'out-quint', dur: 260, swap: 180, idle: 1100,
@@ -276,6 +277,7 @@
     const sc = win ? document.scrollingElement : opts.scroller;
     const evT = win ? window : sc;
     const root = opts.root || document.body;
+    if (cfg.narrow && (win ? innerWidth : sc.clientWidth) <= cfg.narrowAt) cfg.style = cfg.narrow;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const dur = reduce ? 0 : cfg.dur, swapMs = reduce ? 0 : cfg.swap;
     /* size changes (the island's morph, the sheet) ride the spring */
@@ -801,5 +803,8 @@
   if (me && me.hasAttribute('data-mount')) {
     const go = () => { window.scrollNav = mount({ config: window.scrollNavConfig || {} }); };
     document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go();
+    /* crossing the narrow width (a phone turned, a window resized) remounts in the other style */
+    const c = Object.assign({}, DEF, window.scrollNavConfig || {});
+    if (c.narrow) matchMedia(`(max-width:${c.narrowAt}px)`).addEventListener('change', () => { window.scrollNav && window.scrollNav.destroy(); go(); });
   }
 })();
