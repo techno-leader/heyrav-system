@@ -1111,7 +1111,7 @@ window.heyravWorlds && heyravWorlds.define('kolam', ctx => {
     const p = A.pen(), W = 64, H = 16;
     // the tile repeats: the line that runs off one edge comes back in at the other
     [-1, 0, 1].forEach(sh => A.band(p, 1, 4, 4, 11, (x, y) => [(x / 8 + sh) * W, 1.5 + y / 2 * (H - 3)], { density: 0, rings: false, color: col, lw: 1.15, dotR: .95, per: 10, dots: sh === 0 }));
-    return `url("data:image/svg+xml,${encodeURIComponent(p.svg(W, H, { flour: .45 }))}")`;
+    return `url("data:image/svg+xml,${encodeURIComponent(p.svg(W, H))}")`;
   }
   function chain() { ctx.root.style.setProperty('--kl-chain', chainOf(ink())); ctx.root.style.setProperty('--kl-chain-w', chainOf(A.INKS.flour)); }
   chain(); ctx.cleanup(() => { ctx.root.style.removeProperty('--kl-chain'); ctx.root.style.removeProperty('--kl-chain-w'); });
@@ -1129,7 +1129,7 @@ window.heyravWorlds && heyravWorlds.define('kolam', ctx => {
     const sp = A.specOf(A.daySeed(page, new Date())), G = A.gen(sp), p = A.pen();
     const m = A.piece(p, G, size / 2, size / 2, size * .92, { tips: sp.tips, color: 'currentColor', food: true });
     food = p.food; eaten = new Float32Array(food.length);
-    door.innerHTML = `<svg viewBox="0 0 ${size} ${size}" style="color:${ink()}">${p.svg(size, size, { inner: true, flour: 1.2 })}</svg>`;
+    door.innerHTML = `<svg viewBox="0 0 ${size} ${size}" style="color:${ink()}">${p.svg(size, size, { inner: true })}</svg>`;
     const svg = door.querySelector('svg');
     lines = [...svg.querySelectorAll('path')]; dots = [...svg.querySelectorAll('circle')];
     if (!animate || ctx.reduce()) return;
