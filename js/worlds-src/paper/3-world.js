@@ -104,6 +104,7 @@ window.heyravWorlds && heyravWorlds.define('paper', ctx => {
     const it = { spot, m, b, U: spot.U, vis: false, born: 0, prog: ctx.reduce() ? 1 : 0, a: 0, v: 0, yaw0: (PP.hash2(items.length, hsh) - 0.5) * 30, bloom: 0, blow: 0, shake: 0, flap: 1, seed: items.length * 1.7 };
     const el = doc.createElement(spot.box ? 'button' : 'div');
     el.className = 'pp-item' + (spot.box ? ' pp-box' : '') + (spot.fixed ? ' pp-fixed' : '');
+    if (spot.cls) el.classList.add(spot.cls); // a site's own class, for its stacking
     if (spot.box) { el.type = 'button'; el.setAttribute('aria-label', 'A cardboard box'); el.removeAttribute('aria-hidden'); }
     const cv = doc.createElement('canvas'); el.append(cv);
     it.el = el; it.cv = cv; it.cx = cv.getContext('2d'); el.__pp = it; cv.__pp = it;
@@ -732,14 +733,20 @@ window.heyravWorlds && heyravWorlds.define('paper', ctx => {
     if (!alive || !PP) return;
     try { eng = PP.create(window.THREE); } catch (e) { return; }
     ctx.cleanup(() => { try { eng.renderer.dispose(); eng.renderer.forceContextLoss(); } catch {} });
-    spots().forEach(s => { const it = mount(s); if (it && s.box && !box.it) { it.box = true; bindBox(it); } else if (it && s.box) { it.el.remove(); items.splice(items.indexOf(it), 1); } });
-    track(true);
+    plantAll(spots().concat(extra.splice(0)));
     // the cat starts asleep beside the box
     const br0 = box.it && box.it.el.getBoundingClientRect();
     if (br0 && br0.width && box.it.shown) { cat.x = clamp(br0.left - 50, 40, innerWidth - 40); cat.y = innerHeight - 6; cat.face = 1; }
     specimensMount();
     if (ctx.reduce()) { items.forEach(it => draw(it, 0)); stepSpecimens(0); }
   }).catch(() => {});
+
+  /* a site can hand over spots of its own (plant): { kind, U, at() -> {x, y, room}, need?, box? } */
+  const extra = [];
+  function plantAll(list) {
+    list.forEach(s => { const it = mount(s); if (it && s.box && !box.it) { it.box = true; bindBox(it); } else if (it && s.box) { it.el.remove(); items.splice(items.indexOf(it), 1); } });
+    track(true);
+  }
 
   let last = 0;
   ctx.loop(t => {
@@ -770,5 +777,6 @@ window.heyravWorlds && heyravWorlds.define('paper', ctx => {
       ctx.later(() => { it.el.remove(); items.splice(items.indexOf(it), 1); }, 3200);
     },
     nudge() { items.forEach(it => { if (it.vis && !it.box) it.v += (Math.random() - 0.5) * 3; }); feather.jingle = 1; },
+    plant(list) { if (!list || !list.length) return; if (eng) { plantAll(list); if (ctx.reduce()) items.forEach(it => draw(it, 0)); } else extra.push(...list); },
   };
 });
