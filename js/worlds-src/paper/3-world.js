@@ -2,7 +2,7 @@
    Pixel plants cut from card stand on the page's own lines and unfold when
    they come into view; they sway, lean toward the pointer and rustle when it
    brushes past. A line-drawn cat lives on the page and chases the pointer,
-   which is a feather on a string: it sits, grooms, naps, bats at the feather
+   which trails a feather on a springy string: it sits, grooms, naps, bats at the feather
    and pounces when it is flicked. A cardboard box sits on a line too - the
    cat will climb in and ignore everything until the box is shaken. Double-click
    empty space to throw a treat (three and it is too full, and naps), stroke it
@@ -36,7 +36,7 @@ window.heyravWorlds && heyravWorlds.define('paper', ctx => {
   ctx.on(window, 'blur', () => { ptr.in = false; });
   const delayed = s => { const t = now() - s; for (let i = trail.length - 1; i >= 0; i--) if (trail[i][0] <= t) return trail[i]; return trail[0] || [0, ptr.x, ptr.y]; };
 
-  /* the feather replaces the pointer on a mouse; fields keep their caret */
+  /* on a mouse the feather hangs from the pointer; fields keep their caret */
   const toyOn = () => ctx.fine() && !ctx.reduce();
   const syncToy = () => root.classList.toggle('pp-toy', toyOn());
   syncToy(); ctx.cleanup(() => root.classList.remove('pp-toy'));
@@ -620,60 +620,80 @@ window.heyravWorlds && heyravWorlds.define('paper', ctx => {
   const BS = Sprite(5, 5); ['.GGG.', 'GHGGG', 'GGGGG', 'GGGGG', '.GGG.'].forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') BS.px(c, 4 - r, ch); }));
   const paintToy = () => { FS.clr(); ['...q...', '..cqt..', '.ccqyt.', '.ccyytt', 'cccyytt', 'cc.yy.t', 'cc.yy.t', 'c..y..t', 'c..y...', '...y...'].forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') FS.px(c, 9 - r, ch); })); FS.flush(); BS.clr(); ['.GGG.', 'GHGGG', 'GGGGG', 'GGGGG', '.GGG.'].forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') BS.px(c, 4 - r, ch); })); BS.flush(); };
   paintToy(); ctx.onTheme(() => { colours(); paintToy(); });
-  const feather = { th: 0, w: 0, ox: 0, oy: 26, jingle: 0, wand: null, rope: [] };
-  const RN = 10, RL = 19;
+  /* the string hangs from the pointer's tip and stretches like a spring; the toy at its end
+     swings, bounces and trails behind a quick hand */
+  const feather = { th: 0, ox: 0, oy: 70, jingle: 0, rope: [] };
+  const RN = 9, RL = 7, STIFF = 0.3;
+  const kickToy = v => { const e = feather.rope[RN]; if (e) e.px -= v; };
   function stepToy(t, dt) {
-    const P = { x: ptr.x, y: ptr.y };
-    if (!feather.wand) { feather.wand = { x: P.x + 70, y: P.y - 180 }; feather.rope = Array.from({ length: RN + 1 }, (_, i) => { const x = lerp(feather.wand.x, P.x, i / RN), y = lerp(feather.wand.y, P.y, i / RN); return { x, y, px: x, py: y }; }); }
-    const W = feather.wand, k = Math.min(1, dt * 4);
-    W.x = lerp(W.x, P.x + 70, k); W.y = lerp(W.y, P.y - 180, k);
-    const L = 30, g = 1500, ax = clamp(ptr.ax, -40000, 40000) * (t - ptr.t < 0.05 ? 1 : 0);
-    feather.w += (-(g / L) * Math.sin(feather.th) - (ax / L) * 0.02 * Math.cos(feather.th) - 4 * feather.w) * dt;
-    feather.th = clamp(feather.th + feather.w * dt, -1.3, 1.3);
-    const rp = feather.rope;
-    for (let i = 1; i < RN; i++) { const p = rp[i], vx = (p.x - p.px) * 0.97, vy = (p.y - p.py) * 0.97; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + 900 * dt * dt; }
-    rp[0].x = W.x; rp[0].y = W.y; rp[RN].x = P.x; rp[RN].y = P.y;
-    for (let it = 0; it < 8; it++) for (let i = 0; i < RN; i++) {
-      const a = rp[i], b = rp[i + 1], ddx = b.x - a.x, ddy = b.y - a.y, dd = Math.hypot(ddx, ddy) || 1, diff = (dd - RL) / dd * 0.5;
-      if (i > 0) { a.x += ddx * diff; a.y += ddy * diff; }
-      if (i + 1 < RN) { b.x -= ddx * diff; b.y -= ddy * diff; }
+    const P = { x: ptr.x, y: ptr.y }, rp = feather.rope;
+    if (!rp.length) for (let i = 0; i <= RN; i++) rp.push({ x: P.x, y: P.y + i * RL, px: P.x, py: P.y + i * RL });
+    const h = Math.min(dt, 1 / 30);
+    for (let i = 1; i <= RN; i++) {
+      const q = rp[i], vx = (q.x - q.px) * 0.985, vy = (q.y - q.py) * 0.985;
+      q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + (i === RN ? 2600 : 1400) * h * h;   // the toy is heavier than the string
     }
+    rp[0].x = P.x; rp[0].y = P.y; rp[0].px = P.x; rp[0].py = P.y;
+    for (let it = 0; it < 4; it++) for (let i = 0; i < RN; i++) {
+      const a = rp[i], c = rp[i + 1], dx = c.x - a.x, dy = c.y - a.y, dd = Math.hypot(dx, dy) || 1;
+      if (dd < RL * 0.6) continue;                                  // a string goes slack, it never pushes
+      const diff = (dd - RL) / dd * STIFF;                          // soft: it gives, then pulls back
+      if (i > 0) { a.x += dx * diff * 0.5; a.y += dy * diff * 0.5; c.x -= dx * diff * 0.5; c.y -= dy * diff * 0.5; }
+      else { c.x -= dx * diff; c.y -= dy * diff; }
+    }
+    const e = rp[RN], f = rp[RN - 1];
+    feather.th = Math.atan2(e.x - f.x, e.y - f.y);
     feather.jingle = Math.max(0, feather.jingle - dt * 3);
-    feather.ox = Math.sin(feather.th) * 26; feather.oy = Math.cos(feather.th) * 26;
-    toyAt = { x: P.x + feather.ox, y: P.y + feather.oy };
+    toyAt = { x: e.x + Math.sin(feather.th) * 15, y: e.y + Math.cos(feather.th) * 15 };
+    feather.ox = toyAt.x - P.x; feather.oy = toyAt.y - P.y;
   }
   let overField = false, overCtl = null;
   ctx.on(window, 'pointerover', e => {
     const t = e.target; if (!t.closest) return;
     overField = !!t.closest('input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable]');
     const c = t.closest('a,button,[role="button"],summary,label');
-    if (c && c !== overCtl) { feather.jingle = 1; feather.w += (Math.random() < 0.5 ? -1 : 1) * 5; }
+    if (c && c !== overCtl) { feather.jingle = 1; kickToy((Math.random() < 0.5 ? -1 : 1) * 3); }
     overCtl = c;
   }, { passive: true });
   function renderToy(t) {
-    if (!ptr.in || !ptr.mouse || overField || !toyOn()) return;
-    const P = { x: Math.round(ptr.x), y: Math.round(ptr.y) }, rp = feather.rope;
-    sx.fillStyle = `rgb(${INK})`;
-    for (let i = RN - 1; i >= 0; i--) {
+    if (!ptr.in || !ptr.mouse || overField || !toyOn() || !feather.rope.length) return;
+    const rp = feather.rope, e = rp[RN];
+    sx.fillStyle = `rgb(${INK})`; sx.globalAlpha = 0.8;
+    for (let i = 0; i < RN; i++) {
       const a = rp[i], b = rp[i + 1], n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 2));
-      sx.globalAlpha = Math.pow(i / RN, 1.6) * 0.75;
       for (let j = 0; j < n; j++) sx.fillRect(Math.round(lerp(a.x, b.x, j / n)) - 1, Math.round(lerp(a.y, b.y, j / n)) - 1, 2, 2);
     }
     sx.globalAlpha = 1;
-    sx.save(); sx.translate(P.x, P.y + 4); sx.rotate(-feather.th + Math.sin(t * 40) * 0.12 * feather.jingle);
+    const X = Math.round(e.x), Y = Math.round(e.y);
+    sx.save(); sx.translate(X, Y + 2); sx.rotate(-feather.th + Math.sin(t * 40) * 0.12 * feather.jingle);
     const pf = paperize(FS, { id: 'feather', ax: 3, cell: 3, tilt: 10, depth: 0.7 });
     if (pf) drawPaper(sx, pf, 0, 30, 3);
     else { sx.globalAlpha = 0.12; sx.drawImage(FS.sil, -3.5 * 3 + 3, 6, 21, 30); sx.globalAlpha = 1; sx.drawImage(FS.cv, -3.5 * 3, 0, 21, 30); }
     sx.restore();
     const bs = 2 + feather.jingle * 0.8, pb = paperize(BS, { id: 'bead', ax: 2, cell: 3, extrude: 2, depth: 1, tilt: 18 });
-    if (pb) drawPaper(sx, pb, P.x, P.y + 2.5 * bs, bs); else sx.drawImage(BS.cv, P.x - 2.5 * bs, P.y - 2.5 * bs, 5 * bs, 5 * bs);
+    if (pb) drawPaper(sx, pb, X, Y + 2.5 * bs, bs); else sx.drawImage(BS.cv, X - 2.5 * bs, Y - 2.5 * bs, 5 * bs, 5 * bs);
   }
+
+  /* the cat's ways, told once a visit when the world opens, gone after five seconds */
+  { let shown = false; try { shown = sessionStorage.getItem('pp-hints') === '1'; } catch {}
+    if (!shown && !doc.querySelector('[data-pp-asset]')) {
+      const tips = ctx.fine()
+        ? [['Double-click', 'the paper to toss the cat a treat'], ...(toyOn() ? [['Flick', 'the feather and it pounces']] : []), ['Stroke', 'the cat and it purrs'], ['Click', 'the cat and it answers'], ['Shake', 'the box if it hides in it']]
+        : [['Tap', 'the paper and the cat comes running'], ['Double-tap', 'to toss it a treat'], ['Tap', 'the cat and it answers']];
+      const ul = doc.createElement('ul'); ul.className = 'pp-hints'; ul.setAttribute('role', 'note'); ul.setAttribute('aria-label', 'Playing with the cat');
+      tips.forEach(([k, v]) => { const li = doc.createElement('li'), b = doc.createElement('b'); b.textContent = k; li.append(b, ' ' + v); ul.append(li); });
+      let t1 = 0, t2 = 0, t3 = 0;
+      t1 = setTimeout(() => { doc.body.append(ul); try { sessionStorage.setItem('pp-hints', '1'); } catch {}
+        requestAnimationFrame(() => ul.classList.add('on'));
+        t2 = setTimeout(() => { ul.classList.remove('on'); t3 = setTimeout(() => ul.remove(), 600); }, 5000); }, 1200);
+      ctx.cleanup(() => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); ul.remove(); });
+    } }
 
   /* touch: the cat runs to a tap. Keyboard: it walks over to the focus */
   ctx.on(window, 'pointerdown', e => {
     if (catHit(e.clientX, e.clientY) && !(e.target.closest && e.target.closest('a,button,input,textarea,select,label,summary,[contenteditable]'))) { boop(); return; }
     if (e.pointerType !== 'mouse') { if (box.cat) return; target = { x: e.clientX, y: e.clientY + 40 }; targetUntil = now() + 4; if (cat.st === 'sleep') set('stretch'); else if (cat.st !== 'run') set('alert'); return; }
-    feather.w += (ptr.vx >= 0 ? 1 : -1) * 6; feather.jingle = 1;
+    kickToy((ptr.vx >= 0 ? 1 : -1) * 5); feather.jingle = 1;
     if (!box.cat && (cat.st === 'sit' || cat.st === 'bat') && Math.hypot(toyAt.x - cat.x, toyAt.y - cat.y) < 170) set('crouch');
   }, { passive: true });
   ctx.on(window, 'dblclick', e => {

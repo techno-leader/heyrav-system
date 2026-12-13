@@ -504,7 +504,8 @@ const KolamArt = (() => {
         if (i % 2 === 1 && i < n - 1) { const b = [x0 + ux * (i + 1) * step, y0 + uy * (i + 1) * step], lf = step * 1.5;
           [1, -1].forEach(sd => { const tip = [b[0] + (nx * sd * .92 + ux * .38) * lf, b[1] + (ny * sd * .92 + uy * .38) * lf], m = [(b[0] + tip[0]) / 2, (b[1] + tip[1]) / 2], px = -(tip[1] - b[1]) * .2, py = (tip[0] - b[0]) * .2;
             p.stroke(`M${q2(b)}Q${q2([m[0] + px, m[1] + py], tip)}Q${q2([m[0] - px, m[1] - py], b)}Z`, lw, col); p.dot(m[0], m[1], lw * .7, col); }); } }
-      const e = [x1, y1], tip = [x1 + ux * step * 2.2, y1 + uy * step * 2.2]; motif.ribbon(p, [e, [e[0] + ux * step * .6 + nx * step * .6, e[1] + uy * step * .6 + ny * step * .6], [tip[0] - ux * step * .6 + nx * step * .2, tip[1] - uy * step * .6 + ny * step * .2], tip], step * .38, col, lw);
+      // the end leaf is mirrored, not turned: a vine running left keeps its bowl underneath
+      const e = [x1, y1], tip = [x1 + ux * step * 2.2, y1 + uy * step * 2.2], fx = ux < 0 ? -nx : nx, fy = ux < 0 ? -ny : ny; motif.ribbon(p, [e, [e[0] + ux * step * .6 + fx * step * .6, e[1] + uy * step * .6 + fy * step * .6], [tip[0] - ux * step * .6 + fx * step * .2, tip[1] - uy * step * .6 + fy * step * .2], tip], step * .38, col, lw);
     },
     /* a coil of t turns, radius r */
     coil(p, x, y, r, turns, a0, col, lw) { const sp = []; for (let t = 0; t < turns * TAU; t += .2) { const rr = r * (1 - t / ((turns + .2) * TAU)); sp.push([x + Math.cos(t + a0) * rr, y + Math.sin(t + a0) * rr]); } p.stroke(poly(sp, false), lw, col); },

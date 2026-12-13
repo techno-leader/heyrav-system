@@ -110,8 +110,10 @@ window.heyravWorlds && heyravWorlds.define('kolam', ctx => {
   /* ---------- sound: the veena bed and the koel, only while sound is on ---------- */
   let AC = null, bed = null, koelT = 0;
   const soundOn = () => window.HRSoundUI && HRSoundUI.on();
+  let starting = false;
   async function startBed() {
-    if (bed || !soundOn()) return;
+    if (bed || starting || !soundOn()) return;
+    starting = true;
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') await AC.resume();
       const get = async u => { const r = await fetch(ctx.here + '../assets/audio/' + u); return AC.decodeAudioData(await r.arrayBuffer()); };
@@ -122,11 +124,14 @@ window.heyravWorlds && heyravWorlds.define('kolam', ctx => {
       bed = { src, out };
       const koel = () => { if (!bed) return; const s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = .5; s.buffer = k; s.connect(g); g.connect(out); s.start(); koelT = setTimeout(koel, 60000 + Math.random() * 60000); };
       koelT = setTimeout(koel, 20000 + Math.random() * 20000);
-    } catch (e) {}
+    } catch (e) {} finally { starting = false; }
   }
   function stopBed() { clearTimeout(koelT); if (!bed) return; const b = bed; bed = null; try { b.out.gain.cancelScheduledValues(AC.currentTime); b.out.gain.setTargetAtTime(0, AC.currentTime, .4); setTimeout(() => { try { b.src.stop(); } catch (e) {} }, 1600); } catch (e) {} }
   const check = () => setTimeout(() => soundOn() ? startBed() : stopBed(), 60);
   ctx.on(doc, 'pointerdown', check, { capture: true }); ctx.on(window, 'storage', check);
+  // the tanpura starts as the world arrives (the click that switched to it lets the page play);
+  // a page that opens in Kolam waits for the sound switch to load, then for the first click
+  { let tries = 0, gone = false, t = 0; const arrive = () => { if (gone) return; if (window.HRSoundUI) check(); else if (++tries < 40) t = setTimeout(arrive, 150); }; arrive(); ctx.cleanup(() => { gone = true; clearTimeout(t); }); }
   ctx.cleanup(stopBed);
 
   /* ---------- answers: a small kolam closes beside a success; dots for a small choice ---------- */

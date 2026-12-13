@@ -8,8 +8,6 @@
 [data-world="paper"] .btn-primary:active{box-shadow:var(--btn-lift-press);transform:translateY(var(--press-y));}
 
 /* the feather on a string replaces the pointer on a mouse; fields keep a caret */
-html.pp-toy[data-world="paper"],html.pp-toy[data-world="paper"] *{cursor:none!important;}   /* forced: the toy draws its own pointer, so no component may show one */
-html.pp-toy[data-world="paper"] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable]){cursor:auto!important;}   /* forced: except where you type */
 
 /* plants and the box stand on the page's lines, in document coordinates */
 .pp-garden{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;}
@@ -29,3 +27,10 @@ html.pp-toy[data-world="paper"] :is(input:not([type=range]):not([type=checkbox])
 .pp-specimen figcaption{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;gap:8px;font-family:var(--label-font);font-size:calc(var(--t-label) * var(--label-scale));letter-spacing:calc(.06em * var(--label-track));text-transform:var(--label-case);color:var(--ink-3);}
 .pp-cat-sheet{margin-top:12px;padding:16px;border:var(--bw) var(--bs) var(--line);border-radius:var(--r-md);background:var(--panel);background-image:var(--tex);}
 .pp-cat-sheet canvas{display:block;image-rendering:pixelated;}
+
+/* the cat's ways, told once when the world opens; they fade on their own */
+.pp-hints{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:var(--z-toast);margin:0;padding:12px 16px;list-style:none;display:grid;gap:6px;max-width:min(320px,calc(100vw - 32px));background:var(--surface);color:var(--ink-body,var(--ink));border:var(--bw) var(--bs) var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-pop);font:400 13px/1.4 var(--sans);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .45s ease,transform .45s ease;}
+.pp-hints.on{opacity:1;transform:none;}
+.pp-hints b{font-weight:600;color:var(--ink);}
+@media (prefers-reduced-motion:reduce){.pp-hints{transform:none;}}
+@media print{.pp-hints{display:none;}}
