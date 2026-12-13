@@ -11,8 +11,8 @@ html.w-switching *,html.w-switching *::before,html.w-switching *::after{transiti
 html.w-switching{background-color:Canvas;}
 /* a page that draws the switch itself (heyravWorlds.reveal) shapes the new world with --w-clip;
    the old world holds still underneath until the drawing is done */
-html.w-switching.w-fx::view-transition-new(root){animation:none;clip-path:var(--w-clip,circle(0 at 50% 50%));}
-html.w-switching.w-fx::view-transition-old(root){animation:w-hold var(--w-fx-d,1200ms) linear both;}
+html.w-switching.w-fx::view-transition-new(root){animation:none;clip-path:var(--w-clip,circle(0 at 50% 50%));transform:var(--w-new-t,none);}
+html.w-switching.w-fx::view-transition-old(root){animation:w-hold var(--w-fx-d,1200ms) linear both;transform:var(--w-old-t,none);}   /* --w-*-t: the page may jolt either world */
 @keyframes w-hold{from{opacity:1;}to{opacity:1;}}
 @keyframes w-reveal{from{clip-path:circle(0 at var(--wx,50%) var(--wy,50%));}to{clip-path:circle(var(--wr,150vmax) at var(--wx,50%) var(--wy,50%));}}
 
