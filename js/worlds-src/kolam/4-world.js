@@ -3,7 +3,7 @@
    Every page opens on its own kolam, made from the page's address and today's
    date, so each page has one and it changes every morning. It draws itself the
    first time a page is visited each day - dots first, then one line round them -
-   and is still after that. Stay on a page and ants find it: a scout first, then
+   and is still after that. Stay on a page a little while and ants find it: a scout first, then
    a line of others along its trail, eating the flour and carrying crumbs home;
    scroll away and they leave. Dividers are a chain of flour, a success closes a
    small kolam beside what earned it, the home page has a folded paper flower at
@@ -17,13 +17,17 @@ window.heyravWorlds && heyravWorlds.define('kolam', ctx => {
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
   const page = location.pathname.replace(/index\.html$/, '').replace(/\/+$/, '/') || '/';
 
-  /* ---------- the chain of flour for dividers ---------- */
-  function chain() {
+  /* ---------- the chain of flour for dividers ----------
+     a sikku chain: two strands crossing between every pair of dots, never only touching.
+     --kl-chain is in the page's ink; --kl-chain-w is white flour, for turmeric and red grounds */
+  function chainOf(col) {
     const p = A.pen(), W = 64, H = 16;
-    A.band(p, 1, 4, 2, 11, (x, y) => [x / 8 * W, 1.5 + y / 2 * (H - 3)], { density: .5, rings: false, color: ink(), lw: 1.1, dotR: .9, per: 8 });
-    ctx.root.style.setProperty('--kl-chain', `url("data:image/svg+xml,${encodeURIComponent(p.svg(W, H))}")`);
+    // the tile repeats: the line that runs off one edge comes back in at the other
+    [-1, 0, 1].forEach(sh => A.band(p, 1, 4, 4, 11, (x, y) => [(x / 8 + sh) * W, 1.5 + y / 2 * (H - 3)], { density: 0, rings: false, color: col, lw: 1.15, dotR: .95, per: 10, dots: sh === 0 }));
+    return `url("data:image/svg+xml,${encodeURIComponent(p.svg(W, H, { flour: .45 }))}")`;
   }
-  chain(); ctx.cleanup(() => ctx.root.style.removeProperty('--kl-chain'));
+  function chain() { ctx.root.style.setProperty('--kl-chain', chainOf(ink())); ctx.root.style.setProperty('--kl-chain-w', chainOf(A.INKS.flour)); }
+  chain(); ctx.cleanup(() => { ctx.root.style.removeProperty('--kl-chain'); ctx.root.style.removeProperty('--kl-chain-w'); });
 
   /* ---------- the kolam at the door ---------- */
   const head = doc.querySelector('.d-head') || doc.querySelector('.d-hero');
@@ -38,7 +42,7 @@ window.heyravWorlds && heyravWorlds.define('kolam', ctx => {
     const sp = A.specOf(A.daySeed(page, new Date())), G = A.gen(sp), p = A.pen();
     const m = A.piece(p, G, size / 2, size / 2, size * .92, { tips: sp.tips, color: 'currentColor', food: true });
     food = p.food; eaten = new Float32Array(food.length);
-    door.innerHTML = `<svg viewBox="0 0 ${size} ${size}" style="color:${ink()}">${p.svg(size, size, { inner: true })}</svg>`;
+    door.innerHTML = `<svg viewBox="0 0 ${size} ${size}" style="color:${ink()}">${p.svg(size, size, { inner: true, flour: 1.2 })}</svg>`;
     const svg = door.querySelector('svg');
     lines = [...svg.querySelectorAll('path')]; dots = [...svg.querySelectorAll('circle')];
     if (!animate || ctx.reduce()) return;
@@ -55,7 +59,7 @@ window.heyravWorlds && heyravWorlds.define('kolam', ctx => {
   ctx.onTheme(() => { if (door) door.querySelector('svg').style.color = ink(); chain(); });
 
   /* ---------- ants, if you stay ---------- */
-  const STAY = 45; // seconds on a page, with its kolam in view, before the scout comes
+  const STAY = 18; // seconds on a page, with its kolam in view, before the scout comes
   let seen = 0, visible = false, colony = null, cv = null, away = false;
   if (door && window.Ants) {
     const io = new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; if (!visible && colony) { colony.dismiss(); away = true; } }), { threshold: .3 });

@@ -200,16 +200,22 @@ const Kolam = (() => {
      cubic Bezier with handles along those tangents.
      style.round  handle length (0.35 tight .. 0.62 very round)
      style.tips   'round' | 'petal' (corners and ends become pointed petals, as women draw them)
-     style.reach  how far a petal tip reaches beyond its dot (1 = cell corner) */
+     style.reach  how far a petal tip reaches beyond its dot (1 = cell corner)
+     style.gap    where the line turns back between two dots, how far each pass keeps from the
+                  mirror (0 = the two passes kiss at one point; a hand never lets them touch) */
   function geom(loop, k, style = {}) {
     const P = loop.pts, D = loop.dirs, n = P.length, sh = loop.shift;
-    const hr = style.round ?? .5, tips = style.tips || 'round', reach = style.reach ?? 1.35, endReach = style.endReach ?? 1.9;
+    const hr = style.round ?? .5, tips = style.tips || 'round', reach = style.reach ?? 1.35, endReach = style.endReach ?? 1.9, gap = style.gap ?? .3;
+    const inS = k && (k._in || (k._in = new Set(k.internal.map(q => k.key(q[0], q[1])))));
     const N = [];
     for (let i = 0; i < n; i++) {
       const [ix, iy, ox, oy] = D[i];
       let tx = ix + ox, ty = iy + oy; const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
       const bounce = !(ix === ox && iy === oy);
-      N.push({ x: P[i][0], y: P[i][1], tx, ty, bounce, cell: null });
+      let x = P[i][0], y = P[i][1];
+      // a turn between two dots: both passes of the line meet this point, so each keeps to its own side
+      if (bounce && gap && inS && inS.has(k.key(x, y))) { if (ox === -ix) x -= ix * gap; else y -= iy * gap; }
+      N.push({ x, y, tx, ty, bounce, cell: null });
     }
     // cell of the segment from i to i+1 (the dot it curls around)
     const cellOf = (a, b) => [Math.floor((a.x + b.x) / 2 / 2) * 2 + 1, Math.floor((a.y + b.y) / 2 / 2) * 2 + 1];
@@ -360,18 +366,33 @@ const KolamArt = (() => {
         }
         ctx.restore();
       },
-      /* an SVG document (or just the marks, with o.inner) */
+      /* an SVG document (or just the marks, with o.inner); o.flour: the line as rice flour,
+         its edge broken and grainy (o.flour = grain size in px, true = 1) */
       svg(W, H, o = {}) {
         const map = c => (o.remap && o.remap[c]) || c, wt = o.weight || 1;
         const body = ops.map(op => op.t === 's' ? `<path d="${op.d}" fill="none" stroke="${map(op.col)}" stroke-width="${f1(op.w * wt)}" stroke-linecap="${op.cap}" stroke-linejoin="${op.join}"${op.alpha < 1 ? ` stroke-opacity="${op.alpha}"` : ''}/>`
           : op.t === 'f' ? `<path d="${op.d}" fill="${map(op.col)}"/>`
           : op.t === 'c' ? `<circle cx="${f1(op.x)}" cy="${f1(op.y)}" r="${f1(op.r * wt)}" fill="${map(op.col)}"/>`
           : `<rect x="${f1(op.x - op.w / 2)}" y="${f1(op.y - op.h / 2)}" width="${f1(op.w)}" height="${f1(op.h)}" fill="${map(op.col)}" transform="rotate(${f1(op.rot * 180 / Math.PI)} ${f1(op.x)} ${f1(op.y)})"/>`).join('');
-        if (o.inner) return body;
-        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${o.bg ? `<rect width="${W}" height="${H}" fill="${o.bg}"/>` : ''}${body}</svg>`;
+        const marks = o.flour ? flourDef(o.flour) + `<g filter="url(#${flourId})">${body}</g>` : body;
+        if (o.inner) return marks;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${o.bg ? `<rect width="${W}" height="${H}" fill="${o.bg}"/>` : ''}${marks}</svg>`;
       },
     };
     return P;
+  }
+
+  /* flour: the edge shaken by fine noise, then pitted where the grains are thin. In user units,
+     so a kolam drawn large keeps fine grain. One id per call: SVGs on a page share an id space. */
+  let flourN = 0, flourId = '';
+  function flourDef(g) {
+    const s = g === true ? 1 : +g || 1; flourId = 'klf' + (++flourN) + (Math.random() * 1e6 | 0).toString(36);
+    return `<defs><filter id="${flourId}" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">`
+      + `<feTurbulence type="fractalNoise" baseFrequency="${f1(.55 / s * 100) / 100}" numOctaves="2" seed="${flourN % 97}" result="n"/>`
+      + `<feDisplacementMap in="SourceGraphic" in2="n" scale="${f1(2.2 * s)}" xChannelSelector="R" yChannelSelector="G" result="d"/>`
+      + `<feTurbulence type="fractalNoise" baseFrequency="${f1(1.4 / s * 100) / 100}" numOctaves="1" seed="${(flourN * 7) % 97}" result="g"/>`
+      + `<feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.15" result="m"/>`
+      + `<feComposite in="d" in2="m" operator="in"/></filter></defs>`;
   }
 
   /* ---------- generation ---------- */
