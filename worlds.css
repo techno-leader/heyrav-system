@@ -567,7 +567,7 @@ html.w-switching.w-fx::view-transition-old(root){animation:w-hold var(--w-fx-d,1
 .pp-cat-sheet{margin-top:12px;padding:16px;border:var(--bw) var(--bs) var(--line);border-radius:var(--r-md);background:var(--panel);background-image:var(--tex);}
 .pp-cat-sheet canvas{display:block;image-rendering:pixelated;}
 
-/* the cat's ways, told once when the world opens, beside the pointer; they fade on their own */
+/* the treat, told once when the world opens, beside the pointer; it fades on its own */
 .pp-hints{position:fixed;left:0;top:0;z-index:var(--z-toast);margin:0;padding:12px 16px;list-style:none;display:grid;gap:6px;width:max-content;max-width:min(300px,calc(100vw - 32px));background:var(--surface);color:var(--ink-body,var(--ink));border:var(--bw) var(--bs) var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-pop);font:400 13px/1.4 var(--sans);pointer-events:none;opacity:0;transform:translate3d(var(--x,16px),var(--y,16px),0);transition:opacity .45s ease;will-change:transform;}
 .pp-hints.on{opacity:1;}
 .pp-hints b{font-weight:600;color:var(--ink);}

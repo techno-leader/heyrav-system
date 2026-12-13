@@ -235,6 +235,7 @@ ${CLARITY}
 <script src="${R}js/docs.js?v=${V('js/docs.js')}" defer></script>
 <script src="${R}js/worlds-data.js?v=${V('js/worlds-data.js')}" defer></script>
 <script src="${R}js/worlds.js?v=${V('js/worlds.js')}" defer></script>
+<script src="${R}js/r-fx.js?v=${V('js/r-fx.js')}" defer></script>
 <script src="${R}js/scroll-nav.js?v=${V('js/scroll-nav.js')}" defer></script>
 <script src="${R}js/doc-nav.js?v=${V('js/doc-nav.js')}" defer></script>
 ${(p.js || '').split(/\s+/).filter(Boolean).map(n => `<script src="${R}js/${n}.js?v=${V(`js/${n}.js`)}" defer></script>\n`).join('')}<script src="${R}js/sound-ui.js?v=${V('js/sound-ui.js')}" data-v-sound="${V('js/sound.js')}" data-v-packs="${V('js/sound-packs.js')}" defer></script>

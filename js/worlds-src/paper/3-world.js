@@ -674,13 +674,12 @@ window.heyravWorlds && heyravWorlds.define('paper', ctx => {
     if (pb) drawPaper(sx, pb, X, Y + 2.5 * bs, bs); else sx.drawImage(BS.cv, X - 2.5 * bs, Y - 2.5 * bs, 5 * bs, 5 * bs);
   }
 
-  /* the cat's ways, told once a visit when the world opens, beside the pointer, gone after five seconds */
+  /* the treat, told once a visit when the world opens, beside the pointer, gone after five seconds */
   { let shown = false; try { shown = sessionStorage.getItem('pp-hints') === '1'; } catch {}
     if (!shown && !doc.querySelector('[data-pp-asset]')) {
-      const tips = ctx.fine()
-        ? [['Double-click', 'the paper to toss the cat a treat'], ...(toyOn() ? [['Flick', 'the feather and it pounces']] : []), ['Stroke', 'the cat and it purrs'], ['Click', 'the cat and it answers'], ['Shake', 'the box if it hides in it']]
-        : [['Tap', 'the paper and the cat comes running'], ['Double-tap', 'to toss it a treat'], ['Tap', 'the cat and it answers']];
-      const ul = doc.createElement('ul'); ul.className = 'pp-hints'; ul.setAttribute('role', 'note'); ul.setAttribute('aria-label', 'Playing with the cat');
+      // one line: the treat. The rest of the cat is there to be found
+      const tips = [[ctx.fine() ? 'Double-click' : 'Double-tap', 'to give the cat a treat']];
+      const ul = doc.createElement('ul'); ul.className = 'pp-hints'; ul.setAttribute('role', 'note'); ul.setAttribute('aria-label', 'The cat');
       tips.forEach(([k, v]) => { const li = doc.createElement('li'), b = doc.createElement('b'); b.textContent = k; li.append(b, ' ' + v); ul.append(li); });
       // beside the pointer, to its right and clear of the hanging toy; it follows while shown
       // and turns to its left near the right edge, or above it where neither side has room. With no pointer yet, mid-screen.
