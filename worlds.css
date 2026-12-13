@@ -6,6 +6,14 @@
 html.w-switching::view-transition-new(root){animation:w-reveal var(--w-reveal-d,720ms) var(--w-reveal-ease,cubic-bezier(.65,0,.15,1)) both;}
 /* the reveal is the only motion: components arrive settled, not mid-transition */
 html.w-switching *,html.w-switching *::before,html.w-switching *::after{transition:none!important;}   /* forced: a world swap must land in one frame, over every component's own transition */
+/* while it switches the page gets the ground it shows at rest (the browser's own canvas colour, which
+   a transparent page lets through), so the old world never shows through the new one's clear parts */
+html.w-switching{background-color:Canvas;}
+/* a page that draws the switch itself (heyravWorlds.reveal) shapes the new world with --w-clip;
+   the old world holds still underneath until the drawing is done */
+html.w-switching.w-fx::view-transition-new(root){animation:none;clip-path:var(--w-clip,circle(0 at 50% 50%));}
+html.w-switching.w-fx::view-transition-old(root){animation:w-hold var(--w-fx-d,1200ms) linear both;}
+@keyframes w-hold{from{opacity:1;}to{opacity:1;}}
 @keyframes w-reveal{from{clip-path:circle(0 at var(--wx,50%) var(--wy,50%));}to{clip-path:circle(var(--wr,150vmax) at var(--wx,50%) var(--wy,50%));}}
 
 /* ---- scene layers a world module adds: behind everything unless in front,

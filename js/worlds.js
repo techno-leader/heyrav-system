@@ -149,7 +149,7 @@
     if (lookId && EXTRA[lookId] && EXTRA[lookId].world !== id) { try { EXTRA[lookId].off(); } catch {} lookId = null; } // a world picked by hand ends a laid-over look
     if (!BY[id] || id === current()) return;
     await Promise.all([warm(BY[id]), moduleOf(BY[id]), skinOf(id)]);
-    const done = () => root.classList.remove('w-switching');
+    const me = ++swaps, done = () => { if (me === swaps) root.classList.remove('w-switching', 'w-fx'); }; // only the latest switch may end the switching
     if (!document.startViewTransition || reduce.matches) {
       root.classList.add('w-switching'); apply(id);
       requestAnimationFrame(() => requestAnimationFrame(done));
@@ -159,14 +159,19 @@
     const r = from && from.getBoundingClientRect ? from.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
     const x = r.left + r.width / 2, y = r.top + r.height / 2;
     root.style.setProperty('--wx', x + 'px'); root.style.setProperty('--wy', y + 'px');
-    root.style.setProperty('--wr', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 'px');
+    const wr = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.style.setProperty('--wr', wr + 'px');
     root.classList.add('w-switching');
-    const t = document.startViewTransition(() => apply(id));
+    const was = current(), t = document.startViewTransition(() => apply(id));
+    /* a page may draw the switch itself (heyravWorlds.reveal): it shapes the new world's
+       clip (--w-clip) and draws over the change; if it passes, the circle stays */
+    if (revealFx) { let took = false; try { took = revealFx({ t, x, y, r: wr, to: id, from: was }) === true; } catch (e) { console.error(e); } if (took) root.classList.add('w-fx'); }
     /* a quick second press skips this transition: that is expected, not an error */
     t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {});
     t.finished.catch(() => {}).finally(done); setTimeout(done, 2500);
     return t.updateCallbackDone.catch(() => {}); // resolves once the new world is applied
   }
+  let revealFx = null, swaps = 0;
   /* a success worth celebrating: each world answers in its own way */
   const celebrate = (el, kind) => { try { live && live.api && live.api.celebrate && live.api.celebrate(el, kind); } catch {} };
 
@@ -266,7 +271,7 @@
   /* a world picked by hand may be the one that was coming next: draw again */
   addEventListener('worldchange', () => { if (next === currentLook()) prepare(false); });
 
-  window.heyravWorlds = { set, random, back, look, addLook: l => { EXTRA[l.id] = l; }, skin: (id, load) => { SKINS[id] = { load }; if (current() === id) skinOf(id); }, first: id => { firstLook = id; if (!rolling) prepare(false); }, home: id => { homeLook = id; }, current, currentLook, peek: () => next, say, celebrate, define, list: () => LIST.map(w => w.id), get: id => BY[id || current()] };
+  window.heyravWorlds = { set, random, back, look, addLook: l => { EXTRA[l.id] = l; }, skin: (id, load) => { SKINS[id] = { load }; if (current() === id) skinOf(id); }, first: id => { firstLook = id; if (!rolling) prepare(false); }, home: id => { homeLook = id; }, reveal: fn => { revealFx = fn; }, current, currentLook, peek: () => next, say, celebrate, define, list: () => LIST.map(w => w.id), get: id => BY[id || current()] };
 
   const start = BY[current()] ? current() : 'studio';
   if (start !== current()) delete root.dataset.world;
