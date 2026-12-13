@@ -8,7 +8,7 @@
 
    HRSound.play(defOrUrl, { volume, detune, pan, jitter, key }) -> Promise
    HRSound.volume(v?)   master volume 0..1, kept per device ('hr-sound-vol')
-   HRSound.enabled(on?) the visitor's sound setting ('hr-sound'), off by default
+   HRSound.enabled(on?) the visitor's sound setting ('hr-sound'), off by default unless <html data-snd-default="on">
    HRSound.unlock()     call from the first click or key press
 
    Nothing plays while the tab is hidden, and one key cannot fire twice inside
@@ -164,8 +164,9 @@
       return vol;
     },
     enabled(on) {
-      if (on == null) return LS('hr-sound') === '1';
-      try { on ? localStorage.setItem('hr-sound', '1') : localStorage.removeItem('hr-sound'); } catch (e) {}
+      const byDefault = document.documentElement.dataset.sndDefault === 'on', v = LS('hr-sound');
+      if (on == null) return v === '1' || (v !== '0' && byDefault);
+      try { on ? localStorage.setItem('hr-sound', '1') : byDefault ? localStorage.setItem('hr-sound', '0') : localStorage.removeItem('hr-sound'); } catch (e) {}
       return !!on;
     },
     unlock() { context(); },

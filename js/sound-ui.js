@@ -1,7 +1,9 @@
 /* sound-ui.js - interface sound for the whole system, in each world's voice.
 
    One speaker switch ([data-snd-toggle]) turns it on for the site, per device
-   ('hr-sound', off by default). While it is off this file loads nothing more.
+   ('hr-sound': '1' on, '0' off). With no choice made it is off, unless the host
+   page says sound starts on (<html data-snd-default="on">). While it is off this
+   file loads nothing more.
    While it is on, the player (sound.js) and the patches (sound-packs.js) load
    once, and every component is heard through the events it already makes:
    clicks, changes, dialogs opening, toasts arriving. Components carry no
@@ -83,7 +85,7 @@
       else return HRSound.play(sfx(pack, n), { volume: uiGain(n) * w * (o.volume || 1), key: o.key || 'cue:' + id, gap: o.gap }).catch(() => {});
     });
   }
-  const on = () => LS('hr-sound') === '1';
+  const on = () => { const v = LS('hr-sound'); return v === '1' || (v !== '0' && root.dataset.sndDefault === 'on'); };
   const cue = (id, o) => on() ? play(id, o) : Promise.resolve();
 
   /* ---- the speaker switch ---- */
@@ -94,7 +96,7 @@
   });
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-snd-toggle]'); if (!b) return;
-    if (on()) { play('toggle-off', { force: true }); LS('hr-sound', null); }
+    if (on()) { play('toggle-off', { force: true }); LS('hr-sound', root.dataset.sndDefault === 'on' ? '0' : null); }   // off stays off where on is the default
     else { LS('hr-sound', '1'); load().then(() => { HRSound.unlock(); play('toggle-on'); }); }
     paint();
   });
