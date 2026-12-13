@@ -972,8 +972,6 @@ html[data-world="aurora"]{background-color:var(--paper);}
 [data-world="sunken"] :is(.d-head h1,.d-hero h1,.h1){font-weight:400;letter-spacing:-.01em;}
 [data-world="sunken"] :is(.d-head h1,.d-hero h1,.h1,.h2,.sec-head h2,.d-doc h2) em{font-style:italic;color:var(--accent);}
 [data-world="sunken"] .d-doc > h2,[data-world="sunken"] .d-doc section > h2{font-size:calc(var(--t-h3,26px) * 1.18);}
-/* each section is marked with the depth it sits at */
-[data-world="sunken"] [data-sk-m]::before{content:attr(data-sk-m);display:block;margin-bottom:8px;font:500 10.5px/1 var(--label-font);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);}
 [data-world="sunken"] .d-head{border-bottom:0;padding-bottom:34px;position:relative;}
 /* the divider under a page title is a strip of sea floor contours (drawn by the Contour engine) */
 [data-world="sunken"] .d-head::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:30px;pointer-events:none;background:var(--ink-3);opacity:.6;

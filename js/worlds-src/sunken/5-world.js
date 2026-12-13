@@ -8,7 +8,7 @@
      planes, kelp at the top, and creatures at the depth they really live -
      a bait ball, a turtle and a manta, lanternfish, jellyfish, squid, a
      siphonophore, anglerfish, and on the floor tripod fish and a sea pig.
-   - Every section heading is marked with the depth it sits at; titles and
+   - Titles and
      ledes surface a word at a time; a depth gauge sits in the corner with an
      sound of the sea (on by default in the docs; a host page can start it silent with data-w-sound="off").
    - Focus, selection and success use mother-of-pearl colour from the Nacre
@@ -131,17 +131,7 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
   ctx.onTheme(flip);
   ctx.cleanup(() => { deepCss.remove(); root.removeAttribute('data-sk-deep'); root.removeAttribute('data-w-dark'); root.classList.remove('sk-flip'); Object.keys(G).forEach(k => root.style.removeProperty('--' + k)); });
 
-  /* ---------- depth marks on section headings, and the gauge ---------- */
-  const marked = [];
-  function markDepths() {
-    marked.forEach(h => h.removeAttribute('data-sk-m')); marked.length = 0;
-    const [a, b] = range(), total = root.scrollHeight;
-    doc.querySelectorAll('.d-doc > h2, .d-doc section > h2, [data-w-h]').forEach(h => { if (!h.offsetParent) return;
-      const y = h.getBoundingClientRect().top + scrollY, p = clamp((y - innerHeight * .35) / pageMax()), m = Math.round(Sea3D.metres(a + (b - a) * p) / 5) * 5;
-      h.setAttribute('data-sk-m', m.toLocaleString() + ' m · ' + zoneOf(m)); marked.push(h); });
-  }
-  ctx.cleanup(() => marked.forEach(h => h.removeAttribute('data-sk-m')));
-
+  /* ---------- the depth gauge ---------- */
   const gauge = doc.createElement('div'); gauge.className = 'sk-gauge'; gauge.setAttribute('role', 'group'); gauge.setAttribute('aria-label', 'Depth');
   gauge.innerHTML = '<span class="sk-z"></span><b aria-live="off">0 m</b><button type="button" aria-pressed="false" aria-label="Sound of the sea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 10.5v3"/></svg></button>';
   doc.body.append(gauge); ctx.cleanup(() => gauge.remove());
@@ -266,7 +256,7 @@ window.heyravWorlds && heyravWorlds.define('sunken', ctx => {
   const LIVES = { school: 20, turtle: 18, manta: 55, whale: 120, sperm: 1000, kelp: 15, rock: 150, lantern: 500, glowfish: 300, jelly: 700, squid: 800, siphon: 1500, angler: 2300, basalt: 3600, tripod: 4000, seapig: 4000, sponge: 4000 };
 
   /* ---------- build, then run ---------- */
-  function build() { lifeSet(); collectGlass(); markDepths(); nacre(); contour(); surface(); buildSpecs(); }
+  function build() { lifeSet(); collectGlass(); nacre(); contour(); surface(); buildSpecs(); }
   ctx.later(build, 60);
   let rb = 0; ctx.on(window, 'resize', () => { clearTimeout(rb); rb = setTimeout(build, 160); });
   ctx.onTheme(() => { ctx.later(build, 30); });
