@@ -620,24 +620,24 @@ window.heyravWorlds && heyravWorlds.define('paper', ctx => {
   const BS = Sprite(5, 5); ['.GGG.', 'GHGGG', 'GGGGG', 'GGGGG', '.GGG.'].forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') BS.px(c, 4 - r, ch); }));
   const paintToy = () => { FS.clr(); ['...q...', '..cqt..', '.ccqyt.', '.ccyytt', 'cccyytt', 'cc.yy.t', 'cc.yy.t', 'c..y..t', 'c..y...', '...y...'].forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') FS.px(c, 9 - r, ch); })); FS.flush(); BS.clr(); ['.GGG.', 'GHGGG', 'GGGGG', 'GGGGG', '.GGG.'].forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') BS.px(c, 4 - r, ch); })); BS.flush(); };
   paintToy(); ctx.onTheme(() => { colours(); paintToy(); });
-  /* the string hangs from the pointer's tip and stretches like a spring; the toy at its end
-     swings, bounces and trails behind a quick hand */
+  /* the string hangs from the pointer's tip: a cord with only a little give, so the toy at
+     its end swings and trails behind a quick hand, then settles */
   const feather = { th: 0, ox: 0, oy: 70, jingle: 0, rope: [] };
-  const RN = 9, RL = 7, STIFF = 0.3;
+  const RN = 9, RL = 7, STIFF = 0.95;
   const kickToy = v => { const e = feather.rope[RN]; if (e) e.px -= v; };
   function stepToy(t, dt) {
     const P = { x: ptr.x, y: ptr.y }, rp = feather.rope;
     if (!rp.length) for (let i = 0; i <= RN; i++) rp.push({ x: P.x, y: P.y + i * RL, px: P.x, py: P.y + i * RL });
     const h = Math.min(dt, 1 / 30);
     for (let i = 1; i <= RN; i++) {
-      const q = rp[i], vx = (q.x - q.px) * 0.985, vy = (q.y - q.py) * 0.985;
+      const q = rp[i], vx = (q.x - q.px) * 0.96, vy = (q.y - q.py) * 0.96;
       q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + (i === RN ? 2600 : 1400) * h * h;   // the toy is heavier than the string
     }
     rp[0].x = P.x; rp[0].y = P.y; rp[0].px = P.x; rp[0].py = P.y;
-    for (let it = 0; it < 4; it++) for (let i = 0; i < RN; i++) {
+    for (let it = 0; it < 10; it++) for (let i = 0; i < RN; i++) {
       const a = rp[i], c = rp[i + 1], dx = c.x - a.x, dy = c.y - a.y, dd = Math.hypot(dx, dy) || 1;
       if (dd < RL * 0.6) continue;                                  // a string goes slack, it never pushes
-      const diff = (dd - RL) / dd * STIFF;                          // soft: it gives, then pulls back
+      const diff = (dd - RL) / dd * STIFF;                          // nearly taut: a little give, no bounce
       if (i > 0) { a.x += dx * diff * 0.5; a.y += dy * diff * 0.5; c.x -= dx * diff * 0.5; c.y -= dy * diff * 0.5; }
       else { c.x -= dx * diff; c.y -= dy * diff; }
     }
@@ -674,7 +674,7 @@ window.heyravWorlds && heyravWorlds.define('paper', ctx => {
     if (pb) drawPaper(sx, pb, X, Y + 2.5 * bs, bs); else sx.drawImage(BS.cv, X - 2.5 * bs, Y - 2.5 * bs, 5 * bs, 5 * bs);
   }
 
-  /* the cat's ways, told once a visit when the world opens, gone after five seconds */
+  /* the cat's ways, told once a visit when the world opens, beside the pointer, gone after five seconds */
   { let shown = false; try { shown = sessionStorage.getItem('pp-hints') === '1'; } catch {}
     if (!shown && !doc.querySelector('[data-pp-asset]')) {
       const tips = ctx.fine()
@@ -682,11 +682,24 @@ window.heyravWorlds && heyravWorlds.define('paper', ctx => {
         : [['Tap', 'the paper and the cat comes running'], ['Double-tap', 'to toss it a treat'], ['Tap', 'the cat and it answers']];
       const ul = doc.createElement('ul'); ul.className = 'pp-hints'; ul.setAttribute('role', 'note'); ul.setAttribute('aria-label', 'Playing with the cat');
       tips.forEach(([k, v]) => { const li = doc.createElement('li'), b = doc.createElement('b'); b.textContent = k; li.append(b, ' ' + v); ul.append(li); });
-      let t1 = 0, t2 = 0, t3 = 0;
+      // beside the pointer, to its right and clear of the hanging toy; it follows while shown
+      // and turns to its left near the right edge, or above it where neither side has room. With no pointer yet, mid-screen.
+      let t1 = 0, t2 = 0, t3 = 0, raf = 0;
+      const place = () => {
+        const w = ul.offsetWidth, h = ul.offsetHeight, has = ptr.in || ptr.x > -999;
+        const px = has ? ptr.x : innerWidth / 2 - w / 2 - 28, py = has ? ptr.y : innerHeight / 2 - h / 2;
+        let x, y;
+        if (px + 28 + w <= innerWidth - 16) { x = px + 28; y = py - 12; }                // to the right
+        else if (px - 28 - w >= 16) { x = px - 28 - w; y = py - 12; }                    // to the left
+        else { x = px - w / 2; y = py - h - 24 >= 16 ? py - h - 24 : py + 110; }      // too narrow: above it, or below the toy
+        y = clamp(y, 16, innerHeight - h - 16);
+        ul.style.setProperty('--x', Math.round(clamp(x, 16, innerWidth - w - 16)) + 'px'); ul.style.setProperty('--y', Math.round(y) + 'px');
+        raf = requestAnimationFrame(place);
+      };
       t1 = setTimeout(() => { doc.body.append(ul); try { sessionStorage.setItem('pp-hints', '1'); } catch {}
-        requestAnimationFrame(() => ul.classList.add('on'));
-        t2 = setTimeout(() => { ul.classList.remove('on'); t3 = setTimeout(() => ul.remove(), 600); }, 5000); }, 1200);
-      ctx.cleanup(() => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); ul.remove(); });
+        place(); requestAnimationFrame(() => ul.classList.add('on'));
+        t2 = setTimeout(() => { ul.classList.remove('on'); t3 = setTimeout(() => { cancelAnimationFrame(raf); ul.remove(); }, 600); }, 5000); }, 1200);
+      ctx.cleanup(() => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); cancelAnimationFrame(raf); ul.remove(); });
     } }
 
   /* touch: the cat runs to a tap. Keyboard: it walks over to the focus */
