@@ -1,0 +1,31 @@
+{
+  "$description": "Ledger - a sample product theme: a dense app with a cobalt accent, sentence-case labels in the UI face and cool-tinted greys. Compile with: node scripts/theme.mjs themes/ledger.json > ledger.css",
+  "name": "Ledger",
+  "accent": { "light": "#2457d6", "dark": "#7aa2ff" },
+  "density": 0.875,
+  "radius": 0.6,
+  "base": {
+    "sans": "system-ui,-apple-system,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif",
+    "head-font": "var(--sans)",
+    "em-font": "var(--sans)",
+    "label-font": "var(--sans)",
+    "label-case": "none",
+    "label-track": "0",
+    "label-scale": "1.08",
+    "w-head": "600"
+  },
+  "light": {
+    "surface": "#f9fafb",
+    "surface-2": "#eef0f3",
+    "surface-3": "#e2e5ea",
+    "line": "#e5e7eb",
+    "line-2": "#d1d5db"
+  },
+  "dark": {
+    "surface": "#17191d",
+    "surface-2": "#1f2228",
+    "surface-3": "#2a2e35",
+    "line": "#2a2d33",
+    "line-2": "#3a3e46"
+  }
+}

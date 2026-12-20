@@ -40,6 +40,8 @@ A world is `tokens/worlds/<id>.json` (token overrides: `base`, `light`, `dark`; 
 | `js/heyrav.js` | Behaviour for interactive components. No dependencies. |
 | `scripts/check.mjs` | The system's own check; `build.mjs` runs it last and fails on any error. |
 | `scripts/site-check.mjs` | Checks a site built on the system (heyrav.in) against it: raw colours, spacing, durations, easings, z-index and font sizes where a token exists, unknown tokens, page-only colour tokens, drifted fallback copies, and page CSS that restyles a class a component owns. Rules come from `tokens/tokens.json` and `components/*.json`. Run it from the site's root: `node ../heyrav-system/scripts/site-check.mjs`. The site keeps today's findings in `ds-baseline.json` and fails only on new ones; `--hook` checks one edited file for a Claude Code hook, `--ci` never writes the baseline. |
+| `scripts/theme.mjs` | Makes a product theme: `node scripts/theme.mjs my-theme.json > my-theme.css`. A theme may set only the tokens marked `"theme"` in `tokens/tokens.json` (the contract), and fails on a colour with no dark pair or a text pair under 4.5:1. |
+| `themes/*.json` | Sample product themes. The build compiles each to `themes/<id>.css`, plus `themes/preview.css` scoped for the docs. |
 | `src/*.html` | Page sources: `<page>` blocks with `<example>`, `<swatches>`, `<tokentable>` and `<ph icon/>` tags. |
 | `src/icons/` | Phosphor Regular SVGs, fetched from phosphor-icons/core. |
 

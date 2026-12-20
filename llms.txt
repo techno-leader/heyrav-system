@@ -18,6 +18,7 @@ Read DESIGN.md first. It gives every token its job and every component its rules
 - [Assets](https://system.heyrav.in/world-assets/): The props a world carries with it: characters, plants, blocks, things to find. They come and go with the world, so this page shows the set of the world you are in - switch worlds to see another.
 - [Principles](https://system.heyrav.in/principles/): Six rules every decision in the system has been tested against. When two options both look fine, these decide.
 - [Using the system](https://system.heyrav.in/usage/): Link one stylesheet, use the classes. Tokens are also published as W3C design-token JSON for tools and other platforms.
+- [Theming](https://system.heyrav.in/theming/): A product makes the system its own with one JSON file: an accent, a density, a radius, its fonts and greys. A small compiler turns it into CSS, and refuses anything that would break contrast or reach inside a component.
 
 ## Foundations
 
