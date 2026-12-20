@@ -100,6 +100,7 @@
 <tr><td><a href="../css/tokens.css"><code>css/tokens.css</code></a></td><td>Tokens only, generated - for a page that brings its own components.</td></tr>
 <tr><td><a href="../tokens/tokens.json"><code>tokens/tokens.json</code></a></td><td>The source of truth, in W3C Design Tokens (DTCG) format. Dark values and status live in <code>$extensions.heyrav</code>.</td></tr>
 <tr><td><a href="../js/heyrav.js"><code>js/heyrav.js</code></a></td><td>Behaviour for interactive components. No dependencies, about 15 KB.</td></tr>
+<tr><td><a href="../themes/ledger.json"><code>themes/*.json</code></a></td><td>Product themes. Make your own with <code>scripts/theme.mjs</code>: see <a href="../theming/">Theming</a>.</td></tr>
 </tbody></table>
 
 <h2>Dark theme is opt-in</h2>
@@ -116,6 +117,75 @@
 
 <h2>Changing a token</h2>
 <p>Edit <code>tokens/tokens.json</code>, run <code>node build.mjs</code>. The build regenerates the CSS, every swatch and table in these docs (contrast ratios included), the search index and the sitemap. No dependencies.</p>
+</page>
+
+<page slug="theming" title="Theming" lede="A product makes the system its own with one JSON file: an accent, a density, a radius, its fonts and greys. A small compiler turns it into CSS, and refuses anything that would break contrast or reach inside a component." keywords="theme brand customise accent density radius fonts white label product">
+<themepreviewcss/>
+<h2>Three steps</h2>
+<ol>
+<li>Write a theme: a JSON file with the shorthands below and any contract token you want to change.</li>
+<li>Compile it from a clone of <a class="link" href="https://github.com/techno-leader/heyrav-system">heyrav-system</a>: <code>node scripts/theme.mjs my-theme.json &gt; my-theme.css</code>. It prints every problem with its fix, and writes no CSS until there are none.</li>
+<li>Link the CSS after <code>heyrav.css</code>. No theme file means the default look, Studio.</li>
+</ol>
+<div class="code"><div class="code-head">index.html<button class="d-copy" type="button" aria-label="Copy"><ph copy/></button></div><pre>&lt;link rel="stylesheet" href="https://system.heyrav.in/heyrav.css"&gt;
+&lt;link rel="stylesheet" href="/my-theme.css"&gt;</pre></div>
+
+<h2>A sample: Ledger</h2>
+<p>Ledger is a made-up product: a dense app with a cobalt accent, labels in the UI face and cool greys. The same components, once without a theme and once inside it. Switch the sidebar to dark to see both themes of each.</p>
+<example class="block" nocode>
+  <div class="d-theme-pair">
+    <div class="card d-theme-card">
+      <p class="h4">Workspace</p>
+      <div class="field"><label for="tp-s">Workspace name</label><input class="input" id="tp-s" value="Acme Studio"><span class="help">Everyone you invite sees this name.</span></div>
+      <div class="seg" role="group" aria-label="Billing"><button aria-pressed="true">Monthly</button><button aria-pressed="false">Yearly</button></div>
+      <label class="tgl"><input type="checkbox" checked><span class="sw"></span> Email me a weekly summary</label>
+      <div class="chips"><button class="chip" aria-pressed="true">Open</button><button class="chip" aria-pressed="false">In review</button><span class="badge">Draft</span></div>
+      <div class="btn-group"><button class="btn btn-primary btn-sm">Save changes</button><button class="btn btn-ghost btn-sm">Cancel</button></div>
+    </div>
+    <div class="card d-theme-card" data-product-theme="ledger">
+      <p class="h4">Workspace</p>
+      <div class="field"><label for="tp-l">Workspace name</label><input class="input" id="tp-l" value="Acme Studio"><span class="help">Everyone you invite sees this name.</span></div>
+      <div class="seg" role="group" aria-label="Billing"><button aria-pressed="true">Monthly</button><button aria-pressed="false">Yearly</button></div>
+      <label class="tgl"><input type="checkbox" checked><span class="sw"></span> Email me a weekly summary</label>
+      <div class="chips"><button class="chip" aria-pressed="true">Open</button><button class="chip" aria-pressed="false">In review</button><span class="badge">Draft</span></div>
+      <div class="btn-group"><button class="btn btn-primary btn-sm">Save changes</button><button class="btn btn-ghost btn-sm">Cancel</button></div>
+    </div>
+  </div>
+</example>
+<div class="code"><div class="code-head">themes/ledger.json<button class="d-copy" type="button" aria-label="Copy"><ph copy/></button></div><pre>{
+  "name": "Ledger",
+  "accent": { "light": "#2457d6", "dark": "#7aa2ff" },
+  "density": 0.875,
+  "radius": 0.6,
+  "base": { "sans": "system-ui, ...", "label-font": "var(--sans)", "label-case": "none", ... },
+  "light": { "surface": "#f9fafb", "line": "#e5e7eb", ... },
+  "dark":  { "surface": "#17191d", "line": "#2a2d33", ... }
+}</pre></div>
+<p>The whole file is <a class="link" href="../themes/ledger.json">themes/ledger.json</a>, and what it compiles to is <a class="link" href="../themes/ledger.css">themes/ledger.css</a>. Its first draft failed: help text on the tinted surface came out at 4.42:1. The surface went one step paler.</p>
+
+<h2>Shorthands</h2>
+<table class="d-tbl"><thead><tr><th>Key</th><th>Takes</th><th>Writes</th></tr></thead><tbody>
+<tr><td><code>accent</code></td><td>A hex colour, or <code>{ "light": …, "dark": … }</code></td><td><code>--accent</code>, <code>--accent-hover</code> (14% toward black on light, white on dark), <code>--on-accent</code> (black or white, whichever reads better), <code>--focus</code>, <code>--sel</code></td></tr>
+<tr><td><code>density</code></td><td>0.75 to 1.25</td><td><code>--space-k</code> and every <code>--s-*</code> step, rounded to whole 2px. Touch targets stay 44px.</td></tr>
+<tr><td><code>radius</code></td><td>0 (square) to 2</td><td><code>--r-xs</code> to <code>--r-lg</code> and <code>--r-device</code>. <code>--r-pill</code> stays a pill unless you set it.</td></tr>
+</tbody></table>
+<p>A token you set by hand always wins over the value a shorthand would write. <code>base</code> holds what both light and dark share (fonts, radii, motion); colours go in <code>light</code> and <code>dark</code>.</p>
+
+<h2>What the compiler checks</h2>
+<ul>
+<li>Every key is a contract token. Component internals (<code>--tick</code>, <code>--press-scale</code>, the z scale) are not, so a theme cannot change how a component behaves.</li>
+<li>Every colour set for light has a value for dark.</li>
+<li>Text pairs reach 4.5:1 in both themes: ink, ink-2, ink-body, ink-3 and mut on paper; mut and ink-body on panel; ink-3 and mut on surface; on-accent on accent; ink on the selection colour.</li>
+<li>The accent reaches 3:1 on paper, because it fills switches, checkboxes and the active tab.</li>
+<li>Density and radius stay in their ranges.</li>
+</ul>
+
+<h2>The contract</h2>
+<p>The <themecount/> tokens a theme may set, read from <code>tokens/tokens.json</code>, where each carries <code>"theme"</code> in <code>$extensions.heyrav</code>.</p>
+<themecontract/>
+
+<h2>Themes and worlds</h2>
+<p>The <a class="link" href="../worlds/">worlds</a> go further than any theme: textures, scenes, sound, their own CSS. They show how far the tokens stretch. A product theme stays inside the contract, so every component keeps its behaviour, its limits and its rules.</p>
 </page>
 
 <page slug="audit" title="Audit" lede="Where heyrav.in drifts from this system today. Measured against the four shipped pages and the tools kit on 29 Oct 2026, ordered by how visible the fix is." keywords="drift debt todo migration">

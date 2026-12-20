@@ -9,6 +9,7 @@ A design system for any product, MIT licensed: tokens, components and patterns a
 - `heyrav-site.css` and the heyrav.in pages are one site's own patterns: a product never needs them. Code and tokens are MIT; the heyrav brand assets are not part of that licence.
 - Use the classes below. Read a component's rules before reaching for it, and use roles (`--ink-body`, `--surface`), never raw values.
 - Space on the 4px scale (`--s-1` is 4px, `--s-4` 16px). A world scales spacing by redefining `--s-*`.
+- A product's own look is a theme: one JSON of contract tokens (accent, neutrals, status, type, shape, depth, motion, density), compiled with `scripts/theme.mjs` and linked after heyrav.css. Guide and the contract: `https://system.heyrav.in/theming/`.
 - The same rules as data: `https://system.heyrav.in/components.json`. Tokens in W3C DTCG: `https://system.heyrav.in/tokens/tokens.json`.
 
 ## Tokens
@@ -17,28 +18,28 @@ Each token with its job. Where a value has a dark twin it follows the slash.
 
 ### color.text
 
-- `--ink` `#161616 / #ededed`: Primary text, headings, filled controls.
-- `--ink-2` `#4a4a4a / #b3b3b3`: Emphasis, hover text, accent words. Avoid for paragraphs: it is a step from ink and reads as shouting. Use --ink-body.
-- `--ink-body` `#5c5c5c / #9b9b9b`: Long-form prose: paragraphs, article body, card body. The default for any sentence that is read, not scanned.
-- `--ink-3` `#6e6e6e / #868686`: Mono labels, chrome, icons at rest. Avoid for sentences: it is tuned for short chrome at 12px. Use --mut for supporting lines, --ink-body for prose.
-- `--mut` `#737373 / #838383`: Secondary lines: captions, help text, metadata. The lightest grey allowed for text (passes 4.5:1 on --surface too). Avoid for long-form prose: a paragraph in the AA-floor grey reads faint. Use --ink-body.
+- `--ink` `#161616 / #ededed`: Primary text, headings, filled controls. (Theme: neutral.)
+- `--ink-2` `#4a4a4a / #b3b3b3`: Emphasis, hover text, accent words. Avoid for paragraphs: it is a step from ink and reads as shouting. Use --ink-body. (Theme: neutral.)
+- `--ink-body` `#5c5c5c / #9b9b9b`: Long-form prose: paragraphs, article body, card body. The default for any sentence that is read, not scanned. (Theme: neutral.)
+- `--ink-3` `#6e6e6e / #868686`: Mono labels, chrome, icons at rest. Avoid for sentences: it is tuned for short chrome at 12px. Use --mut for supporting lines, --ink-body for prose. (Theme: neutral.)
+- `--mut` `#737373 / #838383`: Secondary lines: captions, help text, metadata. The lightest grey allowed for text (passes 4.5:1 on --surface too). Avoid for long-form prose: a paragraph in the AA-floor grey reads faint. Use --ink-body. (Theme: neutral.)
 
 ### color.fill
 
-- `--ink-hover` `#212121 / #ffffff`: Hover fill for anything filled with --ink. One measured grade, L* 7.2 to 12.7: hover strengthens, never goes pale.
+- `--ink-hover` `#212121 / #ffffff`: Hover fill for anything filled with --ink. One measured grade, L* 7.2 to 12.7: hover strengthens, never goes pale. (Theme: neutral.)
 
 ### color.surface
 
-- `--paper` `#ffffff / #121212`: The page. Cards and floating UI sit on it at the same value.
-- `--surface` `#fafafa / #181818`: Figure background, app and docs shell.
-- `--surface-2` `#f4f4f4 / #1f1f1f`: Wireframe bars, segmented inset, tool stage.
-- `--surface-3` `#efefef / #262626`: Progress rails, skeletons.
+- `--paper` `#ffffff / #121212`: The page. Cards and floating UI sit on it at the same value. (Theme: neutral.)
+- `--surface` `#fafafa / #181818`: Figure background, app and docs shell. (Theme: neutral.)
+- `--surface-2` `#f4f4f4 / #1f1f1f`: Wireframe bars, segmented inset, tool stage. (Theme: neutral.)
+- `--surface-3` `#efefef / #262626`: Progress rails, skeletons. (Theme: neutral.)
 
 ### color.line
 
-- `--line` `#ececec / #262626`: Every hairline: dividers, card borders, nav rule.
-- `--line-2` `#e7e7e7 / #2e2e2e`: Borders on interactive or image shells (ghost button, fx-wrap).
-- `--tint` `#939393 / #5e5e5e`: Never used solid. The grey that translucent marks are struck from with color-mix: dot grid 16%, link underline 55%.
+- `--line` `#ececec / #262626`: Every hairline: dividers, card borders, nav rule. (Theme: neutral.)
+- `--line-2` `#e7e7e7 / #2e2e2e`: Borders on interactive or image shells (ghost button, fx-wrap). (Theme: neutral.)
+- `--tint` `#939393 / #5e5e5e`: Never used solid. The grey that translucent marks are struck from with color-mix: dot grid 16%, link underline 55%. (Theme: neutral.)
 - `--scroll-thumb` `color-mix(in srgb,var(--ink) 14%,transparent)`: Scrollbar thumb at rest, struck from --ink so it follows the theme.
 - `--scroll-thumb-hover` `color-mix(in srgb,var(--ink) 32%,transparent)`: Scrollbar thumb while the pointer is over the scroller.
 
@@ -55,39 +56,39 @@ Each token with its job. Where a value has a dark twin it follows the slash.
 
 ### color.status
 
-- `--ok` `#1d7d3e / #76cf8a`: Success text and icons. oklch(.52 .13 150).
-- `--ok-bg` `#eef8ef / #15291a`: Success tint behind --ok text.
-- `--warn` `#8d5d1c / #eca851`: Warning text and icons. oklch(.52 .10 70).
-- `--warn-bg` `#fdf3e6 / #30200d`: Warning tint behind --warn text.
-- `--danger` `#c9302d / #f58c81`: Errors and destructive actions. oklch(.55 .19 27).
-- `--danger-bg` `#fff0ee / #391a17`: Error tint behind --danger text.
+- `--ok` `#1d7d3e / #76cf8a`: Success text and icons. oklch(.52 .13 150). (Theme: status.)
+- `--ok-bg` `#eef8ef / #15291a`: Success tint behind --ok text. (Theme: status.)
+- `--warn` `#8d5d1c / #eca851`: Warning text and icons. oklch(.52 .10 70). (Theme: status.)
+- `--warn-bg` `#fdf3e6 / #30200d`: Warning tint behind --warn text. (Theme: status.)
+- `--danger` `#c9302d / #f58c81`: Errors and destructive actions. oklch(.55 .19 27). (Theme: status.)
+- `--danger-bg` `#fff0ee / #391a17`: Error tint behind --danger text. (Theme: status.)
 
 ### color.accent
 
-- `--sel` `#bbfff0 / #0c473e`: Text selection. Sampled from the rendered aurora (mean #b0fded), pushed to the lightest in-gamut point on hue 180.
+- `--sel` `#bbfff0 / #0c473e`: Text selection. Sampled from the rendered aurora (mean #b0fded), pushed to the lightest in-gamut point on hue 180. (Theme: brand.)
 - `--g-a` `oklch(0.62 0.171 150)`: Glitch green - the aurora's CA hue at max sRGB chroma.
 - `--g-b` `oklch(0.62 0.301 318)`: Glitch magenta - the aurora's CC hue.
 - `--g-c` `oklch(0.62 0.106 205)`: Glitch cyan - the aurora's CB hue.
 
 ### radius
 
-- `--r-xs` `4px`: Tool UI only: swatch chips, tiny insets.
-- `--r-sm` `8px`: Inner elements: inputs, leaves, images inside a card, focus rings.
-- `--r-md` `14px`: Cards, popovers, pager tiles, media thumbnails.
-- `--r-lg` `20px`: Outer shells: figures, fx-wrap, video, dialogs.
-- `--r-device` `34px`: Phone frames. Screen radius derives from it (minus border).
-- `--r-pill` `99px`: Buttons, chips, badges, the video control bar.
+- `--r-xs` `4px`: Tool UI only: swatch chips, tiny insets. (Theme: shape.)
+- `--r-sm` `8px`: Inner elements: inputs, leaves, images inside a card, focus rings. (Theme: shape.)
+- `--r-md` `14px`: Cards, popovers, pager tiles, media thumbnails. (Theme: shape.)
+- `--r-lg` `20px`: Outer shells: figures, fx-wrap, video, dialogs. (Theme: shape.)
+- `--r-device` `34px`: Phone frames. Screen radius derives from it (minus border). (Theme: shape.)
+- `--r-pill` `99px`: Buttons, chips, badges, the video control bar. (Theme: shape.)
 
 ### shadow
 
-- `--shadow-pop` `0 18px 40px -22px rgba(22,22,22,.28) / 0 18px 40px -18px rgba(0,0,0,.7)`: The only elevation. Reserved for things that float above text: popovers, menus, dialogs, the tool dock.
+- `--shadow-pop` `0 18px 40px -22px rgba(22,22,22,.28) / 0 18px 40px -18px rgba(0,0,0,.7)`: The only elevation. Reserved for things that float above text: popovers, menus, dialogs, the tool dock. (Theme: depth.)
 - `--shadow-knob` `0 1px 2px rgba(22,22,22,.2) / 0 1px 2px rgba(0,0,0,.55)`: The small drop under a switch knob or slider thumb.
 
 ### font.family
 
-- `--sans` `"Onest",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif`: Display and body alike. Variable 400..600 from Google Fonts.
-- `--serif` `"Redaction 35",Georgia,serif`: Italic 400 only, for <em> accents in headings. Never a whole block.
-- `--mono` `ui-monospace,"SF Mono",Menlo,monospace`: Uppercase labels, numbers in dense UI, code.
+- `--sans` `"Onest",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif`: Display and body alike. Variable 400..600 from Google Fonts. (Theme: type.)
+- `--serif` `"Redaction 35",Georgia,serif`: Italic 400 only, for <em> accents in headings. Never a whole block. (Theme: type.)
+- `--mono` `ui-monospace,"SF Mono",Menlo,monospace`: Uppercase labels, numbers in dense UI, code. (Theme: type.)
 
 ### font.size
 
@@ -102,25 +103,25 @@ Each token with its job. Where a value has a dark twin it follows the slash.
 
 ### font.weight
 
-- `--w-body` `400`: Body and Redaction accents.
-- `--w-head` `450`: Every heading and heading-ish <b>. A real instance of Onest's variable axis.
-- `--w-strong` `600`: Inline <strong> and the wordmark only.
+- `--w-body` `400`: Body and Redaction accents. (Theme: type.)
+- `--w-head` `450`: Every heading and heading-ish <b>. A real instance of Onest's variable axis. (Theme: type.)
+- `--w-strong` `600`: Inline <strong> and the wordmark only. (Theme: type.)
 
 ### space
 
-- `--s-1` `4px`: Hairline nudges, icon optical offsets.
-- `--s-2` `8px`: Icon-to-label (mono), tight stacks.
-- `--s-3` `12px`: Icon-to-label (body), chip gaps, nav padding.
-- `--s-4` `16px`: Popover padding, list gaps.
-- `--s-5` `20px`: Card padding, tile gutter.
-- `--s-6` `24px`: Card grid gaps, heading to content.
-- `--s-7` `28px`: Stacked column gap, nav link gap.
-- `--s-8` `32px`: Button horizontal padding (large).
-- `--s-10` `40px`: Figure padding.
-- `--s-11` `44px`: Page gutter, minimum touch target.
-- `--s-14` `56px`: Two-column gap on long-form pages.
-- `--s-16` `64px`: Gap between alternating media rows; the section beat (--case-pad) at 900.
-- `--s-21` `84px`: --case-pad: the one beat between sections.
+- `--s-1` `4px`: Hairline nudges, icon optical offsets. (Theme: density.)
+- `--s-2` `8px`: Icon-to-label (mono), tight stacks. (Theme: density.)
+- `--s-3` `12px`: Icon-to-label (body), chip gaps, nav padding. (Theme: density.)
+- `--s-4` `16px`: Popover padding, list gaps. (Theme: density.)
+- `--s-5` `20px`: Card padding, tile gutter. (Theme: density.)
+- `--s-6` `24px`: Card grid gaps, heading to content. (Theme: density.)
+- `--s-7` `28px`: Stacked column gap, nav link gap. (Theme: density.)
+- `--s-8` `32px`: Button horizontal padding (large). (Theme: density.)
+- `--s-10` `40px`: Figure padding. (Theme: density.)
+- `--s-11` `44px`: Page gutter, minimum touch target. (Theme: density.)
+- `--s-14` `56px`: Two-column gap on long-form pages. (Theme: density.)
+- `--s-16` `64px`: Gap between alternating media rows; the section beat (--case-pad) at 900. (Theme: density.)
+- `--s-21` `84px`: --case-pad: the one beat between sections. (Theme: density.)
 
 ### layout
 
@@ -132,46 +133,46 @@ Each token with its job. Where a value has a dark twin it follows the slash.
 
 ### motion
 
-- `--ease-out` `cubic-bezier(.22,1,.36,1)`: Settle. Reveals, nav tuck, icon nudge - the house curve.
-- `--ease-io` `cubic-bezier(.22,.61,.36,1)`: Morphs that start and stop on screen: a loader, a shape changing in place.
+- `--ease-out` `cubic-bezier(.22,1,.36,1)`: Settle. Reveals, nav tuck, icon nudge - the house curve. (Theme: motion.)
+- `--ease-io` `cubic-bezier(.22,.61,.36,1)`: Morphs that start and stop on screen: a loader, a shape changing in place. (Theme: motion.)
 - `--ease-snap` `cubic-bezier(.32,.72,0,1)`: Physical UI: switches, drawers, chevrons.
-- `--d-fast` `200ms`: Opacity and colour on links.
-- `--d-base` `250ms`: Fills and borders on buttons.
+- `--d-fast` `200ms`: Opacity and colour on links. (Theme: motion.)
+- `--d-base` `250ms`: Fills and borders on buttons. (Theme: motion.)
 - `--d-press` `160ms`: Press feedback: the 3% shrink while a button is held.
-- `--d-move` `240ms`: Things that travel: nav tuck, toggles, toasts.
-- `--d-slow` `450ms`: Icon nudge, image filters, crossfades.
-- `--d-modal` `320ms`: Larger surfaces: dialog, drawer, lightbox.
-- `--d-reveal` `400ms`: Scroll reveal: a 12px rise, no blur. Only ever on entry.
+- `--d-move` `240ms`: Things that travel: nav tuck, toggles, toasts. (Theme: motion.)
+- `--d-slow` `450ms`: Icon nudge, image filters, crossfades. (Theme: motion.)
+- `--d-modal` `320ms`: Larger surfaces: dialog, drawer, lightbox. (Theme: motion.)
+- `--d-reveal` `400ms`: Scroll reveal: a 12px rise, no blur. Only ever on entry. (Theme: motion.)
 
 ### world
 
-- `--head-font` `var(--sans)`: Headings and the bold titles inside cards, steps, dialogs and tiles. Studio keeps them in the body sans.
-- `--head-track` `1`: Multiplier on heading letter-spacing. 1 is the Studio tightening; 0 lets a display face keep its own spacing.
+- `--head-font` `var(--sans)`: Headings and the bold titles inside cards, steps, dialogs and tiles. Studio keeps them in the body sans. (Theme: type.)
+- `--head-track` `1`: Multiplier on heading letter-spacing. 1 is the Studio tightening; 0 lets a display face keep its own spacing. (Theme: type.)
 - `--head-lh` `1`: Multiplier on heading line-height, for display faces that need more air.
-- `--head-case` `none`: Heading case: none, or uppercase for poster and pixel faces.
-- `--em-font` `var(--serif)`: The italic accent inside headings (the em voice).
-- `--label-font` `var(--mono)`: Labels, eyebrows, table heads, captions, section labels.
-- `--label-track` `1`: Multiplier on label letter-spacing.
-- `--label-case` `uppercase`: Label case: uppercase, or none for handwritten labels.
-- `--label-scale` `1`: Multiplier on label size - handwritten and pixel faces read small at 12px.
+- `--head-case` `none`: Heading case: none, or uppercase for poster and pixel faces. (Theme: type.)
+- `--em-font` `var(--serif)`: The italic accent inside headings (the em voice). (Theme: type.)
+- `--label-font` `var(--mono)`: Labels, eyebrows, table heads, captions, section labels. (Theme: type.)
+- `--label-track` `1`: Multiplier on label letter-spacing. (Theme: type.)
+- `--label-case` `uppercase`: Label case: uppercase, or none for handwritten labels. (Theme: type.)
+- `--label-scale` `1`: Multiplier on label size - handwritten and pixel faces read small at 12px. (Theme: type.)
 - `--tick` `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='white' d='M232.49 80.49l-128 128a12 12 0 0 1-17 0l-56-56a12 12 0 1 1 17-17L96 183 215.51 63.51a12 12 0 0 1 17 17z'/%3E%3C/svg%3E")`: The checkbox tick, a white Phosphor check. A world with a light action colour supplies a dark one.
-- `--space-k` `1`: Multiplier on every padding, gap and margin inside components. A roomier world turns it up; a tighter one turns it down.
-- `--bw` `1px`: Line weight of every border, rule and hairline.
+- `--space-k` `1`: Multiplier on every padding, gap and margin inside components. A roomier world turns it up; a tighter one turns it down. (Theme: density.)
+- `--bw` `1px`: Line weight of every border, rule and hairline. (Theme: shape.)
 - `--bs` `solid`: Border style: solid, dashed or dotted.
-- `--panel` `var(--paper)`: Fill of raised surfaces: cards, tiles, dialogs, drawers, menus, popovers, fields, chips.
+- `--panel` `var(--paper)`: Fill of raised surfaces: cards, tiles, dialogs, drawers, menus, popovers, fields, chips. (Theme: neutral.)
 - `--glass` `none`: backdrop-filter on raised surfaces, for translucent panels.
 - `--tex` `none`: Page texture: a background-image painted under everything.
-- `--lift` `none`: Rest shadow of cards and tiles. Studio is flat: the border carries the edge.
-- `--lift-hover` `var(--lift)`: Shadow of a clickable card under the pointer.
-- `--accent` `var(--ink)`: The action colour: primary button, pressed chip, switch, checkbox, slider, active tab, progress bar.
+- `--lift` `none`: Rest shadow of cards and tiles. Studio is flat: the border carries the edge. (Theme: depth.)
+- `--lift-hover` `var(--lift)`: Shadow of a clickable card under the pointer. (Theme: depth.)
+- `--accent` `var(--ink)`: The action colour: primary button, pressed chip, switch, checkbox, slider, active tab, progress bar. (Theme: brand.)
 - `--accent-fill` `var(--accent)`: Background of filled actions. May be a gradient; --accent stays a solid colour for borders and fills that cannot take one.
-- `--accent-hover` `var(--ink-hover)`: Filled action under the pointer.
-- `--on-accent` `var(--paper)`: Text and icons on the action colour.
-- `--btn-lift` `none`: Rest shadow of buttons.
-- `--btn-lift-press` `var(--btn-lift)`: Button shadow while pressed - a hard shadow collapses as the button sinks.
+- `--accent-hover` `var(--ink-hover)`: Filled action under the pointer. (Theme: brand.)
+- `--on-accent` `var(--paper)`: Text and icons on the action colour. (Theme: brand.)
+- `--btn-lift` `none`: Rest shadow of buttons. (Theme: depth.)
+- `--btn-lift-press` `var(--btn-lift)`: Button shadow while pressed - a hard shadow collapses as the button sinks. (Theme: depth.)
 - `--press-scale` `0.97`: How much a pressed button shrinks.
 - `--press-y` `0px`: How far a pressed button sinks.
-- `--focus` `var(--ink)`: Focus ring colour.
+- `--focus` `var(--ink)`: Focus ring colour. (Theme: brand.)
 - `--icon-stroke` `0`: Extra stroke on icons in 256-grid units: 0 is Phosphor Regular, around 10 reads as Bold.
 - `--cursor` `auto`: The page cursor.
 
