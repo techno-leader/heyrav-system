@@ -1,0 +1,31 @@
+{
+  "classes": [
+    "btn",
+    "btn-primary",
+    "btn-ghost",
+    "btn-quiet",
+    "btn-danger",
+    "btn-sm",
+    "btn-lg",
+    "btn-rect",
+    "is-pending"
+  ],
+  "limits": {
+    "maxPerView": {
+      "selector": ".btn-primary",
+      "max": 1
+    }
+  },
+  "whenNotToUse": [
+    {
+      "when": "A toggle written as <a href=\"#\">",
+      "why": "An empty hash link scrolls the page to the top.",
+      "instead": "A <button type=\"button\"> for actions. An <a> only when it goes somewhere."
+    },
+    {
+      "when": "You want a second filled colour",
+      "why": "The site has one button form, the solid ink pill.",
+      "instead": "btn-ghost next to a primary, or btn-quiet in toolbars."
+    }
+  ]
+}

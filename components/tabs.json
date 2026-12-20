@@ -1,0 +1,12 @@
+{
+  "classes": [
+    "tabs"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "The reader needs the content in sequence",
+      "why": "Tabs show one view at a time, so a sequence gets split across clicks.",
+      "instead": "Put it on the page in order."
+    }
+  ]
+}

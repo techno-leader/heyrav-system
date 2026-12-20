@@ -1,0 +1,13 @@
+{
+  "classes": [
+    "morph",
+    "morph-btn",
+    "morph-face",
+    "morph-idle",
+    "morph-busy",
+    "morph-done",
+    "morph-ring",
+    "morph-panel"
+  ],
+  "whenNotToUse": []
+}

@@ -3,8 +3,6 @@
   <p class="prose">I run a <a class="link" href="#">daily component lab</a> and keep my <a class="link" href="#">resume</a> one click away.</p>
 </example>
 <p>The underline is a <code>border-bottom</code> struck from <code>--tint</code> with <code>color-mix()</code>, so it stays a tint over any surface. External links that leave the site may add <code>arrow-up-right</code>; internal ones never carry an icon.</p>
-<h2>Nav links</h2>
-<p>Navigation links are a separate idiom: ink at 65% opacity, full on hover, 44px tall. See <a href="../nav-bar/">Navigation bar</a>.</p>
 </page>
 
 <page slug="menu" title="Menu" status="spec" lede="A list of actions under a button. Arrow keys move, Escape closes and returns focus." keywords="dropdown actions context more options">
@@ -40,7 +38,7 @@
     <div class="pop" id="pop-1" role="dialog" aria-label="About --tint" hidden><b>--tint · #939393</b>Never used solid. Translucent marks are struck from it, so they stay a tint over any surface.</div>
   </div>
 </example>
-<p>Click to open, not hover - a popover can hold a sentence worth reading and must survive a touch. For a two-word label on hover, use a <a href="../tooltip/">Tooltip</a>.</p>
+<p>Click to open, not hover - a popover can hold a sentence worth reading and must survive a touch.</p>
 </page>
 
 <page slug="progress" title="Progress" status="shipped" lede="The comet: a gradient whose tail is its own width, so near the top it is a short dark nib and at the bottom a long sweep." keywords="scroll bar loading meter comet" used="Case pages|case-viewryt.html,Video|index.html#ad-studio">
@@ -56,7 +54,7 @@
 </example>
 <p>The phone walkthrough's 3px side rail, in <code>--ink-3</code> on <code>--surface-3</code>.</p>
 <h2>Where it is not</h2>
-<p>The home page has no comet: it is a short browse, and a permanent hairline over the hero competes with the one thing that page is for. The loader has none either - its drum already is the progress indicator.</p>
+<p>The loader has no comet: its drum already is the progress indicator.</p>
 </page>
 
 <page slug="radio" title="Radio group" status="spec" lede="One of many, all visible. Native radios in a fieldset with a legend." keywords="option choice form">
@@ -67,21 +65,19 @@
     <label class="check"><input type="radio" name="rg" disabled> Archived</label>
   </fieldset>
 </example>
-<p>More than five options: use a <a href="../select/">Select</a>. Two or three short options that change a view: a <a href="../segmented/">Segmented control</a>.</p>
 </page>
 
 <page slug="segmented" title="Segmented control" status="tools" lede="Two to four exclusive options in one inset track. The pressed segment is paper, lifted by an inset ring, not a shadow." keywords="toggle group tabs switcher" used="Tool rails,Docs theme switch|https://system.heyrav.in">
 <example class="narrow">
   <div class="seg" role="group" aria-label="View"><button aria-pressed="true">Day</button><button aria-pressed="false">Week</button><button aria-pressed="false">Month</button></div>
 </example>
-<p>The theme switch in this sidebar is the same component. Labels stay one word; if they need two, it is a <a href="../tabs/">Tabs</a> problem.</p>
+<p>The theme switch in this sidebar is the same component.</p>
 </page>
 
 <page slug="select" title="Select" status="tools" lede="A native select with the chevron drawn in CSS, so the platform picker still opens on phones." keywords="dropdown picker options form">
 <example class="narrow">
   <div class="field"><label for="sel-1">Artboard</label><select class="sel" id="sel-1"><option>1280 × 800</option><option>1080 × 1080</option><option>1080 × 1920</option></select></div>
 </example>
-<p>Keep it native. A custom listbox costs keyboard, screen-reader and mobile behaviour that the platform gives away free.</p>
 </page>
 
 <page slug="skeleton" title="Skeleton" status="shipped" lede="Placeholder bars in --surface-2 while content loads. Shipped as the .wire filler inside short specimens." keywords="loading placeholder shimmer wire" used="Evidence reel filler|case-viewryt.html">
@@ -113,7 +109,7 @@
   <label class="tgl">Play on load <input type="checkbox"><span class="sw"></span></label>
   <label class="tgl">Disabled <input type="checkbox" disabled><span class="sw"></span></label>
 </example>
-<p>A visually hidden checkbox inside a label, so the whole 44px row toggles and the form value is real. The knob travels with <code>--ease-snap</code>. If the change waits for a Save button, use a <a href="../checkbox/">Checkbox</a>.</p>
+<p>A visually hidden checkbox inside a label, so the whole 44px row toggles and the form value is real. The knob travels with <code>--ease-snap</code>.</p>
 </page>
 
 <page slug="table" title="Table" status="shipped" lede="Mono headers, hairline rows, no zebra and no boxes. The comparison variant marks your own row with an ink rule." keywords="data grid comparison rows cmp" used="Comparison|case-dentomate.html">
@@ -158,7 +154,7 @@
     <div role="tabpanel" id="p-3" aria-labelledby="t-3" hidden>Conversion rose 3.2X on the same traffic.</div>
   </div>
 </example>
-<p>Roving tabindex: only the selected tab is in the tab order, ← → move and select. Content that the reader needs in sequence belongs on the page, not behind tabs.</p>
+<p>Roving tabindex: only the selected tab is in the tab order, ← → move and select.</p>
 </page>
 
 <page slug="textarea" title="Textarea" status="tools" lede="The input, taller. Resizes vertically only, so it can never break the column." keywords="multiline text field form message">
@@ -175,7 +171,7 @@
 </example>
 <div class="code"><pre>heyrav.toast('Link copied');
 heyrav.toast('Export failed - try a smaller size', { tone: 'danger', ms: 4000 });</pre></div>
-<ul><li>Lives in a <code>role="status"</code> region, so screen readers announce it politely.</li><li>2.4s by default; errors deserve longer, and anything the user must act on belongs in the page, not a toast.</li><li>An ink surface in both themes, so its status icons use the opposite theme's values (<code>--ok-inv</code>).</li></ul>
+<ul><li>Lives in a <code>role="status"</code> region, so screen readers announce it politely.</li><li>2.4s by default; errors deserve longer.</li><li>An ink surface in both themes, so its status icons use the opposite theme's values (<code>--ok-inv</code>).</li></ul>
 </page>
 
 <page slug="tooltip" title="Tooltip" status="spec" lede="A two-word label on hover or focus, after a 300ms intent delay. Ink pill, mono 12." keywords="hint hover label title">
@@ -183,7 +179,7 @@ heyrav.toast('Export failed - try a smaller size', { tone: 'danger', ms: 4000 })
   <span class="tip"><button class="btn btn-ghost btn-icon" aria-label="Download" aria-describedby="tt-1"><ph download-simple/></button><span role="tooltip" id="tt-1">Download</span></span>
   <span class="tip"><button class="btn btn-ghost" aria-describedby="tt-2">Hover me</button><span role="tooltip" id="tt-2">Font family <span class="mut">Redaction 35</span></span></span>
 </example>
-<p>Shows on <code>:hover</code> and <code>:focus-within</code>, so keyboard users get it too. Never put anything essential or interactive in a tooltip - touch has no hover.</p>
+<p>Shows on <code>:hover</code> and <code>:focus-within</code>, so keyboard users get it too.</p>
 </page>
 
 <page slug="morph" title="Morph button" status="spec" lede="One control, every state. The button becomes its own progress readout, then its result, then grows into the panel it opened - no new window, no separate bar." keywords="multi-state stateful progress status loading morph expand transition">

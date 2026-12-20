@@ -1,0 +1,15 @@
+{
+  "classes": [
+    "avatar",
+    "avatar-sm",
+    "avatar-lg",
+    "avatars"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "It needs to be clicked on its own",
+      "why": "An avatar is not interactive by itself, and a 28 or 40px circle is under the 44px target.",
+      "instead": "Wrap it in a link or button, and keep the 44px target on the wrapper."
+    }
+  ]
+}

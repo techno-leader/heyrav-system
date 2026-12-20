@@ -35,6 +35,7 @@ A world is `tokens/worlds/<id>.json` (token overrides: `base`, `light`, `dark`; 
 | `js/worlds-src/<id>/` | A world module in parts, joined by the build into `js/worlds/<id>.js`. Pixel's sprite library (`pixel/1-sprites.js`) is the same file as `tools/pixel-sprites.js`, which the Sprite Bench edits. Paper Pixel keeps its engine (`1-engine.js`) and asset library (`2-assets.js`) identical to `tools/paper-pixel.js` and `tools/paper-assets.js` in the tools repo, where the bench edits them. |
 | `js/icons/*.js` | Icon sets a world can swap in by name: pixelarticons and Phosphor Light (both MIT). |
 | `css/components.css` | Hand-written components (shipped ones ported verbatim from heyrav.in). |
+| `components/<slug>.json` | One per component: the classes it owns, when not to use it (`when`, `why`, `instead`, and `see` for the page to send the reader to) and its `limits` (`maxLabelWords`, `options`, `maxPerView`). Each component page renders its "When not to use" section from it, and the build turns it into `components.json`, `DESIGN.md` and `llms.txt` for agents. A case marked `"draft": true` waits for approval and is left out everywhere. |
 | `css/docs.css`, `js/docs.js` | Documentation chrome only (`d-` prefix). |
 | `js/heyrav.js` | Behaviour for interactive components. No dependencies. |
 | `src/*.html` | Page sources: `<page>` blocks with `<example>`, `<swatches>`, `<tokentable>` and `<ph icon/>` tags. |
@@ -46,7 +47,7 @@ A world is `tokens/worlds/<id>.json` (token overrides: `base`, `light`, `dark`; 
 node build.mjs
 ```
 
-No dependencies. Regenerates `css/tokens.css`, `heyrav.css`, `worlds.css`, `js/worlds-data.js`, every page folder, the search index, `sitemap.xml` and `404.html`. Generated page folders carry a `.generated` marker and are rebuilt from scratch, so never use a page slug that matches a source folder.
+No dependencies. Regenerates `css/tokens.css`, `heyrav.css`, `worlds.css`, `js/worlds-data.js`, every page folder, the search index, `sitemap.xml`, `404.html`, and `components.json`, `DESIGN.md` and `llms.txt`, which agents read. Generated page folders carry a `.generated` marker and are rebuilt from scratch, so never use a page slug that matches a source folder.
 
 ## Edit mode (owner only)
 

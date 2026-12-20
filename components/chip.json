@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "chip",
+    "chips"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "The options are exclusive and always visible",
+      "why": "One track shows at a glance that exactly one is chosen.",
+      "instead": "Segmented control",
+      "see": "segmented"
+    }
+  ]
+}

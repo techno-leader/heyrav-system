@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "drawer",
+    "drawer-sheet"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "A short confirmation or a decision",
+      "why": "A drawer keeps the page in view for work alongside it. A decision deserves the centre and the reader’s full attention.",
+      "instead": "Dialog",
+      "see": "dialog"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "tgl",
+    "sw"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "The change waits for a Save button",
+      "why": "A switch says the setting applies the moment it is flipped.",
+      "instead": "Checkbox",
+      "see": "checkbox"
+    }
+  ]
+}

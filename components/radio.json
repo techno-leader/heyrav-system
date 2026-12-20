@@ -1,0 +1,24 @@
+{
+  "classes": [
+    "radio-group"
+  ],
+  "limits": {
+    "options": {
+      "max": 5
+    }
+  },
+  "whenNotToUse": [
+    {
+      "when": "More than five options",
+      "why": "A long column of radios pushes the rest of the form down.",
+      "instead": "Select",
+      "see": "select"
+    },
+    {
+      "when": "Two or three short options that change a view",
+      "why": "They switch what is shown rather than fill in a form.",
+      "instead": "Segmented control",
+      "see": "segmented"
+    }
+  ]
+}

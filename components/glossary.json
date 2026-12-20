@@ -1,0 +1,21 @@
+{
+  "classes": [
+    "define",
+    "define-t",
+    "define-i",
+    "define-box"
+  ],
+  "limits": {
+    "maxPerView": {
+      "selector": ".define",
+      "max": 2
+    }
+  },
+  "whenNotToUse": [
+    {
+      "when": "Every paragraph needs a definition",
+      "why": "The copy is too dense, and a page of pop-ups reads worse than plain words.",
+      "instead": "Rewrite the copy."
+    }
+  ]
+}

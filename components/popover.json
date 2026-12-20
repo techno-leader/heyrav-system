@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "pop",
+    "pop-anchor"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "A two-word label on hover",
+      "why": "A popover opens on click and holds a sentence worth reading.",
+      "instead": "Tooltip",
+      "see": "tooltip"
+    }
+  ]
+}

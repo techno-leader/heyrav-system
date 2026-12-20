@@ -1,0 +1,18 @@
+{
+  "classes": [
+    "field",
+    "input",
+    "input-group",
+    "help",
+    "error",
+    "otp"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "The answer runs past one line",
+      "why": "An input is one line, so a longer answer scrolls out of view as it is typed.",
+      "instead": "Textarea",
+      "see": "textarea"
+    }
+  ]
+}

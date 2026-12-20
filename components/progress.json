@@ -1,0 +1,21 @@
+{
+  "classes": [
+    "progress",
+    "bar",
+    "bar-solid",
+    "rail-v"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "Work a button started",
+      "why": "One surface per job: a second bar splits attention from the button that started it.",
+      "instead": "Morph button",
+      "see": "morph"
+    },
+    {
+      "when": "A short page the reader browses",
+      "why": "A permanent hairline over the hero competes with the one thing the page is for.",
+      "instead": "No progress bar. The home page has none."
+    }
+  ]
+}
