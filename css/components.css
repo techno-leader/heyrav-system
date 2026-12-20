@@ -337,7 +337,7 @@ a.card{display:block;text-decoration:none;color:var(--ink);transition:border-col
 
 /* ---------- toast [tools] ---------- */
 .toasts{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:var(--z-toast);display:grid;gap:var(--s-2);justify-items:center;pointer-events:none;}
-.toast{display:inline-flex;align-items:center;gap:calc(10px * var(--space-k));background:var(--ink);color:var(--paper);padding:calc(10px * var(--space-k)) calc(18px * var(--space-k));border-radius:var(--r-pill);font-size:var(--t-ui);box-shadow:var(--shadow-pop);pointer-events:auto;
+.toast{display:inline-flex;align-items:center;gap:var(--s-2);background:var(--ink);color:var(--paper);padding:var(--s-3) calc(18px * var(--space-k));border-radius:var(--r-pill);font-size:var(--t-ui);box-shadow:var(--shadow-pop);pointer-events:auto;
   animation:toast-in var(--d-move) var(--ease-out);}
 .toast.out{opacity:0;transform:translateY(-8px);transition:opacity var(--d-fast),transform var(--d-move) var(--ease-out);}
 .toast .icon{font-size:16px;}
