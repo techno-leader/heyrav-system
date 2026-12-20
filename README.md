@@ -63,3 +63,14 @@ The editor is one widget at the bottom of the page: a pencil when collapsed, a r
 - **Note**: drag a box and write a note for Claude.
 
 Everything autosaves on the device (`localStorage` "hr-edits"). **Raise a PR** writes the edits into `src/*.html` on a `copy-edits/…` branch, saves the full list in `edits/`, and opens a pull request that lists anything it could not place. **Copy for Claude** copies the same list as a message. Locally, `node scripts/apply-edits.mjs <file>` applies an exported list to `src/`. Run `node build.mjs` before merging. Visitors never load the editor: the page only fetches `js/edit.js` on a device that has unlocked it or when the address has `#edit`.
+
+## Licence
+
+The code, tokens and documentation are MIT: see [LICENSE](LICENSE). Use them in any product, commercial or not, and keep the notice.
+
+Not covered by that licence, and not for reuse:
+
+- the heyrav brand: `assets/brand/` (the mark, the lockup, the icons made from them)
+- the audio in `assets/audio/` and the images in `assets/img/`, `assets/sfx/` and the world folders
+
+Third-party parts keep their own licences: Phosphor icons and pixelarticons (MIT), and the fonts the system names (Onest is SIL OFL; check any font you swap in).

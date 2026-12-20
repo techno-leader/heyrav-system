@@ -1,4 +1,4 @@
-<page slug="brand" title="Brand" lede="Two marks: the swash lockup for signing things off, the master D for holding things. Pure black artwork - it dims, it never recolours." keywords="logo mark lockup identity swash d" status="shipped" used="Nav logo|index.html,Footer sign-off|case-viewryt.html">
+<page slug="brand" title="Brand" lede="Two marks: the swash lockup for signing things off, the master D for holding things. Pure black artwork - it dims, it never recolours." keywords="logo mark lockup identity swash d" status="stable" used="Nav logo|index.html,Footer sign-off|case-viewryt.html">
 <h2>The lockup</h2>
 <p>The swash (a leaf, 90 × 58 units), its dot, and the name set beside it. It signs every page off in the footer and doubles as the way home.</p>
 <example class="surface">
@@ -66,7 +66,7 @@
 <tokentable group="color"/>
 </page>
 
-<page slug="typography" title="Typography" lede="Onest carries display and body alike. Redaction 35 italic is the accent - on single words, never a whole block. Mono is for labels and numbers." keywords="type font onest redaction mono scale heading body label weight" status="shipped" used="Every page|index.html">
+<page slug="typography" title="Typography" lede="Onest carries display and body alike. Redaction 35 italic is the accent - on single words, never a whole block. Mono is for labels and numbers." keywords="type font onest redaction mono scale heading body label weight" status="stable" used="Every page|index.html">
 <h2>Families</h2>
 <div class="d-spec d-w-only"><code>--head-font</code><span><span class="h3"><span data-font="head-font">Onest</span> - <span data-say="type.head">display</span></span><br><span class="small" data-say="type.head.note"></span></span></div>
 <div class="d-spec"><code>--sans</code><span><span class="h3"><span data-font="sans">Onest</span> - <span data-say="type.sans">display &amp; body</span></span><br><span class="small" data-say="type.sans.note">Variable 400..600 from Google Fonts. A subrange request: 7 @font-face rules instead of 21.</span></span></div>
@@ -165,12 +165,12 @@
     <div class="d-box d-w-full">1fr · gap 56</div>
   </div>
 </example>
-<p><code>.cols</code> is the case-page split. The home page case row is <code>1fr 1.05fr</code> with a 64px gap, flipping its visual to the left on alternate rows.</p>
+<p><code>.cols</code> is the two-column split for long-form pages. A row of text beside media is <code>1fr 1.05fr</code> with a 64px gap, flipping its visual to the left on alternate rows.</p>
 <h2>Stacking</h2>
 <tokentable group="z"/>
 </page>
 
-<page slug="radius" title="Radius" lede="Six corner values, and one rule for nesting: an inner corner is the outer radius minus the gap between them, so curves stay parallel." keywords="corner border radius rounded pill" status="shipped">
+<page slug="radius" title="Radius" lede="Six corner values, and one rule for nesting: an inner corner is the outer radius minus the gap between them, so curves stay parallel." keywords="corner border radius rounded pill" status="stable">
 <example>
   <div class="d-stack"><div class="d-box r-xs"></div><code>--r-xs · 4</code></div>
   <div class="d-stack"><div class="d-box r-sm"></div><code>--r-sm · 8</code></div>
@@ -194,7 +194,7 @@
 <p>Components follow it the same way: a segmented control's selected item is <code>--r-sm</code> minus its 3px inset, a menu item is <code>--r-md</code> minus the menu's padding, and a device screen is <code>--r-device</code> minus its 2px edge. When the gap is as large as the outer radius or larger, the curves no longer read together; the inner element takes its own token from the scale.</p>
 </page>
 
-<page slug="elevation" title="Elevation" lede="One shadow. Surfaces are flat; only things that float above text get lifted." keywords="shadow depth elevation flat" status="shipped">
+<page slug="elevation" title="Elevation" lede="One shadow. Surfaces are flat; only things that float above text get lifted." keywords="shadow depth elevation flat" status="stable">
 <example class="surface">
   <div class="card d-w-sm"><b>Flat</b><p>A hairline and paper. Cards, figures, shots: no shadow.</p></div>
   <div class="pop d-static d-w-sm"><b>--shadow-pop</b>Popovers, menus, dialogs, toasts and the tool dock.</div>
@@ -206,7 +206,7 @@
 </div>
 </page>
 
-<page slug="motion" title="Motion" lede="Things settle. One house curve, seven durations named by role, every animation behind prefers-reduced-motion." keywords="animation easing duration transition reduced motion" status="shipped">
+<page slug="motion" title="Motion" lede="Things settle. One house curve, seven durations named by role, every animation behind prefers-reduced-motion." keywords="animation easing duration transition reduced motion" status="stable">
 <h2>Easing</h2>
 <example class="col">
   <div class="d-motion-track ease-out"><span class="d-motion"></span></div>
@@ -384,7 +384,7 @@ HRSoundUI.cue('success');   // a cue the page cannot see, in the world's voice
 HRSound.volume(0.5);        // master, 0 to 1</pre></div>
 </page>
 
-<page slug="icons" title="Iconography" lede="Phosphor Regular, inlined as SVG. Sized in em so one rule fits a 12px label and an 18px button." keywords="icon phosphor svg glyph" status="shipped">
+<page slug="icons" title="Iconography" lede="Phosphor Regular, inlined as SVG. Sized in em so one rule fits a 12px label and an 18px button." keywords="icon phosphor svg glyph" status="stable">
 <example>
   <ph arrow-right/><ph arrow-up-right/><ph arrow-left/><ph download-simple/><ph play/><ph pause/><ph speaker-high/><ph speaker-slash/><ph corners-out/><ph info/><ph magnifying-glass/><ph check/><ph x/><ph plus/><ph copy/><ph envelope-simple/><ph link-simple/><ph warning-circle/><ph check-circle/><ph caret-down/>
 </example>
@@ -405,15 +405,15 @@ HRSound.volume(0.5);        // master, 0 to 1</pre></div>
 </ul>
 </page>
 
-<page slug="imagery" title="Imagery" lede="Real work, shown honestly: screenshots in quiet frames, creatives at one size, illustrations made from the brand geometry." keywords="image photo screenshot grayscale particle illustration alt" status="shipped">
+<page slug="imagery" title="Imagery" lede="Real work, shown honestly: screenshots in quiet frames, creatives at one size, illustrations made from the brand geometry." keywords="image photo screenshot grayscale particle illustration alt" status="stable">
 <h2>Screenshots</h2>
 <p>Product screens sit in a device frame with no bezel and no shadow, or in a figure on <code>--surface</code>. Evidence is cropped to the part being discussed, never decorated.</p>
 <h2>Creatives</h2>
 <example class="block">
   <div class="ads">
-    <img src="../assets/img/ad-01.webp" alt="ViewRyt Meta ad, product on a plain background" width="600" height="600" loading="lazy">
-    <img src="../assets/img/ad-02.webp" alt="ViewRyt Meta ad, testimonial layout" width="600" height="600" loading="lazy">
-    <img src="../assets/img/ad-03.webp" alt="ViewRyt Meta ad, offer layout" width="600" height="600" loading="lazy">
+    <img src="../assets/img/ad-01.webp" alt="Square ad: product on a plain background" width="600" height="600" loading="lazy">
+    <img src="../assets/img/ad-02.webp" alt="Square ad: testimonial layout" width="600" height="600" loading="lazy">
+    <img src="../assets/img/ad-03.webp" alt="Square ad: offer layout" width="600" height="600" loading="lazy">
   </div>
 </example>
 <p>Three at one size, so none reads as the hero. They carry their own edges, so no panel frames them.</p>
@@ -461,15 +461,15 @@ HRSound.volume(0.5);        // master, 0 to 1</pre></div>
 <tr><td>No em dashes - a spaced hyphen instead</td><td><code>Built for one page - and it sold.</code></td></tr>
 <tr><td>Straight quotes, not curly</td><td><code>"like this"</code></td></tr>
 <tr><td>Multipliers take a capital X</td><td><code>3.2X · 31X</code>, never <code>3.2×</code></td></tr>
-<tr><td>Rupees with the symbol</td><td><code>₹399</code></td></tr>
+<tr><td>Currency with its symbol, before the number</td><td><code>₹399 · $49</code></td></tr>
 <tr><td>Ranges with an arrow in prose, en dash in numbers</td><td><code>2022 → 2023 · ₹6–15k</code></td></tr>
 <tr><td>British spelling in UI</td><td><code>colour</code></td></tr>
-<tr><td>Sentence case for headings and buttons</td><td><code>Explore Case Study</code> is the one title-case exception, kept as shipped</td></tr>
+<tr><td>Sentence case for headings and buttons</td><td><code>Create project</code>, never <code>Create Project</code></td></tr>
 </tbody></table>
-<h2>Case-study copy</h2>
+<h2>Long-form copy</h2>
 <ul>
 <li>Lead with the claim, then the evidence. One claim per section.</li>
-<li>Name the problem, not the process: "Why patients never came back", not "Research phase".</li>
+<li>Name the problem, not the process: "Why customers never came back", not "Research phase".</li>
 <li>Annotations say what to look at, in one line.</li>
 <li>No process theatre - personas and SWOT are cut unless they changed a decision.</li>
 </ul>

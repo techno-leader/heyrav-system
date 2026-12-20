@@ -25,12 +25,12 @@ html[data-world="aurora"]{background-color:var(--paper);}
 [data-world="aurora"] :focus-visible{outline:2px solid var(--focus);outline-offset:3px;box-shadow:0 0 0 7px var(--glow);}
 
 /* ---------- glass, lit at the edge where the pointer is ---------- */
-[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.d-ex,.ia-leaf,.morph-panel){position:relative;isolation:isolate;}
-[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.ia-leaf)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;
+[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.d-ex,.ia-leaf,.morph-panel),[data-world="aurora"] :is(.card,.pager a,.d-wcard,.d-tile,.d-ex,.ia-leaf,.morph-panel){position:relative;isolation:isolate;}
+[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.ia-leaf)::after,[data-world="aurora"] :is(.card,.pager a,.d-wcard,.d-tile,.ia-leaf)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;
   background:radial-gradient(280px circle at var(--gx,50%) var(--gy,50%),var(--glow),transparent 65%);transition:opacity var(--d-slow) var(--ease-out);}
-@media (hover:hover) and (pointer:fine){[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.ia-leaf):hover::after{opacity:1;}}
-[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.morph-panel,.toast){box-shadow:inset 0 1px 0 var(--edge),var(--lift);}
-[data-world="aurora"] .case-nav a{background:var(--panel);}
+@media (hover:hover) and (pointer:fine){[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.ia-leaf):hover::after,[data-world="aurora"] :is(.card,.pager a,.d-wcard,.d-tile,.ia-leaf):hover::after{opacity:1;}}
+[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.morph-panel,.toast),[data-world="aurora"] :is(.card,.pager a,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.morph-panel,.toast){box-shadow:inset 0 1px 0 var(--edge),var(--lift);}
+[data-world="aurora"] .case-nav a,[data-world="aurora"] .pager a{background:var(--panel);}
 [data-world="aurora"] .d-panel{border-color:var(--line);}
 [data-world="aurora"] :is(.d-ex,.d-code){background:color-mix(in srgb,var(--paper) 78%,transparent);}
 [data-world="aurora"] .d-side{background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(14px);}
@@ -92,7 +92,7 @@ html[data-world="aurora"]{background-color:var(--paper);}
 /* ---------- reading patterns ---------- */
 [data-world="aurora"] .step::before{color:var(--sky-a);text-shadow:0 0 10px color-mix(in srgb,var(--sky-a) 60%,transparent);}
 [data-world="aurora"] .did li::before{content:"✦" / "";color:var(--sky-b);}
-[data-world="aurora"] :is(.table,.cmp) td{transition:background var(--d-base);}
+[data-world="aurora"] :is(.table,.cmp) td,[data-world="aurora"] :is(.table,.table-compare) td{transition:background var(--d-base);}
 @media (hover:hover) and (pointer:fine){[data-world="aurora"] .table tbody tr:hover td{background:var(--glow);}}
 [data-world="aurora"] :is(.pin,.keys .k){background:var(--accent-fill);color:var(--on-accent);box-shadow:0 0 0 5px var(--glow),0 0 16px var(--sky-a);}
 [data-world="aurora"] .loop-node .ring{background:var(--panel);backdrop-filter:var(--glass);box-shadow:0 0 18px -6px var(--glow);}

@@ -39,17 +39,17 @@
 [data-world="sunken"] .d-ex{background:var(--sk-glass-2);border-color:transparent;box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line);}
 
 /* ---------- panels: panes of thick, clear water ---------- */
-[data-world="sunken"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.case-nav a,.acc){
+[data-world="sunken"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.case-nav a,.acc),[data-world="sunken"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.pager a,.acc){
   background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 38%,transparent),var(--sk-glass-2);
   border:1px solid transparent;border-radius:var(--r-lg);
   box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line),var(--lift);}
-[data-world="sunken"][data-theme="dark"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.case-nav a,.acc){
+[data-world="sunken"][data-theme="dark"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.case-nav a,.acc),[data-world="sunken"][data-theme="dark"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.pager a,.acc){
   background:linear-gradient(180deg,rgba(140,240,230,.07),transparent 40%),var(--sk-glass-2);}
 /* anything that floats over other words (a dialog, menu, popover, toast, a definition) is near-opaque and blurs what is under it,
    so the words beneath never show through the words on top */
 [data-world="sunken"] body :is(.dlg,.drawer,.menu,.pop,.toast,.define-box){background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 45%),color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);}
 [data-world="sunken"][data-theme="dark"] body :is(.dlg,.drawer,.menu,.pop,.toast,.define-box){background:linear-gradient(180deg,rgba(140,240,230,.07),transparent 45%),color-mix(in srgb,var(--panel) 94%,transparent);}
-@media (hover:hover) and (pointer:fine){[data-world="sunken"] :is(a.card,.d-wcard,.case-nav a):hover{translate:0 -3px;box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line-2),var(--lift-hover);}}
+@media (hover:hover) and (pointer:fine){[data-world="sunken"] :is(a.card,.d-wcard,.case-nav a):hover,[data-world="sunken"] :is(a.card,.d-wcard,.pager a):hover{translate:0 -3px;box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line-2),var(--lift-hover);}}
 
 [data-world="sunken"] .toast{color:var(--ink);}
 [data-world="sunken"] .toast .icon{color:var(--ok);}

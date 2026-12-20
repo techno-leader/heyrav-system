@@ -1,0 +1,55 @@
+/* heyrav.in's own layer: the patterns only the portfolio uses (its nav bar and
+   sign-off, the process loop, the IA tree, the illustration and ad frames).
+   Not part of heyrav.css: products never need it. The docs link it after
+   heyrav.css so the heyrav.in pages can show them. */
+/* heyrav.in's own names for system components. Its pages carry their own CSS for
+   these, and worlds.css styles them next to the system names so a world looks the
+   same on heyrav.in: .case-link .contact-actions (.btn-primary, .btn-ghost),
+   .case-nav (.pager), .cmp (.table-compare), .ia-path (.crumbs-path). */
+.fx-wrap{position:relative;width:100%;aspect-ratio:4/3;border-radius:var(--r-lg);overflow:hidden;background:var(--paper);border:var(--bw) var(--bs) var(--line-2);}
+.fx-wrap > *{display:block;width:100%;height:100%;object-fit:cover;}
+/* ad row: three squares, inner radius steps down one level */
+.ads{display:flex;gap:var(--s-6);}
+.ads img{flex:1 1 0;min-width:0;width:100%;height:auto;display:block;border-radius:var(--r-md);}
+.phone .pbar{position:absolute;right:-16px;top:14%;bottom:14%;width:3px;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden;}
+.phone .pbar i{position:absolute;left:0;top:0;width:100%;height:var(--p,30%);background:var(--ink-3);border-radius:var(--r-pill);}
+/* nav bar */
+.nav{display:flex;justify-content:space-between;align-items:center;padding:var(--s-3) var(--gutter);font-size:13px;letter-spacing:.02em;background:var(--paper);border-bottom:var(--bw) var(--bs) var(--line);transition:transform var(--d-move) var(--ease-out);}
+
+.nav.is-tucked{transform:translateY(-100%);}
+.nav:focus-within{transform:translateY(0);}
+.nav .logo{opacity:1;display:inline-flex;align-items:center;min-height:var(--target);}
+.nav .logo img{display:block;height:28px;width:auto;}
+.nav .links{display:flex;gap:var(--s-7);}
+.nav a{color:var(--ink);text-decoration:none;opacity:.65;transition:opacity var(--d-fast);display:inline-flex;align-items:center;gap:calc(6px * var(--space-k));min-height:var(--target);}
+.nav .logo{opacity:1;} @media (hover:hover) and (pointer:fine){.nav a:hover{opacity:1;}}
+/* footer sign-off */
+.foot{display:flex;align-items:center;border-top:var(--bw) var(--bs) var(--line);padding:calc(26px * var(--space-k)) 0 calc(30px * var(--space-k));}
+
+.sig{display:inline-flex;align-items:center;min-height:var(--target);text-decoration:none;transition:opacity var(--d-move);}
+@media (hover:hover) and (pointer:fine){.sig:hover{opacity:.6;}}
+.sig img{display:block;height:32px;width:auto;}
+/* process loop */
+.loop{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s-3);}
+.loop-node{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:calc(14px * var(--space-k));}
+.loop-node .ring{display:grid;place-items:center;width:64px;height:64px;border-radius:var(--r-pill);border:var(--bw) var(--bs) var(--line);background:var(--paper);font-size:var(--t-sub);color:var(--ink-2);}
+.loop-node b{font-family:var(--head-font);font-weight:var(--w-head);font-size:var(--t-body);line-height:1.3;max-width:14ch;}
+.loop-node.end .ring{background:var(--ink);border-color:var(--ink);color:var(--paper);}
+.loop-arrow{flex:none;margin-top:calc(22px * var(--space-k));font-size:var(--t-sub);color:var(--ink-3);}
+/* IA tree */
+.ia-tree{border:var(--bw) var(--bs) var(--line);border-radius:var(--r-lg);padding:var(--s-7);background:var(--surface);}
+.ia-tree .crumbs-path{margin-bottom:calc(22px * var(--space-k));}
+.ia-branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:calc(10px * var(--space-k));padding-top:calc(18px * var(--space-k));border-top:var(--bw) var(--bs) var(--line);}
+.ia-leaf{min-width:0;overflow-wrap:break-word;border:var(--bw) var(--bs) var(--line);border-radius:var(--r-sm);padding:var(--s-3) calc(10px * var(--space-k));background:var(--panel);backdrop-filter:var(--glass);box-shadow:var(--lift);font-size:var(--t-body);color:var(--ink-body);text-align:center;}
+
+@media (max-width:900px){
+  .loop{flex-wrap:wrap;}
+}
+@media (max-width:640px){
+  .nav{padding:var(--s-1) var(--gutter);}
+  .ads{flex-direction:column;}
+  .ia-branches{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (prefers-reduced-motion:reduce){
+  .nav,.nav a,.sig{transition:none;}
+}

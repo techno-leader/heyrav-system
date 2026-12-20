@@ -1,9 +1,9 @@
-<page slug="accordion" title="Accordion" status="spec" lede="Native details and summary, restyled. Use it for FAQs and long reference material that most readers skip." keywords="details summary collapsible faq expand">
+<page slug="accordion" title="Accordion" status="experimental" lede="Native details and summary, restyled. Use it for FAQs and long reference material that most readers skip." keywords="details summary collapsible faq expand">
 <example class="block">
   <div class="d-w-md">
-    <details class="acc" open><summary>What does Dentomate cost? <ph plus/></summary><div class="acc-body">Pricing is set per clinic after a call. The case study leaves it out on purpose.</div></details>
+    <details class="acc" open><summary>Can I change my plan later? <ph plus/></summary><div class="acc-body">Yes. Upgrades apply at once; a downgrade starts with the next billing period.</div></details>
     <details class="acc"><summary>Which tools made the brand assets? <ph plus/></summary><div class="acc-body">The heyrav tools: Line Field, Grid Pens, Dot Matrix, Stagger and Glitch.</div></details>
-    <details class="acc"><summary>Is there a dark theme? <ph plus/></summary><div class="acc-body">Defined in the system, opt-in with data-theme="dark". The portfolio stays light.</div></details>
+    <details class="acc"><summary>Is there a dark theme? <ph plus/></summary><div class="acc-body">Defined in the system, opt-in with data-theme="dark". Light stays the default.</div></details>
   </div>
 </example>
 <h2>Guidelines</h2>
@@ -12,12 +12,12 @@
 <p><code>&lt;details&gt;</code> is keyboard and screen-reader ready with no script. The plus rotates to a cross (45°) on open; it is decorative.</p>
 </page>
 
-<page slug="avatar" title="Avatar" status="spec" lede="A person or a client, in a circle. Photos sit grayscale to match the neutral surface; initials are the fallback." keywords="profile picture user initials group">
+<page slug="avatar" title="Avatar" status="experimental" lede="A person or a client, in a circle. Photos sit grayscale to match the neutral surface; initials are the fallback." keywords="profile picture user initials group">
 <example>
   <span class="avatar avatar-sm">RP</span>
   <span class="avatar">RP</span>
   <span class="avatar avatar-lg">RP</span>
-  <span class="avatar"><img src="../assets/img/observe.webp" alt="Ravindra Pratap"></span>
+  <span class="avatar"><img src="../assets/img/observe.webp" alt="Priya Sharma"></span>
 </example>
 <h2>Group</h2>
 <example>
@@ -31,7 +31,7 @@
 </tbody></table>
 </page>
 
-<page slug="badge" title="Badge" status="spec" lede="A short mono label for status or category. Neutral by default; the status tints only when the state is the point." keywords="tag label status pill chip" used="Annotation tag|case-viewryt.html">
+<page slug="badge" title="Badge" status="experimental" lede="A short mono label for status or category. Neutral by default; the status tints only when the state is the point." keywords="tag label status pill chip" used="Annotation tag|case-viewryt.html">
 <example>
   <span class="badge">Neutral</span>
   <span class="badge badge-solid">Shipped</span>
@@ -44,26 +44,26 @@
   <span class="badge badge-danger"><span class="dot"></span>Failed</span>
 </example>
 <h2>Annotation tag</h2>
-<p>Shipped on the ViewRyt phone walkthrough: a mono chip struck from <code>--tint</code> at 16%, so it stays a tint over any surface.</p>
+<p>A mono chip struck from <code>--tint</code> at 16%, so it stays a tint over any surface, including over images and media.</p>
 <example>
   <span class="tag">Above the fold</span>
 </example>
 </page>
 
-<page slug="breadcrumb" title="Breadcrumb" status="tools" lede="Where you are, one level at a time. Text only - no icons in navigation chrome." keywords="crumbs path navigation hierarchy" used="Tools rail">
+<page slug="breadcrumb" title="Breadcrumb" status="beta" lede="Where you are, one level at a time. Text only - no icons in navigation chrome." keywords="crumbs path navigation hierarchy" used="Tools rail">
 <example>
   <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="#">heyrav</a></li><li class="sep" aria-hidden="true">/</li><li><a href="#">tools</a></li><li class="sep" aria-hidden="true">/</li><li><span aria-current="page">Line Field</span></li></ol></nav>
 </example>
 <h2>Path variant</h2>
-<p>Shipped on the IRBS case as the IA tree's path: uppercase mono, the current node in ink.</p>
+<p>The path variant reads a location as a path: uppercase mono, the current node in ink.</p>
 <example>
-  <div class="ia-path"><span>OneStop</span><span>Services</span><span>Room booking</span></div>
+  <div class="crumbs-path"><span>Workspace</span><span>Billing</span><span>Invoices</span></div>
 </example>
 <h2>Accessibility</h2>
 <p>Wrap in <code>&lt;nav aria-label="Breadcrumb"&gt;</code>, mark the current page with <code>aria-current="page"</code>, and hide separators from assistive tech.</p>
 </page>
 
-<page slug="button" title="Button" status="shipped" lede="One form across the site: the solid ink pill. Hover strengthens - the fill goes one measured grade darker, never paler." keywords="cta action pill primary ghost link" used="Explore Case Study|index.html#work,Contact actions|index.html#contact,Video controls|index.html#ad-studio">
+<page slug="button" title="Button" status="stable" lede="One form for every action: the solid ink pill. Hover strengthens - the fill goes one measured grade darker, never paler." keywords="cta action pill primary ghost link" used="Explore Case Study|index.html#work,Contact actions|index.html#contact,Video controls|index.html#ad-studio">
 <h2>Variants</h2>
 <example>
   <button class="btn btn-primary">Primary</button>
@@ -72,15 +72,15 @@
   <button class="btn btn-danger">Delete</button>
 </example>
 <table class="d-tbl"><thead><tr><th>Variant</th><th>Use</th></tr></thead><tbody>
-<tr><td><code>.btn-primary</code></td><td>The one action a section wants. Shipped as <code>.case-link</code> and <code>.contact-actions .primary</code>.</td></tr>
-<tr><td><code>.btn-ghost</code></td><td>The secondary action next to a primary. Shipped as <code>.contact-actions .ghost</code> (Resume download).</td></tr>
+<tr><td><code>.btn-primary</code></td><td>The one action a section wants.</td></tr>
+<tr><td><code>.btn-ghost</code></td><td>The secondary action next to a primary.</td></tr>
 <tr><td><code>.btn-quiet</code></td><td>Toolbar and dock actions where many sit together.</td></tr>
 <tr><td><code>.btn-danger</code></td><td>Destructive confirmation inside a dialog. Spec.</td></tr>
 </tbody></table>
 <h2>With icon</h2>
 <example>
-  <a class="btn btn-primary" href="#">Explore Case Study <ph arrow-right/></a>
-  <a class="btn btn-ghost" href="#"><ph download-simple/> Resume</a>
+  <a class="btn btn-primary" href="#">Create project <ph arrow-right/></a>
+  <a class="btn btn-ghost" href="#"><ph download-simple/> Export</a>
   <button class="btn btn-ghost btn-icon" aria-label="Copy link"><ph link-simple/></button>
 </example>
 <p>A trailing arrow nudges 3px right on hover (<code>--d-slow</code>, <code>--ease-out</code>). Icon-only buttons are 44 × 44 and always carry <code>aria-label</code>.</p>
@@ -96,7 +96,7 @@
   <button class="btn btn-primary">Pill</button>
   <button class="btn btn-primary btn-rect">Rect</button>
 </example>
-<p>Pills on the site. <code>.btn-rect</code> (<code>--r-sm</code>) only in dense tool UI, where pills read as chips.</p>
+<p>Pills by default. <code>.btn-rect</code> (<code>--r-sm</code>) only in dense tool UI, where pills read as chips.</p>
 <h2>States</h2>
 <example>
   <button class="btn btn-primary" data-pending>Click: pending</button>
@@ -108,12 +108,12 @@
 <h2>Hover grade</h2>
 <p><code>--ink</code> (L* 7.2) to <code>--ink-hover</code> (L* 12.7): a +5.5 step picked from a ladder of five. The old hover went to <code>--ink-3</code>, +39.2, and the button went pale exactly when touched.</p>
 <div class="d-dd">
-  <div><b><ph check/>Do</b><ul><li>Use a <code>&lt;button&gt;</code> for actions and an <code>&lt;a&gt;</code> for navigation.</li><li>Label with the outcome: "Explore Case Study", "Resume".</li></ul></div>
+  <div><b><ph check/>Do</b><ul><li>Use a <code>&lt;button&gt;</code> for actions and an <code>&lt;a&gt;</code> for navigation.</li><li>Label with the outcome: "Create project", "Export".</li></ul></div>
   <div class="dont"><b><ph x/>Don't</b><ul><li>Lift buttons with a shadow or translate on hover.</li></ul></div>
 </div>
 </page>
 
-<page slug="card" title="Card" status="shipped" lede="Cards are read, not clicked: flat paper, a hairline, no hover. When a card is a link, the border darkens - nothing lifts." keywords="tile panel box surface" used="Findings cards|case-viewryt.html,Case nav|case-irbs.html">
+<page slug="card" title="Card" status="stable" lede="Cards are read, not clicked: flat paper, a hairline, no hover. When a card is a link, the border darkens - nothing lifts." keywords="tile panel box surface" used="Findings cards|case-viewryt.html,Case nav|case-irbs.html">
 <example class="block">
   <div class="cards">
     <div class="card"><i>Finding 01</i><b>The page asked before it showed</b><p>The form sat above the product, so visitors were asked for a number before they knew what it bought.</p></div>
@@ -123,8 +123,8 @@
 <h2>Link card</h2>
 <example class="block">
   <div class="cards">
-    <a class="card" href="#"><i>Case study</i><b>IRBS <ph arrow-right/></b><p>Room bookings inside OneStop.</p></a>
-    <a class="card" href="#"><i>Case study</i><b>Dentomate <ph arrow-right/></b><p>A recall loop for dental clinics.</p></a>
+    <a class="card" href="#"><i>Project</i><b>Atlas <ph arrow-right/></b><p>The new booking flow, due in June.</p></a>
+    <a class="card" href="#"><i>Project</i><b>Harbor <ph arrow-right/></b><p>Reminders that bring customers back.</p></a>
   </div>
 </example>
 <h2>Anatomy</h2>
@@ -137,9 +137,9 @@
 <p><code>&lt;i&gt;</code> is legitimate inside <code>.card</code> as the eyebrow; it is only chrome inside <code>.impact</code>, where there are no sublabels.</p>
 </page>
 
-<page slug="checkbox" title="Checkbox" status="spec" lede="Native inputs, restyled with appearance:none - forms, labels and keyboard come from the platform." keywords="check tick form boolean">
+<page slug="checkbox" title="Checkbox" status="experimental" lede="Native inputs, restyled with appearance:none - forms, labels and keyboard come from the platform." keywords="check tick form boolean">
 <example class="col narrow">
-  <label class="check"><input type="checkbox" checked> Include case studies</label>
+  <label class="check"><input type="checkbox" checked> Include archived projects</label>
   <label class="check"><input type="checkbox"> Include experiments</label>
   <label class="check"><input type="checkbox" class="d-indet"> Some selected</label>
   <label class="check"><input type="checkbox" disabled> Disabled</label>
@@ -148,9 +148,9 @@
 <ul><li>The whole label is the target; the row is 44px tall even though the box is 18.</li><li>Indeterminate is set from script (<code>el.indeterminate = true</code>), never from markup.</li></ul>
 </page>
 
-<page slug="chip" title="Chip" status="tools" lede="A pressable pill for presets and filters. aria-pressed carries the state; a pressed chip fills with ink." keywords="filter toggle preset pill tag" used="Tool presets">
+<page slug="chip" title="Chip" status="beta" lede="A pressable pill for presets and filters. aria-pressed carries the state; a pressed chip fills with ink." keywords="filter toggle preset pill tag" used="Tool presets">
 <example>
-  <div class="chips"><button class="chip" aria-pressed="true">All</button><button class="chip" aria-pressed="false">Case studies</button><button class="chip" aria-pressed="false">Experiments</button><button class="chip" aria-pressed="false">Writing</button></div>
+  <div class="chips"><button class="chip" aria-pressed="true">All</button><button class="chip" aria-pressed="false">Open</button><button class="chip" aria-pressed="false">In review</button><button class="chip" aria-pressed="false">Done</button></div>
 </example>
 <h2>Single choice</h2>
 <p>Add <code>data-single</code> to the group and only one chip stays pressed - this is how the tools' presets work.</p>
@@ -160,7 +160,7 @@
 <p>Chips are 44px tall at <code>--t-ui</code>.</p>
 </page>
 
-<page slug="code" title="Code block" status="spec" lede="Mono on --surface, with an optional file header and copy button. Inline code gets a soft surface-2 pill." keywords="pre snippet syntax mono inline">
+<page slug="code" title="Code block" status="experimental" lede="Mono on --surface, with an optional file header and copy button. Inline code gets a soft surface-2 pill." keywords="pre snippet syntax mono inline">
 <example class="block">
   <div class="code">
     <div class="code-head">tokens.css<button class="d-copy" type="button" aria-label="Copy code"><ph copy/></button></div>
@@ -178,13 +178,13 @@
 <p>13px mono at line-height 1.6, tab size 2, horizontal scroll instead of wrapping. Highlighting stays monochrome - tags in ink, attributes in <code>--ink-3</code>, strings italic.</p>
 </page>
 
-<page slug="dialog" title="Dialog" status="spec" lede="Native dialog with showModal(): focus trap, Escape and an inert page come from the platform. 20px shell, one shadow." keywords="modal popup confirm overlay">
+<page slug="dialog" title="Dialog" status="experimental" lede="Native dialog with showModal(): focus trap, Escape and an inert page come from the platform. 20px shell, one shadow." keywords="modal popup confirm overlay">
 <example>
   <button class="btn btn-ghost" data-open="dlg-demo">Open dialog</button>
   <button class="btn btn-ghost" data-open="dlg-danger">Destructive</button>
   <dialog class="dlg" id="dlg-demo" aria-labelledby="dlg-demo-t">
-    <h2 id="dlg-demo-t">Download the resume?</h2>
-    <p>A one-page PDF, 180 KB. It opens in a new tab.</p>
+    <h2 id="dlg-demo-t">Export this report?</h2>
+    <p>A 4-page PDF, 180 KB. It opens in a new tab.</p>
     <div class="dlg-actions"><button class="btn btn-ghost btn-sm" data-close>Cancel</button><a class="btn btn-primary btn-sm" href="#" data-close><ph download-simple/> Download</a></div>
   </dialog>
   <dialog class="dlg" id="dlg-danger" aria-labelledby="dlg-danger-t">
@@ -198,26 +198,26 @@
 <ul><li>Name both buttons with what they do: "Keep draft" / "Delete draft".</li><li>Put the safe action first; the destructive one is the only coloured button.</li></ul>
 </page>
 
-<page slug="divider" title="Divider" status="shipped" lede="One hairline colour for every rule on the site. Rules separate; they never decorate." keywords="hr rule separator line" used="Sections|index.html,Impact columns|case-viewryt.html">
+<page slug="divider" title="Divider" status="stable" lede="One hairline colour for every rule. Rules separate; they never decorate." keywords="hr rule separator line" used="Sections|index.html,Impact columns|case-viewryt.html">
 <example class="col">
   <hr class="divider">
   <div class="divider-label">Or</div>
 </example>
 <h2>Vertical</h2>
 <example>
-  <span class="small">Work</span><span class="divider-v"></span><span class="small">About</span><span class="divider-v"></span><span class="small">Resume</span>
+  <span class="small">Edited 2h ago</span><span class="divider-v"></span><span class="small">3 comments</span><span class="divider-v"></span><span class="small">Shared</span>
 </example>
 </page>
 
-<page slug="drawer" title="Drawer" status="spec" lede="A dialog that slides from the right, or rises as a sheet on phones. For settings and detail that keep the page in view." keywords="sheet side panel offcanvas">
+<page slug="drawer" title="Drawer" status="experimental" lede="A dialog that slides from the right, or rises as a sheet on phones. For settings and detail that keep the page in view." keywords="sheet side panel offcanvas">
 <example>
   <button class="btn btn-ghost" data-open="drw-demo">Open drawer</button>
   <button class="btn btn-ghost" data-open="drw-sheet">Open sheet (phone)</button>
   <dialog class="drawer" id="drw-demo" aria-labelledby="drw-t">
     <h2 id="drw-t" class="h4">Filters</h2>
     <div class="d-stack d-drawer-body">
-      <label class="check"><input type="checkbox" checked> Case studies</label>
-      <label class="check"><input type="checkbox"> Experiments</label>
+      <label class="check"><input type="checkbox" checked> Assigned to me</label>
+      <label class="check"><input type="checkbox"> Overdue</label>
       <button class="btn btn-primary btn-block" data-close>Apply</button>
     </div>
   </dialog>
@@ -229,14 +229,14 @@
 <p>Built on the same native <code>&lt;dialog&gt;</code> as <a href="../dialog/">Dialog</a>. Slides in with <code>--ease-snap</code> over <code>--d-modal</code>. Below 640, <code>.drawer-sheet</code> rises from the bottom instead.</p>
 </page>
 
-<page slug="drop-zone" title="Drop zone" status="tools" lede="A dashed target for files. Dashed means empty and waiting; it turns solid once something is in it." keywords="upload file drag drop dropzone" used="Tools image inputs">
+<page slug="drop-zone" title="Drop zone" status="beta" lede="A dashed target for files. Dashed means empty and waiting; it turns solid once something is in it." keywords="upload file drag drop dropzone" used="Tools image inputs">
 <example class="narrow">
   <label class="drop"><ph upload-simple/> Drop an image or click to choose<small>PNG, JPG or WebP, up to 10 MB</small><input type="file" class="sr-only" accept="image/*"></label>
 </example>
 <p>The whole zone is a <code>&lt;label&gt;</code> for a visually hidden file input, so click and keyboard work without script. Add <code>.over</code> while dragging.</p>
 </page>
 
-<page slug="glossary" title="Glossary term" status="shipped" lede="A term the reader may not know, defined in place on click - the sentence stays short and nobody leaves the page." keywords="define definition popover term tooltip inline" used="Case pages|case-viewryt.html,Home|index.html">
+<page slug="glossary" title="Glossary term" status="stable" lede="A term the reader may not know, defined in place on click - the sentence stays short and nobody leaves the page." keywords="define definition popover term tooltip inline" used="Case pages|case-viewryt.html,Home|index.html">
 <example class="left">
   <p class="prose">The page converted through a <span class="define"><button class="define-t" aria-expanded="false" aria-controls="def-1">CTA<ph info class="define-i"/></button><span class="define-box" id="def-1" role="note" hidden>Call to action - the one button a section wants you to press.</span></span> placed under the fold.</p>
 </example>
@@ -244,14 +244,14 @@
 <ul><li>A real <code>&lt;button&gt;</code> with <code>aria-expanded</code> and <code>aria-controls</code>; the box is <code>hidden</code> until opened.</li><li>One open at a time; outside click or Escape closes and returns focus.</li><li>The Phosphor Info glyph is one shape, so nothing sits off-centre the way a bordered "i" did.</li></ul>
 </page>
 
-<page slug="input" title="Input" status="tools" lede="44px tall, hairline border, ink on focus. Label above, help or error below - never placeholder-as-label." keywords="text field form textbox search otp" used="Tool rails">
+<page slug="input" title="Input" status="beta" lede="44px tall, hairline border, ink on focus. Label above, help or error below - never placeholder-as-label." keywords="text field form textbox search otp" used="Tool rails">
 <example class="narrow">
-  <div class="field"><label for="in-1">Project name</label><input class="input" id="in-1" placeholder="ViewRyt"><span class="help">Shown on the case card.</span></div>
+  <div class="field"><label for="in-1">Project name</label><input class="input" id="in-1" placeholder="Atlas redesign"><span class="help">Shown on the project card.</span></div>
 </example>
 <h2>States</h2>
 <example class="col narrow">
   <div class="field"><label for="in-2">Phone</label><input class="input" id="in-2" value="98290" aria-invalid="true" aria-describedby="in-2-e"><span class="error" id="in-2-e"><ph warning-circle/> Enter a 10-digit phone number</span></div>
-  <div class="field"><label for="in-3">Disabled</label><input class="input" id="in-3" value="heyrav.in" disabled></div>
+  <div class="field"><label for="in-3">Disabled</label><input class="input" id="in-3" value="acme.studio" disabled></div>
 </example>
 <h2>With icon and shortcut</h2>
 <example class="narrow">
@@ -265,14 +265,14 @@
 <ul><li>Every input has a visible <code>&lt;label&gt;</code>. Placeholders are examples, not labels.</li><li>Errors set <code>aria-invalid</code> and are linked with <code>aria-describedby</code>; the message says how to fix it.</li><li>Focus shows a 3px ink halo plus an ink border - visible without colour.</li></ul>
 </page>
 
-<page slug="kbd" title="Kbd" status="tools" lede="A keyboard key. Mono, a hairline cap with a 1px base." keywords="keyboard shortcut key hotkey" used="Tool dock">
+<page slug="kbd" title="Kbd" status="beta" lede="A keyboard key. Mono, a hairline cap with a 1px base." keywords="keyboard shortcut key hotkey" used="Tool dock">
 <example>
   <span class="kbd">⌘</span><span class="kbd">K</span><span class="small">Search</span>
   <span class="kbd">Z</span><span class="small">Undo</span>
   <span class="kbd">Shift</span><span class="kbd">Z</span><span class="small">Redo</span>
 </example>
 </page>
-<page slug="keycap" title="Keycap" status="spec" lede="A key you can press. It sinks into its plate while held and springs back past rest, and while the world changes, rings in the new world's colours ripple out of it." keywords="key button press 3d mechanical pressable isometric random world R shortcut escape" js="keycap">
+<page slug="keycap" title="Keycap" status="experimental" lede="A key you can press. It sinks into its plate while held and springs back past rest, and while the world changes, rings in the new world's colours ripple out of it." keywords="key button press 3d mechanical pressable isometric random world R shortcut escape" js="keycap">
 <example class="col">
   <div class="d-keycap"><button class="keycap" type="button" data-world-random data-glyph="mark" aria-keyshortcuts="r" aria-label="A random world"><span class="keycap-glyph">R</span></button><span class="keycap-note">Press R for a new world · Esc to go back</span></div>
 </example>
