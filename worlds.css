@@ -163,7 +163,7 @@ html.w-switching.w-fx::view-transition-old(root){animation:w-hold var(--w-fx-d,1
 /* corners step where the browser can cut them, and stay square where it cannot */
 @supports (corner-shape:notch){
   [data-world="pixel"]{--r-xs:3px;--r-sm:6px;--r-md:9px;--r-lg:9px;--r-device:12px;--r-pill:6px;}
-  [data-world="pixel"] :is(.btn,.case-link,.chip,.card,.input,.txt,.sel,.dlg,.drawer,.menu,.pop,.define-box,.badge,.tag,.seg,.seg button,.code,.fig,.fx-wrap,.phone,.phone .screen,.vid,.toast,.case-nav a,.ia-tree,.ia-leaf,.kbd,kbd,.skel-block,.tip [role="tooltip"],.d-panel,.d-ex,.d-search,.d-nav a,.d-note,.d-tile,.d-hero,.d-k,.d-world,.d-worlds,.d-wcard,.vid-bar,.vid-btn,.drop,.tabs [role="tab"],.menu [role="menuitem"],code.inline,.prose code,.d-doc code,.morph-panel,.d-chip){corner-shape:notch;}
+  [data-world="pixel"] :is(.btn,.case-link,.chip,.card,.input,.txt,.sel,.dlg,.drawer,.menu,.pop,.define-box,.badge,.tag,.seg,.seg button,.code,.fig,.fx-wrap,.phone,.phone .screen,.vid,.toast,.case-nav a,.ia-tree,.ia-leaf,.kbd,kbd,.skel-block,.tip [role="tooltip"],.d-panel,.d-ex,.d-search,.d-nav a,.d-note,.d-tile,.d-hero,.d-k,.d-world,.d-worlds,.d-wcard,.vid-bar,.vid-btn,.drop,.tabs [role="tab"],.menu [role="menuitem"],code.inline,.prose code,.d-doc code,.morph-panel,.d-chip),[data-world="pixel"] :is(.btn,.case-link,.chip,.card,.input,.txt,.sel,.dlg,.drawer,.menu,.pop,.define-box,.badge,.tag,.seg,.seg button,.code,.fig,.fx-wrap,.phone,.phone .screen,.vid,.toast,.pager a,.ia-tree,.ia-leaf,.kbd,kbd,.skel-block,.tip [role="tooltip"],.d-panel,.d-ex,.d-search,.d-nav a,.d-note,.d-tile,.d-hero,.d-k,.d-world,.d-worlds,.d-wcard,.vid-bar,.vid-btn,.drop,.tabs [role="tab"],.menu [role="menuitem"],code.inline,.prose code,.d-doc code,.morph-panel,.d-chip){corner-shape:notch;}
 }
 [data-world="pixel"] :is(.avatar,.tgl .sw,.check input[type="radio"],.skel-circle,.badge .dot,.pin,.keys .k,.loop-node .ring,.vid-start .ring,.d-world i,.d-wcard i,.bar,.rail-v,.rail-v i,.phone .pbar,.phone .pbar i,.wire i,.skel){border-radius:0;}
 [data-world="pixel"] .tgl .sw::after{border-radius:0;}
@@ -175,7 +175,7 @@ html.w-switching.w-fx::view-transition-old(root){animation:w-hold var(--w-fx-d,1
 [data-world="pixel"][data-theme="dark"] :is(.h1,.h2,.d-hero h1,.d-head h1){text-shadow:3px 3px 0 #05071a;}
 [data-world="pixel"] :is(.h1,.h2,.h3,.sec-head h2,.d-hero h1,.d-head h1) em{font-style:normal;color:var(--accent);}
 /* small titles read better in the rounder pixel face than in square caps */
-[data-world="pixel"] :is(.h4,.card b,.step b,.case-nav b,.ann b,.dlg h2,.d-doc h3,.morph-panel h3,.d-wcard b,.loop-node b,.impact b){font-family:"Pixelify Sans",monospace;text-transform:none;font-weight:600;letter-spacing:0;}
+[data-world="pixel"] :is(.h4,.card b,.step b,.case-nav b,.ann b,.dlg h2,.d-doc h3,.morph-panel h3,.d-wcard b,.loop-node b,.impact b),[data-world="pixel"] :is(.h4,.card b,.step b,.pager b,.ann b,.dlg h2,.d-doc h3,.morph-panel h3,.d-wcard b,.loop-node b,.impact b){font-family:"Pixelify Sans",monospace;text-transform:none;font-weight:600;letter-spacing:0;}
 [data-world="pixel"] :is(.prose,.d-doc > p,.d-doc > ul > li,.d-doc > section > p){line-height:1.65;}
 [data-world="pixel"] .lede{line-height:1.5;}
 [data-world="pixel"] :is(.pull,.quote p){font-style:normal;}
@@ -215,11 +215,11 @@ html.w-switching.w-fx::view-transition-old(root){animation:w-hold var(--w-fx-d,1
 [data-world="pixel"] .avatar img{filter:grayscale(1) contrast(1.15);}
 
 /* ---------- surfaces: cream blocks, dark edges, hard shadows ---------- */
-[data-world="pixel"] :is(.card,.case-nav a,.dlg,.drawer,.menu,.pop,.define-box,.toast,.d-panel,.d-ex,.d-wcard,.ia-tree,.ia-leaf,.code,.fig,.vid,.d-k,.morph-panel,.phone,.fx-wrap){border-color:var(--line-2);}
-[data-world="pixel"] .case-nav a{background:var(--panel);}
+[data-world="pixel"] :is(.card,.case-nav a,.dlg,.drawer,.menu,.pop,.define-box,.toast,.d-panel,.d-ex,.d-wcard,.ia-tree,.ia-leaf,.code,.fig,.vid,.d-k,.morph-panel,.phone,.fx-wrap),[data-world="pixel"] :is(.card,.pager a,.dlg,.drawer,.menu,.pop,.define-box,.toast,.d-panel,.d-ex,.d-wcard,.ia-tree,.ia-leaf,.code,.fig,.vid,.d-k,.morph-panel,.phone,.fx-wrap){border-color:var(--line-2);}
+[data-world="pixel"] .case-nav a,[data-world="pixel"] .pager a{background:var(--panel);}
 [data-world="pixel"] .card i{display:inline-block;padding:2px 6px;background:var(--ink);color:var(--panel);}
-@media (hover:hover) and (pointer:fine){[data-world="pixel"] :is(a.card,.case-nav a,.d-wcard):hover{translate:-2px -2px;}}
-[data-world="pixel"] :is(a.card,.case-nav a,.d-wcard){transition:translate 80ms steps(2,end),box-shadow 80ms steps(2,end);}
+@media (hover:hover) and (pointer:fine){[data-world="pixel"] :is(a.card,.case-nav a,.d-wcard):hover,[data-world="pixel"] :is(a.card,.pager a,.d-wcard):hover{translate:-2px -2px;}}
+[data-world="pixel"] :is(a.card,.case-nav a,.d-wcard),[data-world="pixel"] :is(a.card,.pager a,.d-wcard){transition:translate 80ms steps(2,end),box-shadow 80ms steps(2,end);}
 [data-world="pixel"] .divider,[data-world="pixel"] hr.divider,[data-world="pixel"] .sec-label::after,[data-world="pixel"] .sec-head::before,[data-world="pixel"] .sec-head::after,[data-world="pixel"] .divider-label::before,[data-world="pixel"] .divider-label::after{height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px);}
 [data-world="pixel"] .divider-v{background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 10px);}
 
@@ -291,8 +291,8 @@ html.w-switching.w-fx::view-transition-old(root){animation:w-hold var(--w-fx-d,1
 [data-world="pixel"] .morph-face{transition:opacity 120ms steps(2,end),transform 120ms steps(2,end),filter 0s;}
 
 /* ---------- data ---------- */
-[data-world="pixel"] :is(.table,.cmp) th{border-bottom:2px solid var(--line-2);}
-[data-world="pixel"] :is(.table,.cmp) td{border-bottom:2px dotted var(--line);}
+[data-world="pixel"] :is(.table,.cmp) th,[data-world="pixel"] :is(.table,.table-compare) th{border-bottom:2px solid var(--line-2);}
+[data-world="pixel"] :is(.table,.cmp) td,[data-world="pixel"] :is(.table,.table-compare) td{border-bottom:2px dotted var(--line);}
 @media (hover:hover) and (pointer:fine){[data-world="pixel"] .table tbody tr:hover td{background:color-mix(in srgb,var(--px-gold) 30%,transparent);}}
 [data-world="pixel"] :is(.facts b,.impact b){font-family:"Pixelify Sans",monospace;}
 [data-world="pixel"] .impact .lead b{color:var(--accent);}
@@ -715,12 +715,12 @@ html[data-world="aurora"]{background-color:var(--paper);}
 [data-world="aurora"] :focus-visible{outline:2px solid var(--focus);outline-offset:3px;box-shadow:0 0 0 7px var(--glow);}
 
 /* ---------- glass, lit at the edge where the pointer is ---------- */
-[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.d-ex,.ia-leaf,.morph-panel){position:relative;isolation:isolate;}
-[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.ia-leaf)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;
+[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.d-ex,.ia-leaf,.morph-panel),[data-world="aurora"] :is(.card,.pager a,.d-wcard,.d-tile,.d-ex,.ia-leaf,.morph-panel){position:relative;isolation:isolate;}
+[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.ia-leaf)::after,[data-world="aurora"] :is(.card,.pager a,.d-wcard,.d-tile,.ia-leaf)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;
   background:radial-gradient(280px circle at var(--gx,50%) var(--gy,50%),var(--glow),transparent 65%);transition:opacity var(--d-slow) var(--ease-out);}
-@media (hover:hover) and (pointer:fine){[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.ia-leaf):hover::after{opacity:1;}}
-[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.morph-panel,.toast){box-shadow:inset 0 1px 0 var(--edge),var(--lift);}
-[data-world="aurora"] .case-nav a{background:var(--panel);}
+@media (hover:hover) and (pointer:fine){[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.d-tile,.ia-leaf):hover::after,[data-world="aurora"] :is(.card,.pager a,.d-wcard,.d-tile,.ia-leaf):hover::after{opacity:1;}}
+[data-world="aurora"] :is(.card,.case-nav a,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.morph-panel,.toast),[data-world="aurora"] :is(.card,.pager a,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.morph-panel,.toast){box-shadow:inset 0 1px 0 var(--edge),var(--lift);}
+[data-world="aurora"] .case-nav a,[data-world="aurora"] .pager a{background:var(--panel);}
 [data-world="aurora"] .d-panel{border-color:var(--line);}
 [data-world="aurora"] :is(.d-ex,.d-code){background:color-mix(in srgb,var(--paper) 78%,transparent);}
 [data-world="aurora"] .d-side{background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(14px);}
@@ -782,7 +782,7 @@ html[data-world="aurora"]{background-color:var(--paper);}
 /* ---------- reading patterns ---------- */
 [data-world="aurora"] .step::before{color:var(--sky-a);text-shadow:0 0 10px color-mix(in srgb,var(--sky-a) 60%,transparent);}
 [data-world="aurora"] .did li::before{content:"✦" / "";color:var(--sky-b);}
-[data-world="aurora"] :is(.table,.cmp) td{transition:background var(--d-base);}
+[data-world="aurora"] :is(.table,.cmp) td,[data-world="aurora"] :is(.table,.table-compare) td{transition:background var(--d-base);}
 @media (hover:hover) and (pointer:fine){[data-world="aurora"] .table tbody tr:hover td{background:var(--glow);}}
 [data-world="aurora"] :is(.pin,.keys .k){background:var(--accent-fill);color:var(--on-accent);box-shadow:0 0 0 5px var(--glow),0 0 16px var(--sky-a);}
 [data-world="aurora"] .loop-node .ring{background:var(--panel);backdrop-filter:var(--glass);box-shadow:0 0 18px -6px var(--glow);}
@@ -967,17 +967,17 @@ html[data-world="aurora"]{background-color:var(--paper);}
 [data-world="sunken"] .d-ex{background:var(--sk-glass-2);border-color:transparent;box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line);}
 
 /* ---------- panels: panes of thick, clear water ---------- */
-[data-world="sunken"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.case-nav a,.acc){
+[data-world="sunken"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.case-nav a,.acc),[data-world="sunken"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.pager a,.acc){
   background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 38%,transparent),var(--sk-glass-2);
   border:1px solid transparent;border-radius:var(--r-lg);
   box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line),var(--lift);}
-[data-world="sunken"][data-theme="dark"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.case-nav a,.acc){
+[data-world="sunken"][data-theme="dark"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.case-nav a,.acc),[data-world="sunken"][data-theme="dark"] :is(.card,.d-tile,.d-wcard,.dlg,.drawer,.menu,.pop,.define-box,.toast,.morph-panel,.pager a,.acc){
   background:linear-gradient(180deg,rgba(140,240,230,.07),transparent 40%),var(--sk-glass-2);}
 /* anything that floats over other words (a dialog, menu, popover, toast, a definition) is near-opaque and blurs what is under it,
    so the words beneath never show through the words on top */
 [data-world="sunken"] body :is(.dlg,.drawer,.menu,.pop,.toast,.define-box){background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 45%),color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);}
 [data-world="sunken"][data-theme="dark"] body :is(.dlg,.drawer,.menu,.pop,.toast,.define-box){background:linear-gradient(180deg,rgba(140,240,230,.07),transparent 45%),color-mix(in srgb,var(--panel) 94%,transparent);}
-@media (hover:hover) and (pointer:fine){[data-world="sunken"] :is(a.card,.d-wcard,.case-nav a):hover{translate:0 -3px;box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line-2),var(--lift-hover);}}
+@media (hover:hover) and (pointer:fine){[data-world="sunken"] :is(a.card,.d-wcard,.case-nav a):hover,[data-world="sunken"] :is(a.card,.d-wcard,.pager a):hover{translate:0 -3px;box-shadow:inset 0 1px 0 var(--sk-rim),inset 0 0 0 1px var(--line-2),var(--lift-hover);}}
 
 [data-world="sunken"] .toast{color:var(--ink);}
 [data-world="sunken"] .toast .icon{color:var(--ok);}

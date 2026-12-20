@@ -1,6 +1,6 @@
 # heyrav design system
 
-> The tokens, components and patterns behind heyrav.in. Plain CSS classes and custom properties: link heyrav.css and use the classes.
+> A design system for any product, MIT licensed: tokens, components and patterns as plain CSS classes and custom properties. Link heyrav.css and use the classes. The heyrav.in section shows how one site is built on it; products don't need it.
 
 Read DESIGN.md first. It gives every token its job and every component its rules: when not to use it, why, what to use instead, and its limits. components.json has the same rules as data.
 
@@ -16,9 +16,8 @@ Read DESIGN.md first. It gives every token its job and every component its rules
 - [Introduction](https://system.heyrav.in/)
 - [Worlds](https://system.heyrav.in/worlds/): One set of components, many worlds. A world re-tunes type, colour, shape, depth, motion and texture through tokens, so the same markup becomes an 8-bit platformer, a paper garden, a polar night, a sunken ruin or a kolam at a threshold - in one click, the way light and dark switch.
 - [Assets](https://system.heyrav.in/world-assets/): The props a world carries with it: characters, plants, blocks, things to find. They come and go with the world, so this page shows the set of the world you are in - switch worlds to see another.
-- [Principles](https://system.heyrav.in/principles/): Six rules every decision on heyrav.in has been tested against. When two options both look fine, these decide.
+- [Principles](https://system.heyrav.in/principles/): Six rules every decision in the system has been tested against. When two options both look fine, these decide.
 - [Using the system](https://system.heyrav.in/usage/): Link one stylesheet, use the classes. Tokens are also published as W3C design-token JSON for tools and other platforms.
-- [Audit](https://system.heyrav.in/audit/): Where heyrav.in drifts from this system today. Measured against the four shipped pages and the tools kit on 29 Oct 2026, ordered by how visible the fix is.
 
 ## Foundations
 
@@ -42,13 +41,13 @@ Read DESIGN.md first. It gives every token its job and every component its rules
 - [Avatar](https://system.heyrav.in/avatar/): A person or a client, in a circle. Photos sit grayscale to match the neutral surface; initials are the fallback.
 - [Badge](https://system.heyrav.in/badge/): A short mono label for status or category. Neutral by default; the status tints only when the state is the point.
 - [Breadcrumb](https://system.heyrav.in/breadcrumb/): Where you are, one level at a time. Text only - no icons in navigation chrome.
-- [Button](https://system.heyrav.in/button/): One form across the site: the solid ink pill. Hover strengthens - the fill goes one measured grade darker, never paler.
+- [Button](https://system.heyrav.in/button/): One form for every action: the solid ink pill. Hover strengthens - the fill goes one measured grade darker, never paler.
 - [Card](https://system.heyrav.in/card/): Cards are read, not clicked: flat paper, a hairline, no hover. When a card is a link, the border darkens - nothing lifts.
 - [Checkbox](https://system.heyrav.in/checkbox/): Native inputs, restyled with appearance:none - forms, labels and keyboard come from the platform.
 - [Chip](https://system.heyrav.in/chip/): A pressable pill for presets and filters. aria-pressed carries the state; a pressed chip fills with ink.
 - [Code block](https://system.heyrav.in/code/): Mono on --surface, with an optional file header and copy button. Inline code gets a soft surface-2 pill.
 - [Dialog](https://system.heyrav.in/dialog/): Native dialog with showModal(): focus trap, Escape and an inert page come from the platform. 20px shell, one shadow.
-- [Divider](https://system.heyrav.in/divider/): One hairline colour for every rule on the site. Rules separate; they never decorate.
+- [Divider](https://system.heyrav.in/divider/): One hairline colour for every rule. Rules separate; they never decorate.
 - [Drawer](https://system.heyrav.in/drawer/): A dialog that slides from the right, or rises as a sheet on phones. For settings and detail that keep the page in view.
 - [Drop zone](https://system.heyrav.in/drop-zone/): A dashed target for files. Dashed means empty and waiting; it turns solid once something is in it.
 - [Glossary term](https://system.heyrav.in/glossary/): A term the reader may not know, defined in place on click - the sentence stays short and nobody leaves the page.
@@ -58,13 +57,13 @@ Read DESIGN.md first. It gives every token its job and every component its rules
 - [Link](https://system.heyrav.in/link/): Inline links sit in --ink-2 over a 55% tint underline. On hover the text goes to ink and the underline darkens - the words never jump.
 - [Menu](https://system.heyrav.in/menu/): A list of actions under a button. Arrow keys move, Escape closes and returns focus.
 - [Morph button](https://system.heyrav.in/morph/): One control, every state. The button becomes its own progress readout, then its result, then grows into the panel it opened - no new window, no separate bar.
-- [Pagination](https://system.heyrav.in/pagination/): Previous and next as two quiet cards at the end of a case study. The next one aligns right, the way you are reading.
-- [Popover](https://system.heyrav.in/popover/): Floating paper anchored to a trigger: hairline, --r-md, the one shadow. The glossary term is its shipped instance.
+- [Pagination](https://system.heyrav.in/pagination/): Previous and next as two quiet cards at the end of a long page. The next one aligns right, the way you are reading.
+- [Popover](https://system.heyrav.in/popover/): Floating paper anchored to a trigger: hairline, --r-md, the one shadow. The glossary term is built on it.
 - [Progress](https://system.heyrav.in/progress/): The comet: a gradient whose tail is its own width, so near the top it is a short dark nib and at the bottom a long sweep.
 - [Radio group](https://system.heyrav.in/radio/): One of many, all visible. Native radios in a fieldset with a legend.
 - [Segmented control](https://system.heyrav.in/segmented/): Two to four exclusive options in one inset track. The pressed segment is paper, lifted by an inset ring, not a shadow.
 - [Select](https://system.heyrav.in/select/): A native select with the chevron drawn in CSS, so the platform picker still opens on phones.
-- [Skeleton](https://system.heyrav.in/skeleton/): Placeholder bars in --surface-2 while content loads. Shipped as the .wire filler inside short specimens.
+- [Skeleton](https://system.heyrav.in/skeleton/): Placeholder bars in --surface-2 while content loads. The .wire filler inside device frames uses the same bars.
 - [Slider](https://system.heyrav.in/slider/): A 2px track that fills with ink up to the thumb, a hollow thumb, and the value in mono on the right.
 - [Spinner](https://system.heyrav.in/spinner/): An ink arc on a hairline ring. For waits under a few seconds; longer waits deserve a progress bar or a skeleton.
 - [Switch](https://system.heyrav.in/switch/): A setting that applies the moment you flip it. Ink when on, a hairline grey when off.
@@ -78,25 +77,29 @@ Read DESIGN.md first. It gives every token its job and every component its rules
 
 - [Figure](https://system.heyrav.in/figure/): Specimens sit on --surface in a 20px shell with 40px of air. A caption, when needed, is a mono label pinned bottom-left.
 - [Device frame](https://system.heyrav.in/device/): A phone with no bezel and no shadow - a 2px hairline on the device radius. The screen radius derives from it.
-- [Video](https://system.heyrav.in/video/): A 3:1 thumbnail that morphs to the film's 16:9 on play. Controls are the site's one button form: an ink pill.
+- [Video](https://system.heyrav.in/video/): A 3:1 thumbnail that morphs to the film's 16:9 on play. Controls are the system's one button form: an ink pill.
 - [Lightbox](https://system.heyrav.in/lightbox/): Any image with .zoomable opens full-screen in a shared native dialog. Click anywhere or press Escape to close.
 
 ## Patterns
 
-- [Navigation bar](https://system.heyrav.in/nav-bar/): 68px, opaque paper, closed by a hairline. Pinned for the first 5% of the page, tucks on scroll down, returns on scroll up.
-- [Footer](https://system.heyrav.in/footer/): One thing: the lockup, signing the page off and doubling as the way home.
-- [Hero](https://system.heyrav.in/hero/): Exactly one viewport. A centred 13ch headline with one Redaction word, a credential line pinned to the bottom, and the aurora behind.
-- [Section heading](https://system.heyrav.in/section-heading/): Two idioms. The home page centres its heading between two hairlines; case pages lead with a mono label that runs into a rule.
-- [Case row](https://system.heyrav.in/case-row/): Text and a particle illustration side by side, alternating sides down the page, one pill to the case study.
-- [Facts strip](https://system.heyrav.in/facts/): Role, timeline and links under a case title: three columns of mono label over a short value.
+- [Section heading](https://system.heyrav.in/section-heading/): Two idioms. A landing page centres its heading between two hairlines; a long-form page leads with a mono label that runs into a rule.
+- [Facts strip](https://system.heyrav.in/facts/): Key facts under a title: three columns of mono label over a short value.
 - [Impact metrics](https://system.heyrav.in/metrics/): Three figures at one size. The lead wins on tone alone (--ink-2) - no number is scaled up to argue for itself.
-- [Quotes](https://system.heyrav.in/quotes/): One pull quote per case, in Onest italic at 40px. Interview verbatims in a lighter register, because several run in a row.
+- [Quotes](https://system.heyrav.in/quotes/): One pull quote per page, in Onest italic at 40px. Interview verbatims in a lighter register, because several run in a row.
 - [Steps](https://system.heyrav.in/steps/): A numbered sequence with hairlines between. The number is a mono counter, zero-padded, never a big decorative figure.
 - [Annotations](https://system.heyrav.in/annotations/): One note at a time beside a pinned phone, each fading in only while its stretch of the page is on screen.
 - [Pins &amp; keys](https://system.heyrav.in/pins/): Numbered ink dots on a real screen, with their notes in the text column - nothing is laid over the UI it explains.
+- [Scroll reveal](https://system.heyrav.in/reveal/): Content rises 12px as it fades in, once. Visuals add a 1.5% scale. Siblings stagger in 30ms steps: .rv-d1, .rv-d2, .rv-d3.
+- [Tool shell](https://system.heyrav.in/tool-shell/): One quiet control rail on the left, the work on the right, a floating dock at the bottom. The anatomy every heyrav tool shares.
+
+## heyrav.in
+
+- [Audit](https://system.heyrav.in/audit/): Where heyrav.in drifts from this system today. Measured against the four shipped pages and the tools kit on 29 Oct 2026, ordered by how visible the fix is.
+- [Navigation bar](https://system.heyrav.in/nav-bar/): 68px, opaque paper, closed by a hairline. Pinned for the first 5% of the page, tucks on scroll down, returns on scroll up.
+- [Footer](https://system.heyrav.in/footer/): One thing: the lockup, signing the page off and doubling as the way home.
+- [Hero](https://system.heyrav.in/hero/): Exactly one viewport. A centred 13ch headline with one Redaction word, a credential line pinned to the bottom, and the aurora behind.
+- [Case row](https://system.heyrav.in/case-row/): Text and a particle illustration side by side, alternating sides down the page, one pill to the case study.
 - [Process loop](https://system.heyrav.in/process-loop/): Four states a person passes through, in rings joined by arrows. The last ring is filled - that is the cost.
 - [IA tree](https://system.heyrav.in/ia-tree/): A path and its branches, proving where something lives without a screenshot.
 - [Closing grid](https://system.heyrav.in/closing-grid/): The home page ends in a full-bleed field of the work itself, with the contact pitch in the hole. Grayscale at rest; hover lights a project.
 - [Loader](https://system.heyrav.in/loader/): An iOS-style picker drum of services that collapses into the headline. Skips on deep links, repeat visits and under 400px.
-- [Scroll reveal](https://system.heyrav.in/reveal/): Content rises 12px as it fades in, once. Visuals add a 1.5% scale. Siblings stagger in 30ms steps: .rv-d1, .rv-d2, .rv-d3.
-- [Tool shell](https://system.heyrav.in/tool-shell/): One quiet control rail on the left, the work on the right, a floating dock at the bottom. The anatomy every heyrav tool shares.

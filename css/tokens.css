@@ -124,8 +124,8 @@
   --wash:var(--surface-2);
   color-scheme:light;
 }
-/* Dark is opt-in: heyrav.in is light-only today, so linking this file can
-   never flip a page by itself. Set data-theme="dark" on <html> to use it. */
+/* Dark is opt-in, so linking this file can never flip a page by itself.
+   Set data-theme="dark" on <html> to use it. */
 [data-theme="dark"]{
   --ink:#ededed;
   --ink-2:#b3b3b3;

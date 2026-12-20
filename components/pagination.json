@@ -1,6 +1,6 @@
 {
   "classes": [
-    "case-nav"
+    "pager"
   ],
   "whenNotToUse": []
 }

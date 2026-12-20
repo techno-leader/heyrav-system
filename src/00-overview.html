@@ -2,9 +2,9 @@
 <div class="d-hero">
   <img class="bg" src="assets/img/lines.webp" alt="">
   <div class="in">
-    <span class="label">heyrav.in</span>
+    <span class="label">Open source · MIT</span>
     <h1 data-say="hero.h1">The heyrav<br><em>design system</em></h1>
-    <p data-say="hero.p">Every token, component and pattern behind heyrav.in - with live examples, the code that makes them, and the reasoning for each decision.</p>
+    <p data-say="hero.p">Tokens, components and patterns for any product: live examples, the code that makes them, and the reasoning behind each decision. Built for heyrav.in, free for anyone to use.</p>
     <div class="btn-group">
       <a class="btn btn-primary" href="button/">Browse components <ph arrow-right class="icon icon-trail"/></a>
       <a class="btn btn-ghost" href="usage/">Use the system</a>
@@ -16,14 +16,14 @@
   <div class="d-tile w3">
     <small><a href="input/">Input</a></small>
     <div class="field d-w-sm">
-      <label for="i-name">Project name</label>
-      <input class="input" id="i-name" placeholder="ViewRyt">
-      <span class="help">Shown on the case card.</span>
+      <label for="i-name">Workspace name</label>
+      <input class="input" id="i-name" placeholder="Acme Studio">
+      <span class="help">Everyone you invite sees this name.</span>
     </div>
   </div>
   <div class="d-tile w3">
     <small><a href="button/">Button</a></small>
-    <a class="btn btn-primary" href="button/">Explore Case Study <ph arrow-right/></a>
+    <a class="btn btn-primary" href="button/">Create project <ph arrow-right/></a>
     <button class="btn btn-ghost btn-sm" data-pending>Pending state</button>
   </div>
   <div class="d-tile w2">
@@ -59,21 +59,21 @@
   <a href="colour/"><b>Foundations</b><span>12 pages: brand, colour, type, spacing, layout, radius, elevation, motion, icons, imagery, accessibility, voice.</span></a>
   <a href="accordion/"><b>Components</b><span>33 primitives, from accordion to tooltip. Each one is live, themed and keyboard-ready.</span></a>
   <a href="figure/"><b>Media</b><span>Figures, device frames, the video player and the lightbox.</span></a>
-  <a href="nav-bar/"><b>Patterns</b><span>17 compositions the portfolio is built from: hero, case rows, metrics, evidence, the closing grid.</span></a>
+  <a href="section-heading/"><b>Patterns</b><span>Compositions built from the components: section headings, facts, metrics, quotes, steps, annotations, a tool shell.</span></a>
   <a href="tools/"><b>Tools</b><span>The generators that make heyrav's brand assets: lines, pens, dots, stagger, glitch.</span></a>
   <a href="audit/"><b>Audit</b><span>Where heyrav.in drifts from this system today, and what to fix first.</span></a>
 </div>
 
 <h2>Status, at a glance</h2>
-<p>Every component carries one of three labels, shown on its page and as a dot in the sidebar.</p>
-<div class="d-spec"><code><span class="badge badge-solid">Shipped</span></code><span class="d-p">Live on heyrav.in. The CSS here is ported verbatim from the page that ships it, and the page links to where you can see it.</span></div>
-<div class="d-spec"><code><span class="badge">In tools</span></code><span class="d-p">Live in the heyrav tools UI (control rails, sliders, toggles). Same tokens, denser sizes.</span></div>
-<div class="d-spec"><code><span class="badge badge-line">Spec</span></code><span class="d-p">Defined here first, built from the same tokens, ready for the next page that needs it. Not on the site yet.</span></div>
+<p>Every component carries one of three labels, shown at the top of its page and in <code>components.json</code>.</p>
+<div class="d-spec"><code><span class="badge badge-solid">Stable</span></code><span class="d-p">In production and settled. Changes to it follow semantic versioning: a breaking change waits for a major version.</span></div>
+<div class="d-spec"><code><span class="badge">Beta</span></code><span class="d-p">In production in dense tool UI (control rails, sliders, toggles). Same tokens, denser sizes; details may still change in a minor version.</span></div>
+<div class="d-spec"><code><span class="badge badge-line">Experimental</span></code><span class="d-p">Specified and built from the same tokens, but not yet proven in a shipped product. Use it, and expect its API to move.</span></div>
 </page>
 
-<page slug="principles" title="Principles" lede="Six rules every decision on heyrav.in has been tested against. When two options both look fine, these decide." keywords="values rules philosophy">
+<page slug="principles" title="Principles" lede="Six rules every decision in the system has been tested against. When two options both look fine, these decide." keywords="values rules philosophy">
 <h2>1. Neutral first, colour only where it means something</h2>
-<p>The whole interface is a single grey ramp. Colour appears in exactly four deliberate places - the aurora hero, the pointer gradient on case illustrations, text selection and the hero word's glitch - plus status colours where a form genuinely needs to say ok, careful or wrong. If colour does not carry information, it is noise.</p>
+<p>The whole interface is a single grey ramp. Colour appears only where it carries meaning: the accent on the one action that matters, text selection, and status colours where a form genuinely needs to say ok, careful or wrong. If colour does not carry information, it is noise.</p>
 <h2>2. One of everything</h2>
 <p>One button form (the solid ink pill). One elevation (<code>--shadow-pop</code>). One hairline colour. One reveal curve. When two components do the same job, they share one pattern - a second variant has to argue for itself.</p>
 <h2>3. Stepped, never fluid</h2>
@@ -99,19 +99,19 @@
 <tr><td><a href="../heyrav.css"><code>heyrav.css</code></a></td><td>Tokens + every component. The one file pages link.</td></tr>
 <tr><td><a href="../css/tokens.css"><code>css/tokens.css</code></a></td><td>Tokens only, generated - for a page that brings its own components.</td></tr>
 <tr><td><a href="../tokens/tokens.json"><code>tokens/tokens.json</code></a></td><td>The source of truth, in W3C Design Tokens (DTCG) format. Dark values and status live in <code>$extensions.heyrav</code>.</td></tr>
-<tr><td><a href="../js/heyrav.js"><code>js/heyrav.js</code></a></td><td>Behaviour for interactive components. No dependencies, about 9 KB.</td></tr>
+<tr><td><a href="../js/heyrav.js"><code>js/heyrav.js</code></a></td><td>Behaviour for interactive components. No dependencies, about 15 KB.</td></tr>
 </tbody></table>
 
 <h2>Dark theme is opt-in</h2>
-<p>heyrav.in is light-only today, so linking the stylesheet can never flip a page by itself. Dark values are defined for every colour token and switch on with an attribute:</p>
+<p>Linking the stylesheet can never flip a page by itself. Dark values are defined for every colour token and switch on with an attribute:</p>
 <div class="code"><pre>&lt;html data-theme="dark"&gt;</pre></div>
 <p>The docs you are reading run on the same contract - the theme switch in the sidebar sets that attribute.</p>
 
 <h2>Naming</h2>
 <ul>
-<li>Token names are the ones heyrav.in already uses (<code>--ink</code>, <code>--mut</code>, <code>--r-md</code>, <code>--t-body</code>), so pages can adopt the file without renaming anything.</li>
+<li>Tokens are named by role, not by value (<code>--ink</code>, <code>--mut</code>, <code>--r-md</code>, <code>--t-body</code>), so a theme can change every value without renaming anything.</li>
 <li>New scales are self-describing: <code>--s-N</code> is N × 4px, <code>--d-*</code> durations are named by role (<code>fast</code>, <code>base</code>, <code>move</code>, <code>slow</code>, <code>reveal</code>).</li>
-<li>Shipped class names are kept verbatim (<code>.case-link</code>, <code>.impact</code>, <code>.define-t</code>). New components get plain names (<code>.btn</code>, <code>.badge</code>, <code>.menu</code>), and where a shipped class is an instance of a new one it is listed as an alias.</li>
+<li>Classes have plain names (<code>.btn</code>, <code>.badge</code>, <code>.menu</code>); variants add a suffix (<code>.btn-ghost</code>, <code>.table-compare</code>). heyrav.in's own patterns are in <code>heyrav-site.css</code>, which products never need.</li>
 </ul>
 
 <h2>Changing a token</h2>

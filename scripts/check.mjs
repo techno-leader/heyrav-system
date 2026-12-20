@@ -23,11 +23,11 @@ const lineOf = (s, i) => s.slice(0, i).split('\n').length;
 
 export function check({ nav, pages, tokens, components = [] }) {
   const errors = [], warnings = [];
-  const UI = ['css/components.css', 'css/docs.css'];
+  const UI = ['css/components.css', 'css/site.css', 'css/docs.css'];
   const SHEETS = [...UI, ...readdirSync(join(ROOT, 'css/worlds')).filter(f => f.endsWith('.css')).map(f => 'css/worlds/' + f)];
   // what can use a class or read a token: the page sources, the hand-written scripts (generated world bundles are
   // built from js/worlds-src, which is read instead) and the build itself
-  const SOURCES = [...walk('src').filter(f => f.endsWith('.html')), ...walk('js').filter(f => /\.m?js$/.test(f) && !/^js\/worlds\/[^/]+\.js$/.test(f) && !/(search-index|edit\.bundle)\.js$/.test(f)), 'build.mjs'];
+  const SOURCES = [...walk('src').filter(f => f.endsWith('.html')), ...walk('js').filter(f => /\.m?js$/.test(f) && !/^js\/worlds\/[^/]+\.js$/.test(f) && !/(search-index|edit\.bundle)\.js$/.test(f)), 'build.mjs', 'css/site.css'];   // site.css names the classes heyrav.in itself uses
   const used = SOURCES.map(rd).join('\n');
 
   /* no-dead-class */

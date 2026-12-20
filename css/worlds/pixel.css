@@ -12,7 +12,7 @@
 /* corners step where the browser can cut them, and stay square where it cannot */
 @supports (corner-shape:notch){
   [data-world="pixel"]{--r-xs:3px;--r-sm:6px;--r-md:9px;--r-lg:9px;--r-device:12px;--r-pill:6px;}
-  [data-world="pixel"] :is(.btn,.case-link,.chip,.card,.input,.txt,.sel,.dlg,.drawer,.menu,.pop,.define-box,.badge,.tag,.seg,.seg button,.code,.fig,.fx-wrap,.phone,.phone .screen,.vid,.toast,.case-nav a,.ia-tree,.ia-leaf,.kbd,kbd,.skel-block,.tip [role="tooltip"],.d-panel,.d-ex,.d-search,.d-nav a,.d-note,.d-tile,.d-hero,.d-k,.d-world,.d-worlds,.d-wcard,.vid-bar,.vid-btn,.drop,.tabs [role="tab"],.menu [role="menuitem"],code.inline,.prose code,.d-doc code,.morph-panel,.d-chip){corner-shape:notch;}
+  [data-world="pixel"] :is(.btn,.case-link,.chip,.card,.input,.txt,.sel,.dlg,.drawer,.menu,.pop,.define-box,.badge,.tag,.seg,.seg button,.code,.fig,.fx-wrap,.phone,.phone .screen,.vid,.toast,.case-nav a,.ia-tree,.ia-leaf,.kbd,kbd,.skel-block,.tip [role="tooltip"],.d-panel,.d-ex,.d-search,.d-nav a,.d-note,.d-tile,.d-hero,.d-k,.d-world,.d-worlds,.d-wcard,.vid-bar,.vid-btn,.drop,.tabs [role="tab"],.menu [role="menuitem"],code.inline,.prose code,.d-doc code,.morph-panel,.d-chip),[data-world="pixel"] :is(.btn,.case-link,.chip,.card,.input,.txt,.sel,.dlg,.drawer,.menu,.pop,.define-box,.badge,.tag,.seg,.seg button,.code,.fig,.fx-wrap,.phone,.phone .screen,.vid,.toast,.pager a,.ia-tree,.ia-leaf,.kbd,kbd,.skel-block,.tip [role="tooltip"],.d-panel,.d-ex,.d-search,.d-nav a,.d-note,.d-tile,.d-hero,.d-k,.d-world,.d-worlds,.d-wcard,.vid-bar,.vid-btn,.drop,.tabs [role="tab"],.menu [role="menuitem"],code.inline,.prose code,.d-doc code,.morph-panel,.d-chip){corner-shape:notch;}
 }
 [data-world="pixel"] :is(.avatar,.tgl .sw,.check input[type="radio"],.skel-circle,.badge .dot,.pin,.keys .k,.loop-node .ring,.vid-start .ring,.d-world i,.d-wcard i,.bar,.rail-v,.rail-v i,.phone .pbar,.phone .pbar i,.wire i,.skel){border-radius:0;}
 [data-world="pixel"] .tgl .sw::after{border-radius:0;}
@@ -24,7 +24,7 @@
 [data-world="pixel"][data-theme="dark"] :is(.h1,.h2,.d-hero h1,.d-head h1){text-shadow:3px 3px 0 #05071a;}
 [data-world="pixel"] :is(.h1,.h2,.h3,.sec-head h2,.d-hero h1,.d-head h1) em{font-style:normal;color:var(--accent);}
 /* small titles read better in the rounder pixel face than in square caps */
-[data-world="pixel"] :is(.h4,.card b,.step b,.case-nav b,.ann b,.dlg h2,.d-doc h3,.morph-panel h3,.d-wcard b,.loop-node b,.impact b){font-family:"Pixelify Sans",monospace;text-transform:none;font-weight:600;letter-spacing:0;}
+[data-world="pixel"] :is(.h4,.card b,.step b,.case-nav b,.ann b,.dlg h2,.d-doc h3,.morph-panel h3,.d-wcard b,.loop-node b,.impact b),[data-world="pixel"] :is(.h4,.card b,.step b,.pager b,.ann b,.dlg h2,.d-doc h3,.morph-panel h3,.d-wcard b,.loop-node b,.impact b){font-family:"Pixelify Sans",monospace;text-transform:none;font-weight:600;letter-spacing:0;}
 [data-world="pixel"] :is(.prose,.d-doc > p,.d-doc > ul > li,.d-doc > section > p){line-height:1.65;}
 [data-world="pixel"] .lede{line-height:1.5;}
 [data-world="pixel"] :is(.pull,.quote p){font-style:normal;}
@@ -64,11 +64,11 @@
 [data-world="pixel"] .avatar img{filter:grayscale(1) contrast(1.15);}
 
 /* ---------- surfaces: cream blocks, dark edges, hard shadows ---------- */
-[data-world="pixel"] :is(.card,.case-nav a,.dlg,.drawer,.menu,.pop,.define-box,.toast,.d-panel,.d-ex,.d-wcard,.ia-tree,.ia-leaf,.code,.fig,.vid,.d-k,.morph-panel,.phone,.fx-wrap){border-color:var(--line-2);}
-[data-world="pixel"] .case-nav a{background:var(--panel);}
+[data-world="pixel"] :is(.card,.case-nav a,.dlg,.drawer,.menu,.pop,.define-box,.toast,.d-panel,.d-ex,.d-wcard,.ia-tree,.ia-leaf,.code,.fig,.vid,.d-k,.morph-panel,.phone,.fx-wrap),[data-world="pixel"] :is(.card,.pager a,.dlg,.drawer,.menu,.pop,.define-box,.toast,.d-panel,.d-ex,.d-wcard,.ia-tree,.ia-leaf,.code,.fig,.vid,.d-k,.morph-panel,.phone,.fx-wrap){border-color:var(--line-2);}
+[data-world="pixel"] .case-nav a,[data-world="pixel"] .pager a{background:var(--panel);}
 [data-world="pixel"] .card i{display:inline-block;padding:2px 6px;background:var(--ink);color:var(--panel);}
-@media (hover:hover) and (pointer:fine){[data-world="pixel"] :is(a.card,.case-nav a,.d-wcard):hover{translate:-2px -2px;}}
-[data-world="pixel"] :is(a.card,.case-nav a,.d-wcard){transition:translate 80ms steps(2,end),box-shadow 80ms steps(2,end);}
+@media (hover:hover) and (pointer:fine){[data-world="pixel"] :is(a.card,.case-nav a,.d-wcard):hover,[data-world="pixel"] :is(a.card,.pager a,.d-wcard):hover{translate:-2px -2px;}}
+[data-world="pixel"] :is(a.card,.case-nav a,.d-wcard),[data-world="pixel"] :is(a.card,.pager a,.d-wcard){transition:translate 80ms steps(2,end),box-shadow 80ms steps(2,end);}
 [data-world="pixel"] .divider,[data-world="pixel"] hr.divider,[data-world="pixel"] .sec-label::after,[data-world="pixel"] .sec-head::before,[data-world="pixel"] .sec-head::after,[data-world="pixel"] .divider-label::before,[data-world="pixel"] .divider-label::after{height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px);}
 [data-world="pixel"] .divider-v{background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 10px);}
 
@@ -140,8 +140,8 @@
 [data-world="pixel"] .morph-face{transition:opacity 120ms steps(2,end),transform 120ms steps(2,end),filter 0s;}
 
 /* ---------- data ---------- */
-[data-world="pixel"] :is(.table,.cmp) th{border-bottom:2px solid var(--line-2);}
-[data-world="pixel"] :is(.table,.cmp) td{border-bottom:2px dotted var(--line);}
+[data-world="pixel"] :is(.table,.cmp) th,[data-world="pixel"] :is(.table,.table-compare) th{border-bottom:2px solid var(--line-2);}
+[data-world="pixel"] :is(.table,.cmp) td,[data-world="pixel"] :is(.table,.table-compare) td{border-bottom:2px dotted var(--line);}
 @media (hover:hover) and (pointer:fine){[data-world="pixel"] .table tbody tr:hover td{background:color-mix(in srgb,var(--px-gold) 30%,transparent);}}
 [data-world="pixel"] :is(.facts b,.impact b){font-family:"Pixelify Sans",monospace;}
 [data-world="pixel"] .impact .lead b{color:var(--accent);}

@@ -2,7 +2,7 @@
   "classes": [
     "table",
     "table-scroll",
-    "cmp"
+    "table-compare"
   ],
   "whenNotToUse": []
 }

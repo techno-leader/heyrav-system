@@ -80,7 +80,7 @@ window.heyravWorlds && heyravWorlds.define('aurora', ctx => {
   let ptr = [-1, -1, 0], pk = 0, burst = [0, 0, -99];
   ctx.on(window, 'pointermove', e => {
     ptr = [e.clientX / innerWidth, e.clientY / innerHeight, 1]; pk = 1;
-    const g = e.target.closest && e.target.closest('.card,.case-nav a,.d-wcard,.d-tile,.ia-leaf');
+    const g = e.target.closest && e.target.closest('.card,.case-nav a,.pager a,.d-wcard,.d-tile,.ia-leaf');
     if (g) { const r = g.getBoundingClientRect(); g.style.setProperty('--gx', (e.clientX - r.left) + 'px'); g.style.setProperty('--gy', (e.clientY - r.top) + 'px'); }
   }, { passive: true });
   ctx.on(doc, 'pointerdown', e => {

@@ -2,7 +2,7 @@
   "classes": [
     "crumbs",
     "sep",
-    "ia-path"
+    "crumbs-path"
   ],
   "whenNotToUse": []
 }

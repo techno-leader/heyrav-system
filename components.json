@@ -11,7 +11,7 @@
     {
       "slug": "accordion",
       "name": "Accordion",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/accordion/",
       "summary": "Native details and summary, restyled. Use it for FAQs and long reference material that most readers skip.",
       "keywords": [
@@ -38,12 +38,12 @@
         }
       ],
       "limits": {},
-      "example": "<div class=\"d-w-md\">\n  <details class=\"acc\" open><summary>What does Dentomate cost? <svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"plus\"><path d=\"…\"/></svg></summary><div class=\"acc-body\">Pricing is set per clinic after a call. The case study leaves it out on purpose.</div></details>\n  <details class=\"acc\"><summary>Which tools made the brand assets? <svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"plus\"><path d=\"…\"/></svg></summary><div class=\"acc-body\">The heyrav tools: Line Field, Grid Pens, Dot Matrix, Stagger and Glitch.</div></details>\n  <details class=\"acc\"><summary>Is there a dark theme? <svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"plus\"><path d=\"…\"/></svg></summary><div class=\"acc-body\">Defined in the system, opt-in with data-theme=\"dark\". The portfolio stays light.</div></details>\n</div>"
+      "example": "<div class=\"d-w-md\">\n  <details class=\"acc\" open><summary>Can I change my plan later? <svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"plus\"><path d=\"…\"/></svg></summary><div class=\"acc-body\">Yes. Upgrades apply at once; a downgrade starts with the next billing period.</div></details>\n  <details class=\"acc\"><summary>Which tools made the brand assets? <svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"plus\"><path d=\"…\"/></svg></summary><div class=\"acc-body\">The heyrav tools: Line Field, Grid Pens, Dot Matrix, Stagger and Glitch.</div></details>\n  <details class=\"acc\"><summary>Is there a dark theme? <svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"plus\"><path d=\"…\"/></svg></summary><div class=\"acc-body\">Defined in the system, opt-in with data-theme=\"dark\". Light stays the default.</div></details>\n</div>"
     },
     {
       "slug": "avatar",
       "name": "Avatar",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/avatar/",
       "summary": "A person or a client, in a circle. Photos sit grayscale to match the neutral surface; initials are the fallback.",
       "keywords": [
@@ -67,12 +67,12 @@
         }
       ],
       "limits": {},
-      "example": "<span class=\"avatar avatar-sm\">RP</span>\n<span class=\"avatar\">RP</span>\n<span class=\"avatar avatar-lg\">RP</span>\n<span class=\"avatar\"><img src=\"../assets/img/observe.webp\" alt=\"Ravindra Pratap\"></span>"
+      "example": "<span class=\"avatar avatar-sm\">RP</span>\n<span class=\"avatar\">RP</span>\n<span class=\"avatar avatar-lg\">RP</span>\n<span class=\"avatar\"><img src=\"../assets/img/observe.webp\" alt=\"Priya Sharma\"></span>"
     },
     {
       "slug": "badge",
       "name": "Badge",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/badge/",
       "summary": "A short mono label for status or category. Neutral by default; the status tints only when the state is the point.",
       "keywords": [
@@ -112,7 +112,7 @@
     {
       "slug": "breadcrumb",
       "name": "Breadcrumb",
-      "status": "tools",
+      "status": "beta",
       "url": "https://system.heyrav.in/breadcrumb/",
       "summary": "Where you are, one level at a time. Text only - no icons in navigation chrome.",
       "keywords": [
@@ -124,7 +124,7 @@
       "classes": [
         "crumbs",
         "sep",
-        "ia-path"
+        "crumbs-path"
       ],
       "whenNotToUse": [],
       "limits": {},
@@ -133,9 +133,9 @@
     {
       "slug": "button",
       "name": "Button",
-      "status": "shipped",
+      "status": "stable",
       "url": "https://system.heyrav.in/button/",
-      "summary": "One form across the site: the solid ink pill. Hover strengthens - the fill goes one measured grade darker, never paler.",
+      "summary": "One form for every action: the solid ink pill. Hover strengthens - the fill goes one measured grade darker, never paler.",
       "keywords": [
         "cta",
         "action",
@@ -178,7 +178,7 @@
     {
       "slug": "card",
       "name": "Card",
-      "status": "shipped",
+      "status": "stable",
       "url": "https://system.heyrav.in/card/",
       "summary": "Cards are read, not clicked: flat paper, a hairline, no hover. When a card is a link, the border darkens - nothing lifts.",
       "keywords": [
@@ -198,7 +198,7 @@
     {
       "slug": "checkbox",
       "name": "Checkbox",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/checkbox/",
       "summary": "Native inputs, restyled with appearance:none - forms, labels and keyboard come from the platform.",
       "keywords": [
@@ -225,12 +225,12 @@
         }
       ],
       "limits": {},
-      "example": "<label class=\"check\"><input type=\"checkbox\" checked> Include case studies</label>\n<label class=\"check\"><input type=\"checkbox\"> Include experiments</label>\n<label class=\"check\"><input type=\"checkbox\" class=\"d-indet\"> Some selected</label>\n<label class=\"check\"><input type=\"checkbox\" disabled> Disabled</label>"
+      "example": "<label class=\"check\"><input type=\"checkbox\" checked> Include archived projects</label>\n<label class=\"check\"><input type=\"checkbox\"> Include experiments</label>\n<label class=\"check\"><input type=\"checkbox\" class=\"d-indet\"> Some selected</label>\n<label class=\"check\"><input type=\"checkbox\" disabled> Disabled</label>"
     },
     {
       "slug": "chip",
       "name": "Chip",
-      "status": "tools",
+      "status": "beta",
       "url": "https://system.heyrav.in/chip/",
       "summary": "A pressable pill for presets and filters. aria-pressed carries the state; a pressed chip fills with ink.",
       "keywords": [
@@ -253,12 +253,12 @@
         }
       ],
       "limits": {},
-      "example": "<div class=\"chips\"><button class=\"chip\" aria-pressed=\"true\">All</button><button class=\"chip\" aria-pressed=\"false\">Case studies</button><button class=\"chip\" aria-pressed=\"false\">Experiments</button><button class=\"chip\" aria-pressed=\"false\">Writing</button></div>"
+      "example": "<div class=\"chips\"><button class=\"chip\" aria-pressed=\"true\">All</button><button class=\"chip\" aria-pressed=\"false\">Open</button><button class=\"chip\" aria-pressed=\"false\">In review</button><button class=\"chip\" aria-pressed=\"false\">Done</button></div>"
     },
     {
       "slug": "code",
       "name": "Code block",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/code/",
       "summary": "Mono on --surface, with an optional file header and copy button. Inline code gets a soft surface-2 pill.",
       "keywords": [
@@ -279,7 +279,7 @@
     {
       "slug": "dialog",
       "name": "Dialog",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/dialog/",
       "summary": "Native dialog with showModal(): focus trap, Escape and an inert page come from the platform. 20px shell, one shadow.",
       "keywords": [
@@ -311,14 +311,14 @@
         }
       ],
       "limits": {},
-      "example": "<button class=\"btn btn-ghost\" data-open=\"dlg-demo\">Open dialog</button>\n<button class=\"btn btn-ghost\" data-open=\"dlg-danger\">Destructive</button>\n<dialog class=\"dlg\" id=\"dlg-demo\" aria-labelledby=\"dlg-demo-t\">\n  <h2 id=\"dlg-demo-t\">Download the resume?</h2>\n  <p>A one-page PDF, 180 KB. It opens in a new tab.</p>\n  <div class=\"dlg-actions\"><button class=\"btn btn-ghost btn-sm\" data-close>Cancel</button><a class=\"btn btn-primary btn-sm\" href=\"#\" data-close><svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"download-simple\"><path d=\"…\"/></svg> Download</a></div>\n</dialog>\n<dialog class=\"dlg\" id=\"dlg-danger\" aria-labelledby=\"dlg-danger-t\">\n  <h2 id=\"dlg-danger-t\">Delete this draft?</h2>\n  <p>The draft and its 3 images are removed. This cannot be undone.</p>\n  <div class=\"dlg-actions\"><button class=\"btn btn-ghost btn-sm\" data-close>Keep draft</button><button class=\"btn btn-danger btn-sm\" data-close>Delete draft</button></div>\n</dialog>"
+      "example": "<button class=\"btn btn-ghost\" data-open=\"dlg-demo\">Open dialog</button>\n<button class=\"btn btn-ghost\" data-open=\"dlg-danger\">Destructive</button>\n<dialog class=\"dlg\" id=\"dlg-demo\" aria-labelledby=\"dlg-demo-t\">\n  <h2 id=\"dlg-demo-t\">Export this report?</h2>\n  <p>A 4-page PDF, 180 KB. It opens in a new tab.</p>\n  <div class=\"dlg-actions\"><button class=\"btn btn-ghost btn-sm\" data-close>Cancel</button><a class=\"btn btn-primary btn-sm\" href=\"#\" data-close><svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"download-simple\"><path d=\"…\"/></svg> Download</a></div>\n</dialog>\n<dialog class=\"dlg\" id=\"dlg-danger\" aria-labelledby=\"dlg-danger-t\">\n  <h2 id=\"dlg-danger-t\">Delete this draft?</h2>\n  <p>The draft and its 3 images are removed. This cannot be undone.</p>\n  <div class=\"dlg-actions\"><button class=\"btn btn-ghost btn-sm\" data-close>Keep draft</button><button class=\"btn btn-danger btn-sm\" data-close>Delete draft</button></div>\n</dialog>"
     },
     {
       "slug": "divider",
       "name": "Divider",
-      "status": "shipped",
+      "status": "stable",
       "url": "https://system.heyrav.in/divider/",
-      "summary": "One hairline colour for every rule on the site. Rules separate; they never decorate.",
+      "summary": "One hairline colour for every rule. Rules separate; they never decorate.",
       "keywords": [
         "hr",
         "rule",
@@ -348,7 +348,7 @@
     {
       "slug": "drawer",
       "name": "Drawer",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/drawer/",
       "summary": "A dialog that slides from the right, or rises as a sheet on phones. For settings and detail that keep the page in view.",
       "keywords": [
@@ -370,12 +370,12 @@
         }
       ],
       "limits": {},
-      "example": "<button class=\"btn btn-ghost\" data-open=\"drw-demo\">Open drawer</button>\n<button class=\"btn btn-ghost\" data-open=\"drw-sheet\">Open sheet (phone)</button>\n<dialog class=\"drawer\" id=\"drw-demo\" aria-labelledby=\"drw-t\">\n  <h2 id=\"drw-t\" class=\"h4\">Filters</h2>\n  <div class=\"d-stack d-drawer-body\">\n    <label class=\"check\"><input type=\"checkbox\" checked> Case studies</label>\n    <label class=\"check\"><input type=\"checkbox\"> Experiments</label>\n    <button class=\"btn btn-primary btn-block\" data-close>Apply</button>\n  </div>\n</dialog>\n<dialog class=\"drawer drawer-sheet\" id=\"drw-sheet\" aria-labelledby=\"drw-s\">\n  <h2 id=\"drw-s\" class=\"h4\">Share</h2>\n  <div class=\"d-stack d-drawer-body\"><button class=\"btn btn-ghost btn-block\" data-close><svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"link-simple\"><path d=\"…\"/></svg> Copy link</button><button class=\"btn btn-ghost btn-block\" data-close><svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"envelope-simple\"><path d=\"…\"/></svg> Email</button></div>\n</dialog>"
+      "example": "<button class=\"btn btn-ghost\" data-open=\"drw-demo\">Open drawer</button>\n<button class=\"btn btn-ghost\" data-open=\"drw-sheet\">Open sheet (phone)</button>\n<dialog class=\"drawer\" id=\"drw-demo\" aria-labelledby=\"drw-t\">\n  <h2 id=\"drw-t\" class=\"h4\">Filters</h2>\n  <div class=\"d-stack d-drawer-body\">\n    <label class=\"check\"><input type=\"checkbox\" checked> Assigned to me</label>\n    <label class=\"check\"><input type=\"checkbox\"> Overdue</label>\n    <button class=\"btn btn-primary btn-block\" data-close>Apply</button>\n  </div>\n</dialog>\n<dialog class=\"drawer drawer-sheet\" id=\"drw-sheet\" aria-labelledby=\"drw-s\">\n  <h2 id=\"drw-s\" class=\"h4\">Share</h2>\n  <div class=\"d-stack d-drawer-body\"><button class=\"btn btn-ghost btn-block\" data-close><svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"link-simple\"><path d=\"…\"/></svg> Copy link</button><button class=\"btn btn-ghost btn-block\" data-close><svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" data-i=\"envelope-simple\"><path d=\"…\"/></svg> Email</button></div>\n</dialog>"
     },
     {
       "slug": "drop-zone",
       "name": "Drop zone",
-      "status": "tools",
+      "status": "beta",
       "url": "https://system.heyrav.in/drop-zone/",
       "summary": "A dashed target for files. Dashed means empty and waiting; it turns solid once something is in it.",
       "keywords": [
@@ -396,7 +396,7 @@
     {
       "slug": "glossary",
       "name": "Glossary term",
-      "status": "shipped",
+      "status": "stable",
       "url": "https://system.heyrav.in/glossary/",
       "summary": "A term the reader may not know, defined in place on click - the sentence stays short and nobody leaves the page.",
       "keywords": [
@@ -431,7 +431,7 @@
     {
       "slug": "input",
       "name": "Input",
-      "status": "tools",
+      "status": "beta",
       "url": "https://system.heyrav.in/input/",
       "summary": "44px tall, hairline border, ink on focus. Label above, help or error below - never placeholder-as-label.",
       "keywords": [
@@ -459,12 +459,12 @@
         }
       ],
       "limits": {},
-      "example": "<div class=\"field\"><label for=\"in-1\">Project name</label><input class=\"input\" id=\"in-1\" placeholder=\"ViewRyt\"><span class=\"help\">Shown on the case card.</span></div>"
+      "example": "<div class=\"field\"><label for=\"in-1\">Project name</label><input class=\"input\" id=\"in-1\" placeholder=\"Atlas redesign\"><span class=\"help\">Shown on the project card.</span></div>"
     },
     {
       "slug": "kbd",
       "name": "Kbd",
-      "status": "tools",
+      "status": "beta",
       "url": "https://system.heyrav.in/kbd/",
       "summary": "A keyboard key. Mono, a hairline cap with a 1px base.",
       "keywords": [
@@ -489,7 +489,7 @@
     {
       "slug": "keycap",
       "name": "Keycap",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/keycap/",
       "summary": "A key you can press. It sinks into its plate while held and springs back past rest, and while the world changes, rings in the new world's colours ripple out of it.",
       "keywords": [
@@ -517,7 +517,7 @@
     {
       "slug": "link",
       "name": "Link",
-      "status": "shipped",
+      "status": "stable",
       "url": "https://system.heyrav.in/link/",
       "summary": "Inline links sit in --ink-2 over a 55% tint underline. On hover the text goes to ink and the underline darkens - the words never jump.",
       "keywords": [
@@ -544,12 +544,12 @@
         }
       ],
       "limits": {},
-      "example": "<p class=\"prose\">I run a <a class=\"link\" href=\"#\">daily component lab</a> and keep my <a class=\"link\" href=\"#\">resume</a> one click away.</p>"
+      "example": "<p class=\"prose\">Read the <a class=\"link\" href=\"#\">release notes</a>, or see <a class=\"link\" href=\"#\">what changed in billing</a>.</p>"
     },
     {
       "slug": "menu",
       "name": "Menu",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/menu/",
       "summary": "A list of actions under a button. Arrow keys move, Escape closes and returns focus.",
       "keywords": [
@@ -577,7 +577,7 @@
     {
       "slug": "morph",
       "name": "Morph button",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/morph/",
       "summary": "One control, every state. The button becomes its own progress readout, then its result, then grows into the panel it opened - no new window, no separate bar.",
       "keywords": [
@@ -607,29 +607,27 @@
     {
       "slug": "pagination",
       "name": "Pagination",
-      "status": "shipped",
+      "status": "stable",
       "url": "https://system.heyrav.in/pagination/",
-      "summary": "Previous and next as two quiet cards at the end of a case study. The next one aligns right, the way you are reading.",
+      "summary": "Previous and next as two quiet cards at the end of a long page. The next one aligns right, the way you are reading.",
       "keywords": [
         "next",
         "previous",
-        "pager",
-        "case",
-        "nav"
+        "pager"
       ],
       "classes": [
-        "case-nav"
+        "pager"
       ],
       "whenNotToUse": [],
       "limits": {},
-      "example": "<nav class=\"case-nav\" aria-label=\"More case studies\">\n  <a href=\"#\"><small>Previous</small><b>IRBS</b></a>\n  <a class=\"next\" href=\"#\"><small>Next</small><b>Dentomate</b></a>\n</nav>"
+      "example": "<nav class=\"pager\" aria-label=\"More guides\">\n  <a href=\"#\"><small>Previous</small><b>Inviting your team</b></a>\n  <a class=\"next\" href=\"#\"><small>Next</small><b>Setting up billing</b></a>\n</nav>"
     },
     {
       "slug": "popover",
       "name": "Popover",
-      "status": "shipped",
+      "status": "stable",
       "url": "https://system.heyrav.in/popover/",
-      "summary": "Floating paper anchored to a trigger: hairline, --r-md, the one shadow. The glossary term is its shipped instance.",
+      "summary": "Floating paper anchored to a trigger: hairline, --r-md, the one shadow. The glossary term is built on it.",
       "keywords": [
         "floating",
         "panel",
@@ -654,7 +652,7 @@
     {
       "slug": "progress",
       "name": "Progress",
-      "status": "shipped",
+      "status": "stable",
       "url": "https://system.heyrav.in/progress/",
       "summary": "The comet: a gradient whose tail is its own width, so near the top it is a short dark nib and at the bottom a long sweep.",
       "keywords": [
@@ -689,7 +687,7 @@
     {
       "slug": "radio",
       "name": "Radio group",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/radio/",
       "summary": "One of many, all visible. Native radios in a fieldset with a legend.",
       "keywords": [
@@ -719,12 +717,12 @@
           "max": 5
         }
       },
-      "example": "<fieldset class=\"radio-group\"><legend>Project type</legend>\n  <label class=\"check\"><input type=\"radio\" name=\"rg\" checked> Case study</label>\n  <label class=\"check\"><input type=\"radio\" name=\"rg\"> Experiment</label>\n  <label class=\"check\"><input type=\"radio\" name=\"rg\" disabled> Archived</label>\n</fieldset>"
+      "example": "<fieldset class=\"radio-group\"><legend>Project type</legend>\n  <label class=\"check\"><input type=\"radio\" name=\"rg\" checked> Project</label>\n  <label class=\"check\"><input type=\"radio\" name=\"rg\"> Experiment</label>\n  <label class=\"check\"><input type=\"radio\" name=\"rg\" disabled> Archived</label>\n</fieldset>"
     },
     {
       "slug": "segmented",
       "name": "Segmented control",
-      "status": "tools",
+      "status": "beta",
       "url": "https://system.heyrav.in/segmented/",
       "summary": "Two to four exclusive options in one inset track. The pressed segment is paper, lifted by an inset ring, not a shadow.",
       "keywords": [
@@ -756,7 +754,7 @@
     {
       "slug": "select",
       "name": "Select",
-      "status": "tools",
+      "status": "beta",
       "url": "https://system.heyrav.in/select/",
       "summary": "A native select with the chevron drawn in CSS, so the platform picker still opens on phones.",
       "keywords": [
@@ -781,9 +779,9 @@
     {
       "slug": "skeleton",
       "name": "Skeleton",
-      "status": "shipped",
+      "status": "stable",
       "url": "https://system.heyrav.in/skeleton/",
-      "summary": "Placeholder bars in --surface-2 while content loads. Shipped as the .wire filler inside short specimens.",
+      "summary": "Placeholder bars in --surface-2 while content loads. The .wire filler inside device frames uses the same bars.",
       "keywords": [
         "loading",
         "placeholder",
@@ -809,7 +807,7 @@
     {
       "slug": "slider",
       "name": "Slider",
-      "status": "tools",
+      "status": "beta",
       "url": "https://system.heyrav.in/slider/",
       "summary": "A 2px track that fills with ink up to the thumb, a hollow thumb, and the value in mono on the right.",
       "keywords": [
@@ -829,7 +827,7 @@
     {
       "slug": "spinner",
       "name": "Spinner",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/spinner/",
       "summary": "An ink arc on a hairline ring. For waits under a few seconds; longer waits deserve a progress bar or a skeleton.",
       "keywords": [
@@ -857,7 +855,7 @@
     {
       "slug": "switch",
       "name": "Switch",
-      "status": "tools",
+      "status": "beta",
       "url": "https://system.heyrav.in/switch/",
       "summary": "A setting that applies the moment you flip it. Ink when on, a hairline grey when off.",
       "keywords": [
@@ -883,7 +881,7 @@
     {
       "slug": "table",
       "name": "Table",
-      "status": "shipped",
+      "status": "stable",
       "url": "https://system.heyrav.in/table/",
       "summary": "Mono headers, hairline rows, no zebra and no boxes. The comparison variant marks your own row with an ink rule.",
       "keywords": [
@@ -891,21 +889,21 @@
         "grid",
         "comparison",
         "rows",
-        "cmp"
+        "compare"
       ],
       "classes": [
         "table",
         "table-scroll",
-        "cmp"
+        "table-compare"
       ],
       "whenNotToUse": [],
       "limits": {},
-      "example": "<div class=\"table-scroll\">\n  <table class=\"table\">\n    <thead><tr><th>Project</th><th>Role</th><th class=\"num\">Result</th></tr></thead>\n    <tbody>\n      <tr><td>ViewRyt</td><td>Landing page, ads</td><td class=\"num mono\">3.2X</td></tr>\n      <tr><td>IRBS</td><td>Booking flow</td><td class=\"num mono\">-40%</td></tr>\n      <tr><td>Dentomate</td><td>Product, brand</td><td class=\"num mono\">₹399</td></tr>\n    </tbody>\n  </table>\n</div>"
+      "example": "<div class=\"table-scroll\">\n  <table class=\"table\">\n    <thead><tr><th>Invoice</th><th>Client</th><th class=\"num\">Amount</th></tr></thead>\n    <tbody>\n      <tr><td>INV-1042</td><td>Northwind Traders</td><td class=\"num mono\">$1,280.00</td></tr>\n      <tr><td>INV-1041</td><td>Juniper Labs</td><td class=\"num mono\">$640.00</td></tr>\n      <tr><td>INV-1040</td><td>Harbor &amp; Co</td><td class=\"num mono\">$2,015.50</td></tr>\n    </tbody>\n  </table>\n</div>"
     },
     {
       "slug": "tabs",
       "name": "Tabs",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/tabs/",
       "summary": "Peer views of one thing. A 2px ink underline marks the current tab; arrow keys move between them.",
       "keywords": [
@@ -929,7 +927,7 @@
     {
       "slug": "textarea",
       "name": "Textarea",
-      "status": "tools",
+      "status": "beta",
       "url": "https://system.heyrav.in/textarea/",
       "summary": "The input, taller. Resizes vertically only, so it can never break the column.",
       "keywords": [
@@ -949,7 +947,7 @@
     {
       "slug": "toast",
       "name": "Toast",
-      "status": "tools",
+      "status": "beta",
       "url": "https://system.heyrav.in/toast/",
       "summary": "A short ink pill at the top of the screen that confirms something happened, then leaves.",
       "keywords": [
@@ -978,7 +976,7 @@
     {
       "slug": "tooltip",
       "name": "Tooltip",
-      "status": "spec",
+      "status": "experimental",
       "url": "https://system.heyrav.in/tooltip/",
       "summary": "A two-word label on hover or focus, after a 300ms intent delay. Ink pill, mono 12.",
       "keywords": [
