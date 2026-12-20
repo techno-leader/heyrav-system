@@ -38,6 +38,8 @@ A world is `tokens/worlds/<id>.json` (token overrides: `base`, `light`, `dark`; 
 | `components/<slug>.json` | One per component: the classes it owns, when not to use it (`when`, `why`, `instead`, and `see` for the page to send the reader to) and its `limits` (`maxLabelWords`, `options`, `maxPerView`). Each component page renders its "When not to use" section from it, and the build turns it into `components.json`, `DESIGN.md` and `llms.txt` for agents. A case marked `"draft": true` waits for approval and is left out everywhere. |
 | `css/docs.css`, `js/docs.js` | Documentation chrome only (`d-` prefix). |
 | `js/heyrav.js` | Behaviour for interactive components. No dependencies. |
+| `scripts/check.mjs` | The system's own check; `build.mjs` runs it last and fails on any error. |
+| `scripts/site-check.mjs` | Checks a site built on the system (heyrav.in) against it: raw colours, spacing, durations, easings, z-index and font sizes where a token exists, unknown tokens, page-only colour tokens, drifted fallback copies, and page CSS that restyles a class a component owns. Rules come from `tokens/tokens.json` and `components/*.json`. Run it from the site's root: `node ../heyrav-system/scripts/site-check.mjs`. The site keeps today's findings in `ds-baseline.json` and fails only on new ones; `--hook` checks one edited file for a Claude Code hook, `--ci` never writes the baseline. |
 | `src/*.html` | Page sources: `<page>` blocks with `<example>`, `<swatches>`, `<tokentable>` and `<ph icon/>` tags. |
 | `src/icons/` | Phosphor Regular SVGs, fetched from phosphor-icons/core. |
 
