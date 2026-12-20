@@ -1,0 +1,12 @@
+{
+  "classes": [
+    "sel"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "It needs a custom-drawn list",
+      "why": "A custom listbox costs keyboard, screen-reader and mobile behaviour that the platform gives away free.",
+      "instead": "Keep the native select."
+    }
+  ]
+}

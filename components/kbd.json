@@ -1,0 +1,12 @@
+{
+  "classes": [
+    "kbd"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "The screen is narrower than 900px",
+      "why": "Phones have no keyboard to press the shortcut with.",
+      "instead": "Hide the shortcut below 900px."
+    }
+  ]
+}

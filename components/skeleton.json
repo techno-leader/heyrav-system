@@ -1,0 +1,15 @@
+{
+  "classes": [
+    "skel",
+    "skel-block",
+    "skel-circle"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "The shape of what is coming is unknown",
+      "why": "A skeleton promises a shape. When the content lands in a different one, the page jumps.",
+      "instead": "Spinner",
+      "see": "spinner"
+    }
+  ]
+}

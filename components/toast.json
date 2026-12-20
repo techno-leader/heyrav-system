@@ -1,0 +1,15 @@
+{
+  "classes": [
+    "toasts",
+    "toast",
+    "toast-ok",
+    "toast-danger"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "The user must act on it",
+      "why": "A toast leaves on its own after 2.4s.",
+      "instead": "Put it in the page."
+    }
+  ]
+}

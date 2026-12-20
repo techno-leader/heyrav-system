@@ -1,0 +1,18 @@
+{
+  "classes": [
+    "acc",
+    "acc-body"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "The panel holds the one thing the reader came for",
+      "why": "Collapsed, it sits behind a click the reader should never have to make.",
+      "instead": "Show it on the page, and keep the accordion for what most readers skip."
+    },
+    {
+      "when": "Inside another accordion",
+      "why": "Nested panels hide content two clicks deep, and the reader loses their place.",
+      "instead": "One level only. Split the content into sections with headings."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "classes": [
+    "table",
+    "table-scroll",
+    "cmp"
+  ],
+  "whenNotToUse": []
+}

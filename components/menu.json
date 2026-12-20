@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "menu",
+    "menu-danger"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "Choosing a value for a form field",
+      "why": "A menu runs actions. It holds no value to submit, and it doesn’t show what was picked.",
+      "instead": "Select",
+      "see": "select"
+    }
+  ]
+}

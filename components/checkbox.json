@@ -1,0 +1,19 @@
+{
+  "classes": [
+    "check"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "Exactly one of several options can be chosen",
+      "why": "Checkboxes are independent: each one is its own yes or no.",
+      "instead": "Radio group",
+      "see": "radio"
+    },
+    {
+      "when": "The setting applies the moment it changes",
+      "why": "A checkbox waits for the form to be saved.",
+      "instead": "Switch",
+      "see": "switch"
+    }
+  ]
+}

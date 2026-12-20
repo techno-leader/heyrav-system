@@ -1,0 +1,19 @@
+{
+  "classes": [
+    "divider",
+    "divider-v",
+    "divider-label"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "A border already sits a few pixels away",
+      "why": "Two hairlines that close read as one doubled rule.",
+      "instead": "Drop one of them: the first row loses its top border under a section divider."
+    },
+    {
+      "when": "To decorate",
+      "why": "Rules separate; they never decorate.",
+      "instead": "Space, or nothing."
+    }
+  ]
+}

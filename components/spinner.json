@@ -1,0 +1,15 @@
+{
+  "classes": [
+    "spinner",
+    "spinner-sm",
+    "spinner-lg"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "The wait runs past a few seconds",
+      "why": "An arc with no end says nothing about how long is left.",
+      "instead": "Progress, or a Skeleton in the shape of what is coming.",
+      "see": "progress"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "classes": [
+    "dlg",
+    "dlg-actions"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "The page could show it inline",
+      "why": "A dialog blocks the whole page for something that did not need to.",
+      "instead": "Show it in the page."
+    },
+    {
+      "when": "Another dialog is already open",
+      "why": "Stacked dialogs bury the reader’s place, and Escape has to unwind them one by one.",
+      "instead": "Change the content of the open dialog, or finish it first."
+    },
+    {
+      "when": "Settings or detail the reader checks against the page",
+      "why": "A dialog covers the page and takes the centre of attention.",
+      "instead": "Drawer",
+      "see": "drawer"
+    }
+  ]
+}

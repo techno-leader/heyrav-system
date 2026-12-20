@@ -401,6 +401,7 @@ a.card{display:block;text-decoration:none;color:var(--ink);transition:border-col
 .tgl input:checked + .sw::after{transform:translateX(14px);}
 .tgl input:focus-visible + .sw{outline:2px solid var(--focus);outline-offset:2px;}
 .tgl input:disabled + .sw{opacity:.4;}
+.tgl:has(input:disabled){color:var(--mut);cursor:not-allowed;}
 /* off reads at 3:1 against the page (WCAG 1.4.11): the --line-2 track alone is 1.24:1, close to disabled.
    The ring is the checkbox border, so off looks the same in both controls. Worlds draw their own track. */
 :is(:root:not([data-world]),[data-world="studio"]) .tgl .sw{box-shadow:inset 0 0 0 1.5px var(--ink-3);}

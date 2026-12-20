@@ -7,10 +7,7 @@
   </div>
 </example>
 <h2>Guidelines</h2>
-<div class="d-dd">
-  <div><b><ph check/>Do</b><ul><li>Write the summary as the question the reader has.</li><li>Open the first item when the section is the page's main content.</li></ul></div>
-  <div class="dont"><b><ph x/>Don't</b><ul><li>Hide the one thing the reader came for inside a collapsed panel.</li><li>Nest accordions.</li></ul></div>
-</div>
+<ul><li>Write the summary as the question the reader has.</li><li>Open the first item when the section is the page's main content.</li></ul>
 <h2>Accessibility</h2>
 <p><code>&lt;details&gt;</code> is keyboard and screen-reader ready with no script. The plus rotates to a cross (45°) on open; it is decorative.</p>
 </page>
@@ -32,7 +29,6 @@
 <tr><td><code>.avatar</code></td><td>40</td><td>Lists, comments</td></tr>
 <tr><td><code>.avatar-lg</code></td><td>56</td><td>Testimonials, profile headers</td></tr>
 </tbody></table>
-<p>An avatar is not interactive by itself; wrap it in a link or button when it is, and keep the 44px target on the wrapper.</p>
 </page>
 
 <page slug="badge" title="Badge" status="spec" lede="A short mono label for status or category. Neutral by default; the status tints only when the state is the point." keywords="tag label status pill chip" used="Annotation tag|case-viewryt.html">
@@ -52,8 +48,6 @@
 <example>
   <span class="tag">Above the fold</span>
 </example>
-<h2>Guidelines</h2>
-<ul><li>One or two words. A badge is read at a glance, not studied.</li><li>A badge is not a button. If it filters or toggles, use a <a href="../chip/">Chip</a>.</li><li>Pair status colour with a word - colour is never the only signal.</li></ul>
 </page>
 
 <page slug="breadcrumb" title="Breadcrumb" status="tools" lede="Where you are, one level at a time. Text only - no icons in navigation chrome." keywords="crumbs path navigation hierarchy" used="Tools rail">
@@ -114,8 +108,8 @@
 <h2>Hover grade</h2>
 <p><code>--ink</code> (L* 7.2) to <code>--ink-hover</code> (L* 12.7): a +5.5 step picked from a ladder of five. The old hover went to <code>--ink-3</code>, +39.2, and the button went pale exactly when touched.</p>
 <div class="d-dd">
-  <div><b><ph check/>Do</b><ul><li>One primary per view.</li><li>Use a <code>&lt;button&gt;</code> for actions and an <code>&lt;a&gt;</code> for navigation.</li><li>Label with the outcome: "Explore Case Study", "Resume".</li></ul></div>
-  <div class="dont"><b><ph x/>Don't</b><ul><li>Lift buttons with a shadow or translate on hover.</li><li>Invent a second filled colour.</li><li>Use <code>href="#"</code> for a toggle - it scrolls the page to the top.</li></ul></div>
+  <div><b><ph check/>Do</b><ul><li>Use a <code>&lt;button&gt;</code> for actions and an <code>&lt;a&gt;</code> for navigation.</li><li>Label with the outcome: "Explore Case Study", "Resume".</li></ul></div>
+  <div class="dont"><b><ph x/>Don't</b><ul><li>Lift buttons with a shadow or translate on hover.</li></ul></div>
 </div>
 </page>
 
@@ -151,7 +145,7 @@
   <label class="check"><input type="checkbox" disabled> Disabled</label>
 </example>
 <h2>Guidelines</h2>
-<ul><li>The whole label is the target; the row is 44px tall even though the box is 18.</li><li>Use a checkbox for independent choices, a <a href="../radio/">Radio group</a> for one-of-many, a <a href="../switch/">Switch</a> for a setting that applies immediately.</li><li>Indeterminate is set from script (<code>el.indeterminate = true</code>), never from markup.</li></ul>
+<ul><li>The whole label is the target; the row is 44px tall even though the box is 18.</li><li>Indeterminate is set from script (<code>el.indeterminate = true</code>), never from markup.</li></ul>
 </page>
 
 <page slug="chip" title="Chip" status="tools" lede="A pressable pill for presets and filters. aria-pressed carries the state; a pressed chip fills with ink." keywords="filter toggle preset pill tag" used="Tool presets">
@@ -163,7 +157,7 @@
 <example>
   <div class="chips" data-single><button class="chip" aria-pressed="true">Calm</button><button class="chip" aria-pressed="false">Dense</button><button class="chip" aria-pressed="false">Wild</button></div>
 </example>
-<p>Chips are 44px tall at <code>--t-ui</code>. If a set of options is exclusive and always visible, consider a <a href="../segmented/">Segmented control</a> instead.</p>
+<p>Chips are 44px tall at <code>--t-ui</code>.</p>
 </page>
 
 <page slug="code" title="Code block" status="spec" lede="Mono on --surface, with an optional file header and copy button. Inline code gets a soft surface-2 pill." keywords="pre snippet syntax mono inline">
@@ -201,10 +195,7 @@
 </example>
 <h2>Behaviour</h2>
 <ul><li><code>data-open="id"</code> opens, <code>data-close</code> closes, a click on the backdrop closes.</li><li>Opens with a 320ms settle (8px rise, 98% scale); reduced motion drops it.</li><li>Width <code>min(480px, 100vw - 32px)</code>; on a phone it keeps 16px gutters.</li></ul>
-<div class="d-dd">
-  <div><b><ph check/>Do</b><ul><li>Name both buttons with what they do: "Keep draft" / "Delete draft".</li><li>Put the safe action first; the destructive one is the only coloured button.</li></ul></div>
-  <div class="dont"><b><ph x/>Don't</b><ul><li>Use a dialog for something a page could show inline.</li><li>Stack dialogs.</li></ul></div>
-</div>
+<ul><li>Name both buttons with what they do: "Keep draft" / "Delete draft".</li><li>Put the safe action first; the destructive one is the only coloured button.</li></ul>
 </page>
 
 <page slug="divider" title="Divider" status="shipped" lede="One hairline colour for every rule on the site. Rules separate; they never decorate." keywords="hr rule separator line" used="Sections|index.html,Impact columns|case-viewryt.html">
@@ -216,7 +207,6 @@
 <example>
   <span class="small">Work</span><span class="divider-v"></span><span class="small">About</span><span class="divider-v"></span><span class="small">Resume</span>
 </example>
-<p>Never double a rule: the first case row drops its top border because it would sit a few pixels under the section divider and read as a doubled hairline.</p>
 </page>
 
 <page slug="drawer" title="Drawer" status="spec" lede="A dialog that slides from the right, or rises as a sheet on phones. For settings and detail that keep the page in view." keywords="sheet side panel offcanvas">
@@ -252,7 +242,6 @@
 </example>
 <h2>Behaviour</h2>
 <ul><li>A real <code>&lt;button&gt;</code> with <code>aria-expanded</code> and <code>aria-controls</code>; the box is <code>hidden</code> until opened.</li><li>One open at a time; outside click or Escape closes and returns focus.</li><li>The Phosphor Info glyph is one shape, so nothing sits off-centre the way a bordered "i" did.</li></ul>
-<p>Use it for one or two terms per page. If every paragraph needs one, the copy needs rewriting instead.</p>
 </page>
 
 <page slug="input" title="Input" status="tools" lede="44px tall, hairline border, ink on focus. Label above, help or error below - never placeholder-as-label." keywords="text field form textbox search otp" used="Tool rails">
@@ -282,7 +271,6 @@
   <span class="kbd">Z</span><span class="small">Undo</span>
   <span class="kbd">Shift</span><span class="kbd">Z</span><span class="small">Redo</span>
 </example>
-<p>Hide shortcuts below 900px - phones have no keyboard to press them with.</p>
 </page>
 <page slug="keycap" title="Keycap" status="spec" lede="A key you can press. It sinks into its plate while held and springs back past rest, and while the world changes, rings in the new world's colours ripple out of it." keywords="key button press 3d mechanical pressable isometric random world R shortcut escape" js="keycap">
 <example class="col">

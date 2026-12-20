@@ -1,0 +1,19 @@
+{
+  "classes": [
+    "link"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "Links in the site navigation",
+      "why": "Navigation links are their own idiom: ink at 65%, 44px tall.",
+      "instead": "Navigation bar",
+      "see": "nav-bar"
+    },
+    {
+      "when": "The main action of a section",
+      "why": "An inline link reads as part of the sentence, so the one thing the section asks for gets lost.",
+      "instead": "An <a class=\"btn btn-primary\">",
+      "see": "button"
+    }
+  ]
+}

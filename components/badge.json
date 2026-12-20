@@ -1,0 +1,27 @@
+{
+  "classes": [
+    "badge",
+    "badge-solid",
+    "badge-line",
+    "badge-ok",
+    "badge-warn",
+    "badge-danger",
+    "tag"
+  ],
+  "limits": {
+    "maxLabelWords": 2
+  },
+  "whenNotToUse": [
+    {
+      "when": "It filters or toggles something",
+      "why": "A badge is a label, read at a glance. It is not a control.",
+      "instead": "Chip",
+      "see": "chip"
+    },
+    {
+      "when": "Colour alone would carry the status",
+      "why": "Colour is never the only signal.",
+      "instead": "A status badge with a word in it."
+    }
+  ]
+}

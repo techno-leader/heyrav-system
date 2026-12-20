@@ -6,6 +6,8 @@
 //   no-raw-colours  a hex colour in the interface sheets (components, docs); world sheets hold art and may
 //   no-important    !important outside reduced motion, unless a /* forced: reason */ comment says why
 //   index-in-sync   the navigation and the pages in src/ list the same slugs
+//   component-meta  every component has components/<slug>.json: classes that exist, when-not-to-use cases with a
+//                   why and an instead, and limits only of the kinds a check can count
 //
 // It can only see this repository. A class or token the live site uses but no page here shows is still dead
 // to the system: show it on a page, so it is documented, or delete it.
@@ -19,7 +21,7 @@ const walk = (d, out = []) => { for (const f of readdirSync(join(ROOT, d))) { co
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));      // drop comments, keep line numbers
 const lineOf = (s, i) => s.slice(0, i).split('\n').length;
 
-export function check({ nav, pages, tokens }) {
+export function check({ nav, pages, tokens, components = [] }) {
   const errors = [], warnings = [];
   const UI = ['css/components.css', 'css/docs.css'];
   const SHEETS = [...UI, ...readdirSync(join(ROOT, 'css/worlds')).filter(f => f.endsWith('.css')).map(f => 'css/worlds/' + f)];
@@ -81,6 +83,30 @@ export function check({ nav, pages, tokens }) {
   for (const s of inNav) if (!inSrc.has(s)) errors.push(`index-in-sync  build.mjs NAV  "${s}" is in the navigation but no <page slug="${s}"> exists in src/. Remove it from NAV or write the page.`);
   for (const s of inSrc) if (!inNav.has(s)) errors.push(`index-in-sync  ${pages[s].file}  page "${s}" is not in the navigation, so it is never built. Add it to NAV in build.mjs or delete it.`);
 
+  /* component-meta */
+  const LIMITS = { maxLabelWords: v => Number.isInteger(v) && v > 0, options: v => v && typeof v === 'object' && Object.keys(v).every(k => ['min', 'max'].includes(k) && Number.isInteger(v[k])) && 'max' in v && (v.min ?? 0) <= v.max, maxPerView: v => v && typeof v.selector === 'string' && Number.isInteger(v.max) && Object.keys(v).length === 2 };
+  const KEYS = ['classes', 'limits', 'whenNotToUse'], CASE = ['when', 'why', 'instead', 'see', 'draft'];
+  const compCss = strip(rd('css/components.css')), metaFiles = existsSync(join(ROOT, 'components')) ? readdirSync(join(ROOT, 'components')).filter(f => f.endsWith('.json')) : [];
+  let drafts = 0;
+  for (const s of components) if (!metaFiles.includes(s + '.json')) errors.push(`component-meta  components/${s}.json  "${s}" is a component with no data file. Write components/${s}.json with its classes, when not to use it and its limits.`);
+  for (const f of metaFiles) {
+    const at = 'components/' + f, slug = f.replace('.json', '');
+    if (!components.includes(slug)) { errors.push(`component-meta  ${at}  "${slug}" is not in the Components section of NAV. Rename the file to a component slug or delete it.`); continue; }
+    let m; try { m = JSON.parse(rd(at)); } catch (e) { errors.push(`component-meta  ${at}  is not valid JSON: ${e.message}`); continue; }
+    for (const k of Object.keys(m)) if (!KEYS.includes(k)) errors.push(`component-meta  ${at}  unknown key "${k}". Use ${KEYS.join(', ')}; name, status, summary and example come from the docs page.`);
+    if (!Array.isArray(m.classes) || !m.classes.length) errors.push(`component-meta  ${at}  "classes" must list the classes this component owns.`);
+    else for (const c of m.classes) if (!new RegExp(`\\.${c.replace(/-/g, '\\-')}(?![\\w-])`).test(compCss)) errors.push(`component-meta  ${at}  .${c} is not in css/components.css. Fix the name or drop it from "classes".`);
+    for (const [k, v] of Object.entries(m.limits || {})) if (!LIMITS[k]) errors.push(`component-meta  ${at}  limit "${k}" is not a kind a check can count. Use ${Object.keys(LIMITS).join(', ')}, or write the rule as a when-not-to-use case.`);
+      else if (!LIMITS[k](v)) errors.push(`component-meta  ${at}  limit "${k}" is malformed: ${JSON.stringify(v)}. maxLabelWords is a whole number, options is {min, max}, maxPerView is {selector, max}.`);
+    (m.whenNotToUse || []).forEach((w, i) => {
+      for (const k of ['when', 'why', 'instead']) if (typeof w[k] !== 'string' || !w[k].trim()) errors.push(`component-meta  ${at}  whenNotToUse[${i}] has no "${k}". Every case says when, why, and what to use instead.`);
+      for (const k of Object.keys(w)) if (!CASE.includes(k)) errors.push(`component-meta  ${at}  whenNotToUse[${i}] has unknown key "${k}". Use ${CASE.join(', ')}.`);
+      if (w.see && !nav.includes(w.see)) errors.push(`component-meta  ${at}  whenNotToUse[${i}].see is "${w.see}", which is no page. Use the slug of the page to send the reader to.`);
+      if (w.draft) drafts++;
+    });
+  }
+  if (drafts) warnings.push(`${drafts} when-not-to-use case${drafts > 1 ? 's are drafts' : ' is a draft'} waiting for approval, left out of components.json, DESIGN.md and llms.txt. Approve by deleting "draft": true.`);
+
   /* tokens nothing here reads: not an error (the live site may read them), listed so they are looked at */
   const reads = [...SHEETS, ...SOURCES].map(f => strip(rd(f))).join('\n');
   const idle = tokens.filter(n => !reads.includes(`var(--${n}`) && !reads.includes(`'--${n}'`) && !reads.includes(`"--${n}"`));
@@ -95,7 +121,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const pages = {}; for (const f of readdirSync(join(ROOT, 'src')).filter(f => f.endsWith('.html'))) for (const m of rd('src/' + f).matchAll(/<page\s[^>]*slug="([^"]+)"/g)) pages[m[1]] = { file: 'src/' + f };
   const names = [], values = {}; (function w(o) { for (const [k, v] of Object.entries(o)) { if (k.startsWith('$')) continue; if (v && typeof v === 'object' && '$value' in v) { names.push(k); values[k] = v.$value; } else if (v && typeof v === 'object') w(v); } })(JSON.parse(rd('tokens/tokens.json')));
   names.values = values;
-  const { errors, warnings } = check({ nav, pages, tokens: names });
+  const comps = b.match(/\['Components', \[([^\]]*)\]/)[1].match(/[\w-]+/g);
+  const { errors, warnings } = check({ nav, pages, tokens: names, components: comps });
   warnings.forEach(w => console.warn('warn  ' + w));
   errors.forEach(e => console.error('error ' + e));
   console.log(errors.length ? `${errors.length} problem${errors.length > 1 ? 's' : ''}` : 'clean');

@@ -1,0 +1,16 @@
+{
+  "classes": [
+    "tip"
+  ],
+  "limits": {
+    "maxLabelWords": 2
+  },
+  "whenNotToUse": [
+    {
+      "when": "The content is essential or interactive",
+      "why": "Touch has no hover, so a phone never shows it.",
+      "instead": "Popover",
+      "see": "popover"
+    }
+  ]
+}
