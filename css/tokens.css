@@ -13,6 +13,8 @@
   --line:#ececec;
   --line-2:#e7e7e7;
   --tint:#939393;
+  --scroll-thumb:color-mix(in srgb,var(--ink) 14%,transparent);
+  --scroll-thumb-hover:color-mix(in srgb,var(--ink) 32%,transparent);
   --ink-inv:#1b1b1b;
   --mut-inv:#8e8e8e;
   --on-inv:#ffffff;
