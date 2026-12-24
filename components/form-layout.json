@@ -1,0 +1,24 @@
+{
+  "classes": [
+    "form",
+    "form-section",
+    "form-section-head",
+    "form-section-title",
+    "form-row",
+    "form-actions"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "A setting that should apply the moment it changes",
+      "why": "A form waits for Save, so a toggle that does nothing until then reads as broken.",
+      "instead": "A settings row.",
+      "see": "settings-row"
+    },
+    {
+      "when": "One field and one button, like search or a coupon code",
+      "why": "Sections and an actions row are scaffolding for many fields.",
+      "instead": "An input with a button beside it in a cluster.",
+      "see": "input"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "classes": [
+    "shell",
+    "shell-side",
+    "shell-top",
+    "shell-main",
+    "side-nav"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "A marketing or long-form page",
+      "why": "A fixed sidebar takes width the reader needs and offers places the page does not have.",
+      "instead": ".wrap with your own site header."
+    }
+  ]
+}

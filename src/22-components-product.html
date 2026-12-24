@@ -1,0 +1,197 @@
+<page slug="stack" title="Stack and cluster" status="experimental" lede="Space between things belongs to the parent. A stack runs down with one gap, a cluster runs across and wraps, and the children carry no margins of their own." keywords="layout spacing gap vertical horizontal flex primitive row column">
+<example class="block">
+  <div class="stack">
+    <div class="d-gap">Workspace name</div>
+    <div class="d-gap">Billing email</div>
+    <div class="d-gap">Time zone</div>
+  </div>
+</example>
+<example class="block">
+  <div class="cluster">
+    <span class="badge">Design</span><span class="badge">Billing</span><span class="badge">Onboarding</span><span class="badge">Mobile</span>
+  </div>
+</example>
+<example class="block">
+  <div class="cluster cluster-between">
+    <span class="small">3 of 12 selected</span>
+    <div class="cluster"><button class="btn btn-ghost btn-sm">Archive</button><button class="btn btn-danger btn-sm">Delete</button></div>
+  </div>
+</example>
+<h2>Sizes</h2>
+<table class="d-tbl"><thead><tr><th>Class</th><th>Gap</th><th>For</th></tr></thead><tbody>
+<tr><td><code>.stack-sm</code></td><td><code>--s-2</code> 8</td><td>A title and the line under it.</td></tr>
+<tr><td><code>.stack</code></td><td><code>--s-4</code> 16</td><td>Fields, cards, rows of a panel.</td></tr>
+<tr><td><code>.stack-lg</code></td><td><code>--s-8</code> 32</td><td>Blocks of a screen: header, content, footer.</td></tr>
+<tr><td><code>.cluster</code></td><td><code>--s-3</code> 12</td><td>Badges, chips, a row of actions. Wraps when it runs out of room.</td></tr>
+</tbody></table>
+<p><code>.cluster-end</code> pushes a cluster right; <code>.cluster-between</code> puts its first and last item at the two ends. Under a theme's <code>density</code>, every gap follows the scale.</p>
+</page>
+
+<page slug="page-header" title="Page header" status="experimental" lede="One per screen: where you are, what the screen is, and what you can do from it. The title is 32px, not the 64px of a long-form page, because an app screen is read in passing." keywords="title heading header toolbar actions app screen h1">
+<example class="block">
+  <header class="page-head">
+    <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="#">Acme Studio</a></li><li class="sep" aria-hidden="true">/</li><li><a href="#">Billing</a></li><li class="sep" aria-hidden="true">/</li><li><span aria-current="page">Invoices</span></li></ol></nav>
+    <div class="page-head-text">
+      <h1 class="page-title">Invoices</h1>
+      <p class="page-desc">Every invoice sent from this workspace. Paid ones move to the archive after 90 days.</p>
+    </div>
+    <div class="page-actions"><button class="btn btn-ghost btn-sm"><ph download-simple/> Export</button><button class="btn btn-primary btn-sm"><ph plus/> New invoice</button></div>
+  </header>
+</example>
+<h2>Anatomy</h2>
+<table class="d-tbl"><thead><tr><th>Part</th><th>Class</th><th>Style</th></tr></thead><tbody>
+<tr><td>Breadcrumb</td><td><code>nav &gt; .crumbs</code></td><td>Optional, on its own line above.</td></tr>
+<tr><td>Title</td><td><code>.page-title</code></td><td>32 / <code>--w-head</code>; 24 at 640. The screen's one <code>&lt;h1&gt;</code>.</td></tr>
+<tr><td>Description</td><td><code>.page-desc</code></td><td>14 / 1.5, <code>--mut</code>, 60ch at most. Optional.</td></tr>
+<tr><td>Actions</td><td><code>.page-actions</code></td><td>Small buttons, the primary last so it ends the row. They wrap under the title when the row runs out.</td></tr>
+</tbody></table>
+</page>
+
+<page slug="form-layout" title="Form layout" status="experimental" lede="One column of fields at a readable width, grouped into titled sections, with the actions at the end where the eye finishes. Nothing saves until the person says so." keywords="form fields layout sections submit save column width">
+<example class="block">
+  <form class="form" onsubmit="return false">
+    <section class="form-section">
+      <div class="form-section-head"><h2 class="form-section-title">Profile</h2><p>Shown to people in your workspace.</p></div>
+      <div class="form-row">
+        <div class="field"><label for="fl-first">First name</label><input class="input" id="fl-first" autocomplete="given-name" value="Priya"></div>
+        <div class="field"><label for="fl-last">Last name</label><input class="input" id="fl-last" autocomplete="family-name" value="Sharma"></div>
+      </div>
+      <div class="field"><label for="fl-email">Email</label><input class="input" id="fl-email" type="email" autocomplete="email" value="priya@acme.studio"><span class="help">Invoices and sign-in links go here.</span></div>
+    </section>
+    <section class="form-section">
+      <div class="form-section-head"><h2 class="form-section-title">Company</h2><p>Printed on every invoice.</p></div>
+      <div class="field"><label for="fl-co">Company name</label><input class="input" id="fl-co" autocomplete="organization" value="Acme Studio"></div>
+      <div class="field"><label for="fl-vat">Tax ID</label><input class="input" id="fl-vat" placeholder="Optional"></div>
+    </section>
+    <div class="form-actions"><button class="btn btn-primary btn-sm">Save changes</button><button class="btn btn-ghost btn-sm" type="reset">Cancel</button></div>
+  </form>
+</example>
+<h2>Rules</h2>
+<ul>
+<li>The column is <code>--form-w</code> (560px). Two short fields that belong together, like first and last name, may share a <code>.form-row</code>; it stacks at 640.</li>
+<li>Fields are 24px apart; sections are 32px apart with a hairline, and the first section has neither.</li>
+<li>Actions come last, primary first, so the button that finishes the form is the first one met after the last field. They are <code>.btn-sm</code>, the size of the fields' text.</li>
+</ul>
+</page>
+
+<page slug="settings-row" title="Settings row" status="experimental" lede="A setting that applies the moment it changes: what it is and what it does on the left, the control on the right, a hairline between. No Save button." keywords="settings preferences toggle switch row list notifications">
+<example class="block">
+  <section class="setting-group" aria-labelledby="sg-email">
+    <div class="setting-group-head"><h2 class="setting-group-title" id="sg-email">Email</h2><p>Sent to priya@acme.studio.</p></div>
+    <div class="setting-list">
+      <label class="setting">
+        <span class="setting-text"><span class="setting-title">Weekly summary</span><span class="setting-desc">An email every Monday with what changed in your projects.</span></span>
+        <span class="tgl"><input type="checkbox" role="switch" checked><span class="sw"></span></span>
+      </label>
+      <label class="setting">
+        <span class="setting-text"><span class="setting-title">Mentions</span><span class="setting-desc">Tell me when someone mentions me in a comment.</span></span>
+        <span class="tgl"><input type="checkbox" role="switch" checked><span class="sw"></span></span>
+      </label>
+      <div class="setting">
+        <div class="setting-text"><label class="setting-title" for="st-tz">Time zone</label><span class="setting-desc" id="st-tz-d">Reminders go out at 9:00 in this zone.</span></div>
+        <select class="sel" id="st-tz" aria-describedby="st-tz-d"><option>Asia/Kolkata</option><option>Europe/London</option><option>America/New_York</option></select>
+      </div>
+    </div>
+  </section>
+</example>
+<h2>Rules</h2>
+<ul>
+<li>A switch row is one <code>&lt;label class="setting"&gt;</code>, so the whole row toggles it. A row with a select or a button is a <code>&lt;div&gt;</code> whose title is the control's <code>&lt;label&gt;</code>.</li>
+<li>Rows that belong together sit in a <code>.setting-group</code> under a <code>.setting-group-title</code> (18 / <code>--w-head</code>) and an optional line; groups are 40px apart.</li>
+<li>The title says what the setting is (14 / <code>--w-head</code>); the description says what happens when it is on (14, <code>--mut</code>).</li>
+<li>Below about 520px the control wraps under its text instead of squeezing it.</li>
+</ul>
+</page>
+
+<page slug="list" title="List rows" status="experimental" lede="One line that matters, a second that explains, one thing at the end. For things a person scans and opens, not values they compare across columns." keywords="list rows items inbox files people members scan">
+<example class="block">
+  <ul class="list">
+    <li><a class="list-row" href="#"><span class="list-icon"><ph file-text/></span><span class="list-main"><span class="list-title">INV-1042 · Northwind Traders</span><span class="list-meta">Sent 12 March · due in 14 days</span></span><span class="list-end"><span class="badge">Sent</span><ph caret-right/></span></a></li>
+    <li><a class="list-row" href="#"><span class="list-icon"><ph file-text/></span><span class="list-main"><span class="list-title">INV-1041 · Juniper Labs</span><span class="list-meta">Paid 9 March</span></span><span class="list-end"><span class="badge badge-ok">Paid</span><ph caret-right/></span></a></li>
+    <li><div class="list-row"><span class="avatar avatar-sm">AS</span><span class="list-main"><span class="list-title">Arjun Singh</span><span class="list-meta">arjun@acme.studio · Admin</span></span><span class="list-end"><button class="btn btn-quiet btn-sm">Remove</button></span></div></li>
+  </ul>
+</example>
+<h2>Anatomy</h2>
+<table class="d-tbl"><thead><tr><th>Part</th><th>Class</th><th>Style</th></tr></thead><tbody>
+<tr><td>Start</td><td><code>.list-icon</code> or <code>.avatar-sm</code></td><td>36px tile on <code>--surface-2</code>. Optional.</td></tr>
+<tr><td>Title</td><td><code>.list-title</code></td><td>14 / <code>--w-head</code>, one line, ellipsis.</td></tr>
+<tr><td>Meta</td><td><code>.list-meta</code></td><td>14, <code>--mut</code>, one line, ellipsis.</td></tr>
+<tr><td>End</td><td><code>.list-end</code></td><td>A badge, a time, or one quiet action.</td></tr>
+</tbody></table>
+<p>A row that opens something is an <code>&lt;a class="list-row"&gt;</code> and fills with <code>--surface</code> on hover. A row with its own button is a <code>&lt;div&gt;</code>, so the two never nest.</p>
+</page>
+
+<page slug="alert" title="Alert" status="experimental" lede="A message that stays on the screen until the situation changes: a card is about to expire, an import half failed. Neutral by default; ok, warn and danger tint it." keywords="alert banner callout notice message warning error success inline">
+<example class="block">
+  <div class="stack">
+    <div class="alert" role="status"><ph info/><div class="alert-body"><b class="alert-title">Invoices now include your logo</b><p>Upload it once in Company settings and every new invoice carries it.</p></div></div>
+    <div class="alert alert-warn" role="status"><ph warning/><div class="alert-body"><b class="alert-title">Your card expires on 31 March</b><p>Update it to keep reminders going out after that date.</p><div class="alert-actions"><button class="btn btn-ghost btn-sm">Update card</button></div></div><button class="btn btn-quiet btn-icon btn-sm" aria-label="Dismiss"><ph x/></button></div>
+    <div class="alert alert-danger" role="alert"><ph x-circle/><div class="alert-body"><b class="alert-title">12 of 240 contacts were not imported</b><p>Their email addresses are missing. Download the list, fix it and import it again.</p></div></div>
+    <div class="alert alert-ok" role="status"><ph check-circle/><div class="alert-body"><b class="alert-title">Domain verified</b><p>Invoices now send from billing@acme.studio.</p></div></div>
+  </div>
+</example>
+<h2>Banner</h2>
+<example class="block flush">
+  <div class="alert alert-warn alert-banner" role="status"><ph warning/><div class="alert-body"><p>Scheduled maintenance on Sunday 02:00–03:00 UTC. Reminders queued for that hour go out right after.</p></div></div>
+</example>
+<p><code>.alert-banner</code> runs the full width of the screen, under the top bar, with no radius and only a bottom hairline.</p>
+<h2>Rules</h2>
+<ul>
+<li>The icon carries the tone with the word in the title; colour is never the only signal.</li>
+<li><code>role="alert"</code> only for danger that appeared because of what the person just did; everything else is <code>role="status"</code>.</li>
+<li>At most one action, as a small ghost button. Dismissing is optional and never the only way to fix the problem.</li>
+</ul>
+</page>
+
+<page slug="empty-state" title="Empty state" status="experimental" lede="What would be here, why it isn't yet, and the one action that fills it. It replaces the content, in the content's own place." keywords="empty blank zero state no results first run onboarding">
+<example class="block">
+  <div class="empty">
+    <ph file-text/>
+    <h2 class="empty-title">No invoices yet</h2>
+    <p>Invoices you send appear here, with who has paid and who is late.</p>
+    <button class="btn btn-primary btn-sm"><ph plus/> New invoice</button>
+  </div>
+</example>
+<example class="block">
+  <div class="empty">
+    <ph magnifying-glass/>
+    <h2 class="empty-title">Nothing matches "atlsa"</h2>
+    <p>Check the spelling, or search all projects instead of this one.</p>
+    <button class="btn btn-ghost btn-sm">Search all projects</button>
+  </div>
+</example>
+<h2>Rules</h2>
+<ul>
+<li>The title names what is missing ("No invoices yet"), not the state ("Empty").</li>
+<li>The line under it says what will appear, or why nothing matched.</li>
+<li>One action. Primary when it creates the first thing; ghost when it widens a search.</li>
+</ul>
+</page>
+
+<page slug="app-shell" title="App shell" status="experimental" lede="The frame of an app: a sidebar for the places, a top bar for the current one, the work in the middle. Under 900px the sidebar becomes a strip of links under the top bar." keywords="app layout sidebar navigation top bar dashboard frame shell nav">
+<example class="block flush d-shell-demo">
+  <div class="shell">
+    <aside class="shell-side" aria-label="Main">
+      <b class="cluster"><span class="list-icon"><ph text-t/></span> Acme Studio</b>
+      <nav class="side-nav">
+        <a href="#"><ph list-checks/> Overview</a>
+        <a href="#" aria-current="page"><ph file-text/> Invoices</a>
+        <a href="#"><ph user/> Clients</a>
+        <span class="label">Workspace</span>
+        <a href="#"><ph gear-six/> Settings</a>
+      </nav>
+    </aside>
+    <div class="shell-top"><div class="input-group"><ph magnifying-glass/><input class="input" placeholder="Search invoices" aria-label="Search invoices"></div><span class="avatar avatar-sm">PS</span></div>
+    <main class="shell-main">
+      <header class="page-head"><div class="page-head-text"><h1 class="page-title">Invoices</h1></div><div class="page-actions"><button class="btn btn-primary btn-sm"><ph plus/> New invoice</button></div></header>
+    </main>
+  </div>
+</example>
+<h2>Anatomy</h2>
+<table class="d-tbl"><thead><tr><th>Part</th><th>Class</th><th>Style</th></tr></thead><tbody>
+<tr><td>Sidebar</td><td><code>.shell-side</code></td><td><code>--side-w</code> (248px) on <code>--surface</code>, sticky, scrolls on its own.</td></tr>
+<tr><td>Nav</td><td><code>.side-nav</code></td><td>44px links; the current one is <code>aria-current="page"</code> on <code>--surface-3</code>. Group labels are <code>.label</code>.</td></tr>
+<tr><td>Top bar</td><td><code>.shell-top</code></td><td>Sticky at <code>--z-sticky</code>, on paper, closed by a hairline. Search on the left, the account on the right.</td></tr>
+<tr><td>Main</td><td><code>.shell-main</code></td><td>32px above, 24px at the sides; 16px sides at 640.</td></tr>
+</tbody></table>
+</page>

@@ -126,7 +126,9 @@ Each token with its job. Where a value has a dark twin it follows the slash.
 ### layout
 
 - `--wrap` `1180px`: The widest content container.
-- `--wrap-read` `1080px`: Case-study container - a reading measure.
+- `--wrap-read` `1080px`: Long-form container - a reading measure.
+- `--form-w` `560px`: Form column: one field per line, wide enough for an email address, narrow enough to read down.
+- `--side-w` `248px`: App sidebar: the longest nav label at 14px, its icon and the inset.
 - `--gutter` `44px`: Page side padding; 22px at 640.
 - `--case-pad` `84px`: Vertical rhythm; 64px at 900.
 - `--target` `44px`: Minimum touch target, everywhere.
@@ -200,6 +202,23 @@ Native details and summary, restyled. Use it for FAQs and long reference materia
 - Classes: `.acc` `.acc-body`
 - Not when: The panel holds the one thing the reader came for. Collapsed, it sits behind a click the reader should never have to make. Instead: Show it on the page, and keep the accordion for what most readers skip.
 - Not when: Inside another accordion. Nested panels hide content two clicks deep, and the reader loses their place. Instead: One level only. Split the content into sections with headings.
+
+### Alert
+
+A message that stays on the screen until the situation changes: a card is about to expire, an import half failed. Neutral by default; ok, warn and danger tint it. (Experimental: specified and built, not yet proven in production; its API may change.)
+
+- Docs: https://system.heyrav.in/alert/
+- Classes: `.alert` `.alert-body` `.alert-title` `.alert-actions` `.alert-ok` `.alert-warn` `.alert-danger` `.alert-banner`
+- Not when: Confirming what the person just did. It stays on the screen after the moment has passed. Instead: A toast. (https://system.heyrav.in/toast/)
+- Not when: A problem with one field. The message belongs next to the field, where it is read with it. Instead: The field's .error line. (https://system.heyrav.in/input/)
+
+### App shell
+
+The frame of an app: a sidebar for the places, a top bar for the current one, the work in the middle. Under 900px the sidebar becomes a strip of links under the top bar. (Experimental: specified and built, not yet proven in production; its API may change.)
+
+- Docs: https://system.heyrav.in/app-shell/
+- Classes: `.shell` `.shell-side` `.shell-top` `.shell-main` `.side-nav`
+- Not when: A marketing or long-form page. A fixed sidebar takes width the reader needs and offers places the page does not have. Instead: .wrap with your own site header.
 
 ### Avatar
 
@@ -301,6 +320,24 @@ A dashed target for files. Dashed means empty and waiting; it turns solid once s
 - Docs: https://system.heyrav.in/drop-zone/
 - Classes: `.drop` `.over`
 
+### Empty state
+
+What would be here, why it isn't yet, and the one action that fills it. It replaces the content, in the content's own place. (Experimental: specified and built, not yet proven in production; its API may change.)
+
+- Docs: https://system.heyrav.in/empty-state/
+- Classes: `.empty` `.empty-title`
+- Limits: at most 1 `.empty` per view
+- Not when: Content that is still loading. An empty state says there is nothing; loading says wait, and showing nothing first makes people leave. Instead: Skeleton rows. (https://system.heyrav.in/skeleton/)
+
+### Form layout
+
+One column of fields at a readable width, grouped into titled sections, with the actions at the end where the eye finishes. Nothing saves until the person says so. (Experimental: specified and built, not yet proven in production; its API may change.)
+
+- Docs: https://system.heyrav.in/form-layout/
+- Classes: `.form` `.form-section` `.form-section-head` `.form-section-title` `.form-row` `.form-actions`
+- Not when: A setting that should apply the moment it changes. A form waits for Save, so a toggle that does nothing until then reads as broken. Instead: A settings row. (https://system.heyrav.in/settings-row/)
+- Not when: One field and one button, like search or a coupon code. Sections and an actions row are scaffolding for many fields. Instead: An input with a button beside it in a cluster. (https://system.heyrav.in/input/)
+
 ### Glossary term
 
 A term the reader may not know, defined in place on click - the sentence stays short and nobody leaves the page.
@@ -342,6 +379,15 @@ Inline links sit in --ink-2 over a 55% tint underline. On hover the text goes to
 - Not when: Links in the site navigation. Navigation links are their own idiom: ink at 65%, 44px tall. Instead: Navigation bar (https://system.heyrav.in/nav-bar/)
 - Not when: The main action of a section. An inline link reads as part of the sentence, so the one thing the section asks for gets lost. Instead: An `<a class="btn btn-primary">` (https://system.heyrav.in/button/)
 
+### List rows
+
+One line that matters, a second that explains, one thing at the end. For things a person scans and opens, not values they compare across columns. (Experimental: specified and built, not yet proven in production; its API may change.)
+
+- Docs: https://system.heyrav.in/list/
+- Classes: `.list` `.list-row` `.list-icon` `.list-main` `.list-title` `.list-meta` `.list-end`
+- Not when: Values people compare across rows. A list row has one main line; columns line values up under each other. Instead: A table. (https://system.heyrav.in/table/)
+- Not when: A row that both opens and holds its own buttons. A button inside a link is invalid and catches clicks meant for the row. Instead: A div row with one action at the end, or a link row with none.
+
 ### Menu
 
 A list of actions under a button. Arrow keys move, Escape closes and returns focus. (Experimental: specified and built, not yet proven in production; its API may change.)
@@ -356,6 +402,16 @@ One control, every state. The button becomes its own progress readout, then its 
 
 - Docs: https://system.heyrav.in/morph/
 - Classes: `.morph` `.morph-btn` `.morph-face` `.morph-idle` `.morph-busy` `.morph-done` `.morph-ring` `.morph-panel`
+
+### Page header
+
+One per screen: where you are, what the screen is, and what you can do from it. The title is 32px, not the 64px of a long-form page, because an app screen is read in passing. (Experimental: specified and built, not yet proven in production; its API may change.)
+
+- Docs: https://system.heyrav.in/page-header/
+- Classes: `.page-head` `.page-head-text` `.page-title` `.page-desc` `.page-actions`
+- Limits: at most 1 `.page-title` per view
+- Not when: A heading inside a screen. The screen has one title; a second page title flattens the hierarchy. Instead: A form section title, or .h4.
+- Not when: A long-form or marketing page. 32px is sized for a screen read in passing, not a page read top to bottom. Instead: .h1 with a .lede.
 
 ### Pagination
 
@@ -408,6 +464,14 @@ A native select with the chevron drawn in CSS, so the platform picker still open
 - Classes: `.sel`
 - Not when: It needs a custom-drawn list. A custom listbox costs keyboard, screen-reader and mobile behaviour that the platform gives away free. Instead: Keep the native select.
 
+### Settings row
+
+A setting that applies the moment it changes: what it is and what it does on the left, the control on the right, a hairline between. No Save button. (Experimental: specified and built, not yet proven in production; its API may change.)
+
+- Docs: https://system.heyrav.in/settings-row/
+- Classes: `.setting-list` `.setting` `.setting-text` `.setting-title` `.setting-desc` `.setting-group` `.setting-group-head` `.setting-group-title`
+- Not when: Changes that only make sense saved together, like an address. A row applies on change, so half an address would be saved. Instead: A form. (https://system.heyrav.in/form-layout/)
+
 ### Skeleton
 
 Placeholder bars in --surface-2 while content loads. The .wire filler inside device frames uses the same bars.
@@ -430,6 +494,15 @@ An ink arc on a hairline ring. For waits under a few seconds; longer waits deser
 - Docs: https://system.heyrav.in/spinner/
 - Classes: `.spinner` `.spinner-sm` `.spinner-lg`
 - Not when: The wait runs past a few seconds. An arc with no end says nothing about how long is left. Instead: Progress, or a Skeleton in the shape of what is coming. (https://system.heyrav.in/progress/)
+
+### Stack and cluster
+
+Space between things belongs to the parent. A stack runs down with one gap, a cluster runs across and wraps, and the children carry no margins of their own. (Experimental: specified and built, not yet proven in production; its API may change.)
+
+- Docs: https://system.heyrav.in/stack/
+- Classes: `.stack` `.stack-sm` `.stack-lg` `.cluster` `.cluster-end` `.cluster-between`
+- Not when: Spacing paragraphs of long-form text. A .prose block sets its own rhythm from line height; a stack gap fights it. Instead: A .prose block.
+- Not when: Lining values up in columns. A cluster wraps where it runs out of room, so items stop lining up. Instead: A table. (https://system.heyrav.in/table/)
 
 ### Switch
 

@@ -1,0 +1,23 @@
+{
+  "classes": [
+    "stack",
+    "stack-sm",
+    "stack-lg",
+    "cluster",
+    "cluster-end",
+    "cluster-between"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "Spacing paragraphs of long-form text",
+      "why": "A .prose block sets its own rhythm from line height; a stack gap fights it.",
+      "instead": "A .prose block."
+    },
+    {
+      "when": "Lining values up in columns",
+      "why": "A cluster wraps where it runs out of room, so items stop lining up.",
+      "instead": "A table.",
+      "see": "table"
+    }
+  ]
+}

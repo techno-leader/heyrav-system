@@ -1,0 +1,24 @@
+{
+  "classes": [
+    "list",
+    "list-row",
+    "list-icon",
+    "list-main",
+    "list-title",
+    "list-meta",
+    "list-end"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "Values people compare across rows",
+      "why": "A list row has one main line; columns line values up under each other.",
+      "instead": "A table.",
+      "see": "table"
+    },
+    {
+      "when": "A row that both opens and holds its own buttons",
+      "why": "A button inside a link is invalid and catches clicks meant for the row.",
+      "instead": "A div row with one action at the end, or a link row with none."
+    }
+  ]
+}
