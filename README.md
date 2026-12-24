@@ -1,14 +1,33 @@
 # heyrav design system
 
-The tokens, components and patterns behind [heyrav.in](https://heyrav.in), documented with live examples at **[system.heyrav.in](https://system.heyrav.in)**.
+A design system for any product: tokens, components and patterns as plain CSS. Documented with live examples at **[system.heyrav.in](https://system.heyrav.in)**.
 
 ## Use it
 
 ```html
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://system.heyrav.in/heyrav.css">
-<script src="https://system.heyrav.in/js/heyrav.js" defer></script>
+<link rel="stylesheet" href="https://system.heyrav.in/v1.0.0/heyrav.css">
+<script src="https://system.heyrav.in/v1.0.0/js/heyrav.js" defer></script>
 ```
+
+Or from npm:
+
+```sh
+npm install heyrav
+```
+
+```js
+import 'heyrav/heyrav.css';
+import 'heyrav/heyrav.js';   // optional: tabs, dialogs, toasts and other behaviour
+```
+
+Make it your product's own with a theme, one JSON file ([guide](https://system.heyrav.in/theming/)):
+
+```sh
+npx heyrav theme my-theme.json -o my-theme.css
+```
+
+`/v1.0.0/` never changes, and `/v1/` moves to the newest 1.x. The [changelog](https://github.com/techno-leader/heyrav-system/blob/main/CHANGELOG.md) says what each version changed. The files at the root (`/heyrav.css`) change with every edit and are for the docs and heyrav.in.
 
 ## Worlds
 
@@ -40,7 +59,9 @@ A world is `tokens/worlds/<id>.json` (token overrides: `base`, `light`, `dark`; 
 | `js/heyrav.js` | Behaviour for interactive components. No dependencies. |
 | `scripts/check.mjs` | The system's own check; `build.mjs` runs it last and fails on any error. |
 | `scripts/site-check.mjs` | Checks a site built on the system (heyrav.in) against it: raw colours, spacing, durations, easings, z-index and font sizes where a token exists, unknown tokens, page-only colour tokens, drifted fallback copies, and page CSS that restyles a class a component owns. Rules come from `tokens/tokens.json` and `components/*.json`. Run it from the site's root: `node ../heyrav-system/scripts/site-check.mjs`. The site keeps today's findings in `ds-baseline.json` and fails only on new ones; `--hook` checks one edited file for a Claude Code hook, `--ci` never writes the baseline. |
-| `scripts/theme.mjs` | Makes a product theme: `node scripts/theme.mjs my-theme.json > my-theme.css`. A theme may set only the tokens marked `"theme"` in `tokens/tokens.json` (the contract), and fails on a colour with no dark pair or a text pair under 4.5:1. |
+| `scripts/theme.mjs` | Makes a product theme; `bin/heyrav.mjs` runs it as `npx heyrav theme`. A theme may set only the tokens marked `"theme"` in `tokens/tokens.json` (the contract), and fails on a colour with no dark pair or a text pair under 4.5:1. |
+| `scripts/release.mjs` | Freezes a version: see Release. |
+| `v1.0.0/`, `v1/`, `releases.json` | Released files and their sha256. Never edit them: the check fails if one changes. |
 | `themes/*.json` | Sample product themes. The build compiles each to `themes/<id>.css`, plus `themes/preview.css` scoped for the docs. |
 | `src/*.html` | Page sources: `<page>` blocks with `<example>`, `<swatches>`, `<tokentable>` and `<ph icon/>` tags. |
 | `src/icons/` | Phosphor Regular SVGs, fetched from phosphor-icons/core. |
@@ -52,6 +73,13 @@ node build.mjs
 ```
 
 No dependencies. Regenerates `css/tokens.css`, `heyrav.css`, `worlds.css`, `js/worlds-data.js`, every page folder, the search index, `sitemap.xml`, `404.html`, and `components.json`, `DESIGN.md` and `llms.txt`, which agents read. Generated page folders carry a `.generated` marker and are rebuilt from scratch, so never use a page slug that matches a source folder.
+
+## Release
+
+1. Raise `version` in `package.json` and add a `## x.y.z - YYYY-MM-DD` section to `CHANGELOG.md`.
+2. `npm run release` builds, writes `/v<x.y.z>/` and `/v<major>/`, and records their hashes in `releases.json`.
+3. Commit, then `npm publish`. It refuses if the files differ from the released ones, so npm and the CDN always match.
+4. Merge, then `git tag v<x.y.z>` and push the tag.
 
 ## Edit mode (owner only)
 
@@ -68,7 +96,7 @@ Everything autosaves on the device (`localStorage` "hr-edits"). **Raise a PR** w
 
 ## Licence
 
-The code, tokens and documentation are MIT: see [LICENSE](LICENSE). Use them in any product, commercial or not, and keep the notice.
+The code, tokens and documentation are MIT: see [LICENSE](https://github.com/techno-leader/heyrav-system/blob/main/LICENSE). Use them in any product, commercial or not, and keep the notice.
 
 Not covered by that licence, and not for reuse:
 

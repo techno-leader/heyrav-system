@@ -86,22 +86,49 @@
 <p>Motion settles (<code>--ease-out</code>), plays once on entry, and has a reduced-motion branch that removes it without removing meaning. Loading and layout responses still happen - they just happen in one frame.</p>
 </page>
 
-<page slug="usage" title="Using the system" lede="Link one stylesheet, use the classes. Tokens are also published as W3C design-token JSON for tools and other platforms." keywords="install setup getting started tokens json css cdn">
+<page slug="usage" title="Using the system" lede="Link one stylesheet or install the package, then use the classes. Every version stays at its own address, so nothing changes until you upgrade." keywords="install setup getting started tokens json css cdn npm package version semver upgrade changelog">
 <h2>Link it</h2>
-<p>Everything - tokens and components - is one file. Load Onest from Google Fonts; Redaction 35 is declared inside the stylesheet and comes from jsDelivr.</p>
+<p>Tokens and components are one stylesheet. Load Onest from Google Fonts; Redaction 35 is declared inside the stylesheet and comes from jsDelivr.</p>
 <div class="code"><div class="code-head">index.html<button class="d-copy" type="button" aria-label="Copy"><ph copy/></button></div><pre>&lt;link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&amp;display=swap" rel="stylesheet"&gt;
-&lt;link rel="stylesheet" href="https://system.heyrav.in/heyrav.css"&gt;
-&lt;script src="https://system.heyrav.in/js/heyrav.js" defer&gt;&lt;/script&gt;</pre></div>
-<p><code>heyrav.js</code> is optional: it only wires the interactive pieces (popovers, tabs, dialogs, toasts, reveal, count-up, the scroll comet). Everything static works on CSS alone.</p>
+&lt;link rel="stylesheet" href="https://system.heyrav.in/v<version/>/heyrav.css"&gt;
+&lt;script src="https://system.heyrav.in/v<version/>/js/heyrav.js" defer&gt;&lt;/script&gt;</pre></div>
+<p>The version in the address decides what can change under you:</p>
+<table class="d-tbl"><thead><tr><th>Address</th><th>What it does</th><th>Use it for</th></tr></thead><tbody>
+<tr><td><code>/v<version/>/</code></td><td>Never changes</td><td>Products</td></tr>
+<tr><td><code>/v1/</code></td><td>Moves to the newest 1.x: fixes and additions, and changes to experimental parts</td><td>Prototypes and internal tools</td></tr>
+<tr><td><code>/heyrav.css</code></td><td>Changes with every edit to the system</td><td>These docs and heyrav.in only</td></tr>
+</tbody></table>
+
+<h2>Install it</h2>
+<p>With a bundler, install the package instead:</p>
+<div class="code"><div class="code-head">terminal<button class="d-copy" type="button" aria-label="Copy"><ph copy/></button></div><pre>npm install heyrav</pre></div>
+<div class="code"><div class="code-head">app.js<button class="d-copy" type="button" aria-label="Copy"><ph copy/></button></div><pre>import 'heyrav/heyrav.css';
+import 'heyrav/heyrav.js';</pre></div>
+<p>The package has no dependencies. It leaves out the <a class="link" href="../worlds/">worlds</a>, because their images and audio are not MIT.</p>
+
+<h2>Script</h2>
+<p><code>heyrav.js</code> is optional: it only wires the interactive pieces (popovers, tabs, sliders, dialogs, toasts, reveal, count-up, the scroll comet). Everything static works on CSS alone. It wires tabs, sliders, reveals, count-ups and morph buttons once, when the page loads. If your app adds them later, call <code>init</code> on the new markup. Calling it twice does no harm.</p>
+<div class="code"><div class="code-head">Panel.jsx<button class="d-copy" type="button" aria-label="Copy"><ph copy/></button></div><pre>useEffect(() =&gt; { window.heyrav.init(ref.current); }, []);</pre></div>
 
 <h2>Files</h2>
-<table class="d-tbl"><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>
-<tr><td><a href="../heyrav.css"><code>heyrav.css</code></a></td><td>Tokens + every component. The one file pages link.</td></tr>
-<tr><td><a href="../css/tokens.css"><code>css/tokens.css</code></a></td><td>Tokens only, generated - for a page that brings its own components.</td></tr>
-<tr><td><a href="../tokens/tokens.json"><code>tokens/tokens.json</code></a></td><td>The source of truth, in W3C Design Tokens (DTCG) format. Dark values and status live in <code>$extensions.heyrav</code>.</td></tr>
-<tr><td><a href="../js/heyrav.js"><code>js/heyrav.js</code></a></td><td>Behaviour for interactive components. No dependencies, about 15 KB.</td></tr>
-<tr><td><a href="../themes/ledger.json"><code>themes/*.json</code></a></td><td>Product themes. Make your own with <code>scripts/theme.mjs</code>: see <a href="../theming/">Theming</a>.</td></tr>
+<table class="d-tbl"><thead><tr><th>On the CDN</th><th>From npm</th><th>What it is</th></tr></thead><tbody>
+<tr><td><a href="../v<version/>/heyrav.css"><code>heyrav.css</code></a></td><td><code>heyrav/heyrav.css</code></td><td>Tokens + every component. The one file pages link.</td></tr>
+<tr><td><a href="../v<version/>/css/tokens.css"><code>css/tokens.css</code></a></td><td><code>heyrav/tokens.css</code></td><td>Tokens only, for a page that brings its own components.</td></tr>
+<tr><td><a href="../v<version/>/js/heyrav.js"><code>js/heyrav.js</code></a></td><td><code>heyrav/heyrav.js</code></td><td>Behaviour for interactive components. No dependencies, about 15 KB.</td></tr>
+<tr><td><a href="../v<version/>/tokens/tokens.json"><code>tokens/tokens.json</code></a></td><td><code>heyrav/tokens.json</code></td><td>The source of truth, in W3C Design Tokens (DTCG) format. Dark values and status live in <code>$extensions.heyrav</code>.</td></tr>
+<tr><td><a href="../v<version/>/components.json"><code>components.json</code></a></td><td><code>heyrav/components.json</code></td><td>Every component's classes, rules, limits and one example, for agents and linters.</td></tr>
+<tr><td><a href="../v<version/>/DESIGN.md"><code>DESIGN.md</code></a></td><td><code>heyrav/DESIGN.md</code></td><td>The same rules to read, with every token's job. Point your coding agent at it.</td></tr>
+<tr><td>-</td><td><code>npx heyrav theme</code></td><td>Compiles a product theme: see <a href="../theming/">Theming</a>.</td></tr>
 </tbody></table>
+
+<h2>Versions</h2>
+<p>Versions follow semver, applied to what a product depends on: class names, token names, <code>data-</code> attributes, <code>window.heyrav</code> and the theme contract.</p>
+<ul>
+<li>Patch: fixes that need nothing from you.</li>
+<li>Minor: new components, tokens or theme keys. Parts marked Experimental may also change here.</li>
+<li>Major: something stable or beta is renamed, removed or takes different markup, or a theme that compiled no longer does.</li>
+</ul>
+<p>Every version is in the <a class="link" href="https://github.com/techno-leader/heyrav-system/blob/main/CHANGELOG.md">changelog</a>.</p>
 
 <h2>Dark theme is opt-in</h2>
 <p>Linking the stylesheet can never flip a page by itself. Dark values are defined for every colour token and switch on with an attribute:</p>
@@ -124,10 +151,10 @@
 <h2>Three steps</h2>
 <ol>
 <li>Write a theme: a JSON file with the shorthands below and any contract token you want to change.</li>
-<li>Compile it from a clone of <a class="link" href="https://github.com/techno-leader/heyrav-system">heyrav-system</a>: <code>node scripts/theme.mjs my-theme.json &gt; my-theme.css</code>. It prints every problem with its fix, and writes no CSS until there are none.</li>
+<li>Compile it: <code>npx heyrav theme my-theme.json -o my-theme.css</code>. It prints every problem with its fix, and writes no CSS until there are none.</li>
 <li>Link the CSS after <code>heyrav.css</code>. No theme file means the default look, Studio.</li>
 </ol>
-<div class="code"><div class="code-head">index.html<button class="d-copy" type="button" aria-label="Copy"><ph copy/></button></div><pre>&lt;link rel="stylesheet" href="https://system.heyrav.in/heyrav.css"&gt;
+<div class="code"><div class="code-head">index.html<button class="d-copy" type="button" aria-label="Copy"><ph copy/></button></div><pre>&lt;link rel="stylesheet" href="https://system.heyrav.in/v<version/>/heyrav.css"&gt;
 &lt;link rel="stylesheet" href="/my-theme.css"&gt;</pre></div>
 
 <h2>A sample: Ledger</h2>

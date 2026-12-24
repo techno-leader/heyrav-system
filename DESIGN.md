@@ -5,12 +5,13 @@ A design system for any product, MIT licensed: tokens, components and patterns a
 
 ## Use it
 
-- Link `https://system.heyrav.in/heyrav.css`: every token and component class in one file. `css/tokens.css` is the tokens alone.
+- Link `https://system.heyrav.in/v1/heyrav.css`: every token and component class in one file. `https://system.heyrav.in/v1/css/tokens.css` is the tokens alone. From npm (`npm install heyrav`): `heyrav/heyrav.css`, `heyrav/tokens.css`, `heyrav/heyrav.js`.
+- `heyrav.js` wires the interactive parts at page load. Call `heyrav.init(element)` on markup added later.
 - `heyrav-site.css` and the heyrav.in pages are one site's own patterns: a product never needs them. Code and tokens are MIT; the heyrav brand assets are not part of that licence.
 - Use the classes below. Read a component's rules before reaching for it, and use roles (`--ink-body`, `--surface`), never raw values.
 - Space on the 4px scale (`--s-1` is 4px, `--s-4` 16px). A world scales spacing by redefining `--s-*`.
-- A product's own look is a theme: one JSON of contract tokens (accent, neutrals, status, type, shape, depth, motion, density), compiled with `scripts/theme.mjs` and linked after heyrav.css. Guide and the contract: `https://system.heyrav.in/theming/`.
-- The same rules as data: `https://system.heyrav.in/components.json`. Tokens in W3C DTCG: `https://system.heyrav.in/tokens/tokens.json`.
+- A product's own look is a theme: one JSON of contract tokens (accent, neutrals, status, type, shape, depth, motion, density), compiled with `npx heyrav theme my-theme.json -o my-theme.css` and linked after heyrav.css. Guide and the contract: `https://system.heyrav.in/theming/`.
+- The same rules as data: `https://system.heyrav.in/v1/components.json`. Tokens in W3C DTCG: `https://system.heyrav.in/v1/tokens/tokens.json`.
 
 ## Tokens
 
@@ -192,7 +193,7 @@ Each token with its job. Where a value has a dark twin it follows the slash.
 
 ## Components
 
-The reusable components are the Components section of the docs. Their sources: `components/<slug>.json` (when not to use, limits), `css/components.css` (styles) and `src/20-components-a.html`, `src/21-components-b.html` (docs and examples).
+The reusable components are the Components section of the docs. Their sources: `components/<slug>.json` (when not to use, limits), `css/components.css` (styles) and `src/*-components-*.html` (docs and examples).
 
 ### Accordion
 

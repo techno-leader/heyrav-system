@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#181818" media="(prefers-color-scheme: dark)">
 <title>Using the system - heyrav Design System</title>
-<meta name="description" content="Link one stylesheet, use the classes. Tokens are also published as W3C design-token JSON for tools and other platforms.">
+<meta name="description" content="Link one stylesheet or install the package, then use the classes. Every version stays at its own address, so nothing changes until you upgrade.">
 <meta name="d-root" content="../">
 <meta name="d-slug" content="usage"><meta name="d-src" content="src/00-overview.html">
-<meta property="og:title" content="Using the system - heyrav Design System"><meta property="og:description" content="Link one stylesheet, use the classes. Tokens are also published as W3C design-token JSON for tools and other platforms."><meta property="og:image" content="https://system.heyrav.in/assets/og.png">
+<meta property="og:title" content="Using the system - heyrav Design System"><meta property="og:description" content="Link one stylesheet or install the package, then use the classes. Every version stays at its own address, so nothing changes until you upgrade."><meta property="og:image" content="https://system.heyrav.in/assets/og.png">
 <link rel="canonical" href="https://system.heyrav.in/usage/">
 <link rel="icon" href="../assets/brand/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,9 +17,9 @@
 <script>(function(){var m;try{m=localStorage.getItem('hr-theme')}catch(e){}m=m||'system';document.documentElement.dataset.theme=m==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;})();</script>
 <script>(function(){var w,F={"pixel":"https://fonts.googleapis.com/css2?family=Geist+Pixel&family=Jersey+15&family=Pixelify+Sans:wght@400..700&family=Tiny5&family=VT323&display=swap","paper":"https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap","aurora":"https://fonts.googleapis.com/css2?family=Unbounded:wght@300..600&family=Manrope:wght@400..700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap","sunken":"https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:ital,wght@0,400..700;1,400..700&family=Martian+Mono:wght@400;500&display=swap","kolam":"https://fonts.googleapis.com/css2?family=Arima:wght@300..700&family=Hind+Madurai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"};try{w=localStorage.getItem('hr-world')}catch(e){}if(w&&F.hasOwnProperty(w)){document.documentElement.dataset.world=w;if(F[w]){var l=document.createElement('link');l.rel='stylesheet';l.href=F[w];l.dataset.worldFonts=w;document.head.appendChild(l);}}})();</script>
 <script>(function(){try{if(localStorage.getItem('hr-edit')||/(^|[#&?])edit($|[&=])/.test(location.hash+location.search)){var s=document.createElement('script');s.src='../js/edit.bundle.js?v=93f12276c4';document.head.appendChild(s)}}catch(e){}})();</script>
-<link rel="stylesheet" href="../heyrav.css?v=9ee588e0c3">
+<link rel="stylesheet" href="../heyrav.css?v=150fc944ea">
 <link rel="stylesheet" href="../heyrav-site.css?v=6a0a42bb9a">
-<link rel="stylesheet" href="../css/docs.css?v=8c05c5c9a1">
+<link rel="stylesheet" href="../css/docs.css?v=52328b8a53">
 <link rel="stylesheet" href="../worlds.css?v=72b842dee1">
 <script>try{if(localStorage.getItem('hr-edit'))throw 0;(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","ysfrdr3mko");}catch(e){}</script>
 </head>
@@ -38,22 +38,49 @@
     <a class="btn btn-ghost btn-sm btn-block" href="https://heyrav.in"><span data-say="visit">Open heyrav.in</span> <svg class="icon" viewBox="0 0 256 256" aria-hidden="true" data-i="arrow-up-right"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg></a>
   </div>
 </aside>
-<main class="d-main" id="main"><div class="d-panel"><article class="d-doc"><header class="d-head"><div class="d-eyebrow"><span class="label">Overview</span></div><h1 data-say="h1.usage">Using the system</h1><p class="d-lede" data-say="lede.usage">Link one stylesheet, use the classes. Tokens are also published as W3C design-token JSON for tools and other platforms.</p></header>
+<main class="d-main" id="main"><div class="d-panel"><article class="d-doc"><header class="d-head"><div class="d-eyebrow"><span class="label">Overview</span></div><h1 data-say="h1.usage">Using the system</h1><p class="d-lede" data-say="lede.usage">Link one stylesheet or install the package, then use the classes. Every version stays at its own address, so nothing changes until you upgrade.</p></header>
 <h2 id="link-it">Link it</h2>
-<p>Everything - tokens and components - is one file. Load Onest from Google Fonts; Redaction 35 is declared inside the stylesheet and comes from jsDelivr.</p>
+<p>Tokens and components are one stylesheet. Load Onest from Google Fonts; Redaction 35 is declared inside the stylesheet and comes from jsDelivr.</p>
 <div class="code"><div class="code-head">index.html<button class="d-copy" type="button" aria-label="Copy"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true" data-i="copy"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg></button></div><pre>&lt;link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&amp;display=swap" rel="stylesheet"&gt;
-&lt;link rel="stylesheet" href="https://system.heyrav.in/heyrav.css"&gt;
-&lt;script src="https://system.heyrav.in/js/heyrav.js" defer&gt;&lt;/script&gt;</pre></div>
-<p><code>heyrav.js</code> is optional: it only wires the interactive pieces (popovers, tabs, dialogs, toasts, reveal, count-up, the scroll comet). Everything static works on CSS alone.</p>
+&lt;link rel="stylesheet" href="https://system.heyrav.in/v1.0.0/heyrav.css"&gt;
+&lt;script src="https://system.heyrav.in/v1.0.0/js/heyrav.js" defer&gt;&lt;/script&gt;</pre></div>
+<p>The version in the address decides what can change under you:</p>
+<table class="d-tbl"><thead><tr><th>Address</th><th>What it does</th><th>Use it for</th></tr></thead><tbody>
+<tr><td><code>/v1.0.0/</code></td><td>Never changes</td><td>Products</td></tr>
+<tr><td><code>/v1/</code></td><td>Moves to the newest 1.x: fixes and additions, and changes to experimental parts</td><td>Prototypes and internal tools</td></tr>
+<tr><td><code>/heyrav.css</code></td><td>Changes with every edit to the system</td><td>These docs and heyrav.in only</td></tr>
+</tbody></table>
+
+<h2 id="install-it">Install it</h2>
+<p>With a bundler, install the package instead:</p>
+<div class="code"><div class="code-head">terminal<button class="d-copy" type="button" aria-label="Copy"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true" data-i="copy"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg></button></div><pre>npm install heyrav</pre></div>
+<div class="code"><div class="code-head">app.js<button class="d-copy" type="button" aria-label="Copy"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true" data-i="copy"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg></button></div><pre>import 'heyrav/heyrav.css';
+import 'heyrav/heyrav.js';</pre></div>
+<p>The package has no dependencies. It leaves out the <a class="link" href="../worlds/">worlds</a>, because their images and audio are not MIT.</p>
+
+<h2 id="script">Script</h2>
+<p><code>heyrav.js</code> is optional: it only wires the interactive pieces (popovers, tabs, sliders, dialogs, toasts, reveal, count-up, the scroll comet). Everything static works on CSS alone. It wires tabs, sliders, reveals, count-ups and morph buttons once, when the page loads. If your app adds them later, call <code>init</code> on the new markup. Calling it twice does no harm.</p>
+<div class="code"><div class="code-head">Panel.jsx<button class="d-copy" type="button" aria-label="Copy"><svg class="icon" viewBox="0 0 256 256" aria-hidden="true" data-i="copy"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg></button></div><pre>useEffect(() =&gt; { window.heyrav.init(ref.current); }, []);</pre></div>
 
 <h2 id="files">Files</h2>
-<table class="d-tbl"><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>
-<tr><td><a href="../heyrav.css"><code>heyrav.css</code></a></td><td>Tokens + every component. The one file pages link.</td></tr>
-<tr><td><a href="../css/tokens.css"><code>css/tokens.css</code></a></td><td>Tokens only, generated - for a page that brings its own components.</td></tr>
-<tr><td><a href="../tokens/tokens.json"><code>tokens/tokens.json</code></a></td><td>The source of truth, in W3C Design Tokens (DTCG) format. Dark values and status live in <code>$extensions.heyrav</code>.</td></tr>
-<tr><td><a href="../js/heyrav.js"><code>js/heyrav.js</code></a></td><td>Behaviour for interactive components. No dependencies, about 15 KB.</td></tr>
-<tr><td><a href="../themes/ledger.json"><code>themes/*.json</code></a></td><td>Product themes. Make your own with <code>scripts/theme.mjs</code>: see <a href="../theming/">Theming</a>.</td></tr>
+<table class="d-tbl"><thead><tr><th>On the CDN</th><th>From npm</th><th>What it is</th></tr></thead><tbody>
+<tr><td><a href="../v1.0.0/heyrav.css"><code>heyrav.css</code></a></td><td><code>heyrav/heyrav.css</code></td><td>Tokens + every component. The one file pages link.</td></tr>
+<tr><td><a href="../v1.0.0/css/tokens.css"><code>css/tokens.css</code></a></td><td><code>heyrav/tokens.css</code></td><td>Tokens only, for a page that brings its own components.</td></tr>
+<tr><td><a href="../v1.0.0/js/heyrav.js"><code>js/heyrav.js</code></a></td><td><code>heyrav/heyrav.js</code></td><td>Behaviour for interactive components. No dependencies, about 15 KB.</td></tr>
+<tr><td><a href="../v1.0.0/tokens/tokens.json"><code>tokens/tokens.json</code></a></td><td><code>heyrav/tokens.json</code></td><td>The source of truth, in W3C Design Tokens (DTCG) format. Dark values and status live in <code>$extensions.heyrav</code>.</td></tr>
+<tr><td><a href="../v1.0.0/components.json"><code>components.json</code></a></td><td><code>heyrav/components.json</code></td><td>Every component's classes, rules, limits and one example, for agents and linters.</td></tr>
+<tr><td><a href="../v1.0.0/DESIGN.md"><code>DESIGN.md</code></a></td><td><code>heyrav/DESIGN.md</code></td><td>The same rules to read, with every token's job. Point your coding agent at it.</td></tr>
+<tr><td>-</td><td><code>npx heyrav theme</code></td><td>Compiles a product theme: see <a href="../theming/">Theming</a>.</td></tr>
 </tbody></table>
+
+<h2 id="versions">Versions</h2>
+<p>Versions follow semver, applied to what a product depends on: class names, token names, <code>data-</code> attributes, <code>window.heyrav</code> and the theme contract.</p>
+<ul>
+<li>Patch: fixes that need nothing from you.</li>
+<li>Minor: new components, tokens or theme keys. Parts marked Experimental may also change here.</li>
+<li>Major: something stable or beta is renamed, removed or takes different markup, or a theme that compiled no longer does.</li>
+</ul>
+<p>Every version is in the <a class="link" href="https://github.com/techno-leader/heyrav-system/blob/main/CHANGELOG.md">changelog</a>.</p>
 
 <h2 id="dark-theme-is-opt-in">Dark theme is opt-in</h2>
 <p>Linking the stylesheet can never flip a page by itself. Dark values are defined for every colour token and switch on with an attribute:</p>
@@ -69,11 +96,11 @@
 
 <h2 id="changing-a-token">Changing a token</h2>
 <p>Edit <code>tokens/tokens.json</code>, run <code>node build.mjs</code>. The build regenerates the CSS, every swatch and table in these docs (contrast ratios included), the search index and the sitemap. No dependencies.</p>
-<nav class="d-pn" aria-label="Pager"><a href="../principles/"><small data-say="prev">Previous</small><b>Principles</b></a><a class="n" href="../theming/"><small data-say="next">Next</small><b>Theming</b></a></nav></article><nav class="d-toc" aria-label="On this page"><b data-say="toc">On this page</b><a href="#link-it">Link it</a><a href="#files">Files</a><a href="#dark-theme-is-opt-in">Dark theme is opt-in</a><a href="#naming">Naming</a><a href="#changing-a-token">Changing a token</a></nav></div></main>
+<nav class="d-pn" aria-label="Pager"><a href="../principles/"><small data-say="prev">Previous</small><b>Principles</b></a><a class="n" href="../theming/"><small data-say="next">Next</small><b>Theming</b></a></nav></article><nav class="d-toc" aria-label="On this page"><b data-say="toc">On this page</b><a href="#link-it">Link it</a><a href="#install-it">Install it</a><a href="#script">Script</a><a href="#files">Files</a><a href="#versions">Versions</a><a href="#dark-theme-is-opt-in">Dark theme is opt-in</a><a href="#naming">Naming</a><a href="#changing-a-token">Changing a token</a></nav></div></main>
 </div>
 <dialog class="d-k" id="d-k" aria-label="Search"><input type="search" placeholder="Search components, tokens, patterns" data-say-ph="searchph" aria-label="Search"><ul></ul></dialog>
-<script src="../js/search-index.js?v=5ee360c8c8" defer></script>
-<script src="../js/heyrav.js?v=0f43f03b2c" defer></script>
+<script src="../js/search-index.js?v=64e95bbf38" defer></script>
+<script src="../js/heyrav.js?v=497fe5c8a3" defer></script>
 <script src="../js/docs.js?v=54f02872da" defer></script>
 <script src="../js/worlds-data.js?v=2a721e5d5a" defer></script>
 <script src="../js/worlds.js?v=12e1254dff" defer></script>

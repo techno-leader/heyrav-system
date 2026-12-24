@@ -1,13 +1,16 @@
 // theme.mjs - make a product theme: one JSON file in, one CSS file out.
 //
-//   node theme.mjs my-theme.json > my-theme.css
-//   node theme.mjs my-theme.json --scope '[data-product="acme"]' > preview.css
+//   npx heyrav theme my-theme.json -o my-theme.css
+//   npx heyrav theme my-theme.json --scope '[data-product="acme"]' -o preview.css
+//
+// From a clone, the same is node scripts/theme.mjs my-theme.json -o my-theme.css. Prefer -o to >: a shell
+// empties the file after > before the theme is checked, so a failing theme would wipe the last good CSS.
 //
 // Link the output after heyrav.css. A theme may set only the tokens marked
 // "theme" in tokens/tokens.json (the theme contract), and it fails, with the
 // reason and the fix, when a colour misses its dark pair or a text pair drops
 // under its contrast floor. The build uses the same code for the sample themes.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -121,14 +124,22 @@ export function compileTheme(theme, { scope = ':root', flat = loadTokens(), file
   return { css, errors, warnings, tokens: { base, light, dark } };
 }
 
-/* ---------------- cli ---------------- */
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const args = process.argv.slice(2), f = args.find(a => !a.startsWith('--') && args[args.indexOf(a) - 1] !== '--scope');
-  const scope = args.includes('--scope') ? args[args.indexOf('--scope') + 1] : ':root';
-  if (!f) { console.error('usage: node theme.mjs <theme.json> [--scope <selector>] > theme.css'); process.exit(2); }
-  let theme; try { theme = JSON.parse(readFileSync(f, 'utf8')); } catch (e) { console.error(`theme: cannot read ${f}: ${e.message}`); process.exit(2); }
-  const { css, errors, warnings } = compileTheme(theme, { scope, file: f });
+/* ---------------- cli: shared by `npx heyrav theme` and this file ---------------- */
+export function themeCli(args, cmd = 'node scripts/theme.mjs') {
+  const opt = { scope: ':root' }, files = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i], key = a === '--scope' ? 'scope' : a === '-o' || a === '--out' ? 'out' : null;
+    if (key) { if (!args[i + 1]) { console.error(`theme: ${a} needs a value.`); return 2; } opt[key] = args[++i]; }
+    else if (a.startsWith('-')) { console.error(`theme: unknown option ${a}. Use -o <file> or --scope <selector>.`); return 2; }
+    else files.push(a);
+  }
+  if (files.length !== 1) { console.error(`usage: ${cmd} <theme.json> [-o <theme.css>] [--scope <selector>]`); return 2; }
+  const f = files[0];
+  let theme; try { theme = JSON.parse(readFileSync(f, 'utf8')); } catch (e) { console.error(`theme: cannot read ${f}: ${e.message}`); return 2; }
+  const { css, errors, warnings } = compileTheme(theme, { scope: opt.scope, file: f });
   for (const w of warnings) console.error('warning  ' + w);
-  if (errors.length) { for (const e of errors) console.error('error  ' + e); console.error(`theme: ${errors.length} problem${errors.length > 1 ? 's' : ''}, no CSS written.`); process.exit(1); }
-  process.stdout.write(css);
+  if (errors.length) { for (const e of errors) console.error('error  ' + e); console.error(`theme: ${errors.length} problem${errors.length > 1 ? 's' : ''}, no CSS written.`); return 1; }
+  if (opt.out) { writeFileSync(opt.out, css); console.error(`theme: wrote ${opt.out}`); } else process.stdout.write(css);
+  return 0;
 }
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = themeCli(process.argv.slice(2));

@@ -1,10 +1,22 @@
 /* heyrav.js - behaviour for the interactive components. Vanilla, no deps.
    Everything is wired by data attributes or ARIA roles, so markup stays the
-   API: drop the element in, the script finds it. Safe to load once per page. */
+   API: drop the element in, the script finds it. Safe to load once per page.
+   Markup added later (a framework render, a fetched fragment) needs one call:
+   heyrav.init(element). Calling it again on the same markup does nothing. */
 (() => {
+  if (typeof document === 'undefined') return;   // imported on a server: nothing to wire
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let rate = 1, slow = 0.25; // animation speed - see "speed" below
+  /* parts that need their own listeners or observers, run by init() once per element */
+  const parts = [], wired = new WeakMap();
+  const part = (sel, fn) => parts.push([sel, fn]);
+  function init(root = document) {
+    for (const [sel, fn] of parts) for (const el of [...(root.matches?.(sel) ? [root] : []), ...$$(sel, root)]) {
+      const done = wired.get(el) || wired.set(el, new Set()).get(el);
+      if (!done.has(fn)) { done.add(fn); fn(el); }
+    }
+  }
 
   /* glossary + popover: [aria-controls] toggles its box; outside click / Esc closes */
   document.addEventListener('click', e => {
@@ -31,7 +43,7 @@
   });
 
   /* tabs: roving tabindex, arrows move, selection follows focus */
-  $$('[role="tablist"]').forEach(list => {
+  part('[role="tablist"]', list => {
     const tabs = $$('[role="tab"]', list);
     const pick = t => tabs.forEach(x => {
       const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
@@ -61,7 +73,7 @@
 
   /* slider fill + live value */
   const fill = r => { r.style.setProperty('--f', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); const v = r.closest('.field,.row')?.querySelector('.val'); if (v) v.textContent = r.value + (r.dataset.unit || ''); };
-  $$('.rng').forEach(r => { fill(r); r.addEventListener('input', () => fill(r)); });
+  part('.rng', r => { fill(r); r.addEventListener('input', () => fill(r)); });
 
   /* dialogs: [data-open="id"] opens, [data-close] closes, backdrop click closes */
   document.addEventListener('click', e => {
@@ -114,10 +126,10 @@
   });
 
   /* scroll reveal: .rv gets .in once, on entry */
-  if (reduce || !('IntersectionObserver' in window)) $$('.rv').forEach(x => x.classList.add('in'));
+  if (reduce || !('IntersectionObserver' in window)) part('.rv', x => x.classList.add('in'));
   else {
     const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .15 });
-    $$('.rv').forEach(x => io.observe(x));
+    part('.rv', x => io.observe(x));
   }
 
   /* count-up: [data-count="399"] data-pre="₹" data-suf="X" */
@@ -131,7 +143,7 @@
     requestAnimationFrame(step);
   }
   const cio = 'IntersectionObserver' in window && new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { countUp(en.target); cio.unobserve(en.target); } }), { threshold: .5 });
-  $$('[data-count]').forEach(x => cio ? cio.observe(x) : countUp(x));
+  part('[data-count]', x => cio ? cio.observe(x) : countUp(x));
 
   /* comet: .progress tracks document scroll */
   const bar = document.querySelector('.progress');
@@ -216,12 +228,13 @@
     if (document.fonts) document.fonts.ready.then(() => fit(m.dataset.state === 'open' ? 'idle' : m.dataset.state));
     morphs.set(m, api); return api;
   }
-  document.querySelectorAll('[data-morph]').forEach(morph);
+  part('[data-morph]', morph);
   document.addEventListener('click', e => {
     const b = e.target.closest('.morph-btn'); if (b) { morph(b.closest('[data-morph]')).run(); return; }
     const c = e.target.closest('[data-morph-close]'); if (c) morph(c.closest('[data-morph]')).close();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.closest) { const p = e.target.closest('.morph-panel'); if (p) morph(p.closest('[data-morph]')).close(); } });
 
-  window.heyrav = { toast, countUp, speed, morph };
+  init();
+  window.heyrav = { init, toast, countUp, speed, morph };
 })();

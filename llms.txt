@@ -8,8 +8,8 @@ Read DESIGN.md first. It gives every token its job and every component its rules
 
 - [DESIGN.md](https://system.heyrav.in/DESIGN.md): tokens with their jobs, and the rules for every component
 - [components.json](https://system.heyrav.in/components.json): the component rules, classes and one example each, as JSON
-- [heyrav.css](https://system.heyrav.in/heyrav.css): every token and component in one stylesheet
-- [tokens.json](https://system.heyrav.in/tokens/tokens.json): the source of every token, in W3C DTCG format
+- [heyrav.css](https://system.heyrav.in/v1/heyrav.css): every token and component in one stylesheet
+- [tokens.json](https://system.heyrav.in/v1/tokens/tokens.json): the source of every token, in W3C DTCG format
 
 ## Guides
 
@@ -17,7 +17,7 @@ Read DESIGN.md first. It gives every token its job and every component its rules
 - [Worlds](https://system.heyrav.in/worlds/): One set of components, many worlds. A world re-tunes type, colour, shape, depth, motion and texture through tokens, so the same markup becomes an 8-bit platformer, a paper garden, a polar night, a sunken ruin or a kolam at a threshold - in one click, the way light and dark switch.
 - [Assets](https://system.heyrav.in/world-assets/): The props a world carries with it: characters, plants, blocks, things to find. They come and go with the world, so this page shows the set of the world you are in - switch worlds to see another.
 - [Principles](https://system.heyrav.in/principles/): Six rules every decision in the system has been tested against. When two options both look fine, these decide.
-- [Using the system](https://system.heyrav.in/usage/): Link one stylesheet, use the classes. Tokens are also published as W3C design-token JSON for tools and other platforms.
+- [Using the system](https://system.heyrav.in/usage/): Link one stylesheet or install the package, then use the classes. Every version stays at its own address, so nothing changes until you upgrade.
 - [Theming](https://system.heyrav.in/theming/): A product makes the system its own with one JSON file: an accent, a density, a radius, its fonts and greys. A small compiler turns it into CSS, and refuses anything that would break contrast or reach inside a component.
 
 ## Foundations

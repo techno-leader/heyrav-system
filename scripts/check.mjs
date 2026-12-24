@@ -8,12 +8,14 @@
 //   index-in-sync   the navigation and the pages in src/ list the same slugs
 //   component-meta  every component has components/<slug>.json: classes that exist, when-not-to-use cases with a
 //                   why and an instead, and limits only of the kinds a check can count
+//   release-frozen  every file in /v<version>/ is still the one that was released
 //
 // It can only see this repository. A class or token the live site uses but no page here shows is still dead
 // to the system: show it on a page, so it is documented, or delete it.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { releaseErrors } from './release.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const rd = f => readFileSync(join(ROOT, f), 'utf8');
@@ -22,7 +24,7 @@ const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))
 const lineOf = (s, i) => s.slice(0, i).split('\n').length;
 
 export function check({ nav, pages, tokens, components = [] }) {
-  const errors = [], warnings = [];
+  const errors = [...releaseErrors(ROOT)], warnings = [];
   const UI = ['css/components.css', 'css/site.css', 'css/docs.css'];
   const SHEETS = [...UI, ...readdirSync(join(ROOT, 'css/worlds')).filter(f => f.endsWith('.css')).map(f => 'css/worlds/' + f)];
   // what can use a class or read a token: the page sources, the hand-written scripts (generated world bundles are
