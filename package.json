@@ -1,0 +1,44 @@
+{
+  "name": "heyrav",
+  "version": "1.0.0",
+  "description": "A design system for any product: tokens, components and patterns as plain CSS, with a theme compiler that checks contrast.",
+  "keywords": ["design-system", "css", "components", "design-tokens", "dtcg", "theme", "dark-mode", "accessibility"],
+  "homepage": "https://system.heyrav.in",
+  "repository": { "type": "git", "url": "git+https://github.com/techno-leader/heyrav-system.git" },
+  "bugs": "https://github.com/techno-leader/heyrav-system/issues",
+  "license": "MIT",
+  "author": "Ravindra Pratap (https://heyrav.in)",
+  "style": "heyrav.css",
+  "bin": { "heyrav": "bin/heyrav.mjs" },
+  "exports": {
+    "./heyrav.css": "./heyrav.css",
+    "./tokens.css": "./css/tokens.css",
+    "./heyrav.js": "./js/heyrav.js",
+    "./tokens.json": "./tokens/tokens.json",
+    "./components.json": "./components.json",
+    "./theme": "./scripts/theme.mjs",
+    "./themes/*": "./themes/*",
+    "./DESIGN.md": "./DESIGN.md",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": ["*.css", "./js/heyrav.js"],
+  "files": [
+    "heyrav.css",
+    "css/tokens.css",
+    "js/heyrav.js",
+    "tokens/tokens.json",
+    "components.json",
+    "DESIGN.md",
+    "CHANGELOG.md",
+    "bin/heyrav.mjs",
+    "scripts/theme.mjs",
+    "themes/ledger.json",
+    "themes/ledger.css"
+  ],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node build.mjs",
+    "release": "node scripts/release.mjs",
+    "prepublishOnly": "node scripts/release.mjs --verify"
+  }
+}
