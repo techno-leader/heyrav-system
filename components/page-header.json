@@ -1,0 +1,27 @@
+{
+  "classes": [
+    "page-head",
+    "page-head-text",
+    "page-title",
+    "page-desc",
+    "page-actions"
+  ],
+  "limits": {
+    "maxPerView": {
+      "selector": ".page-title",
+      "max": 1
+    }
+  },
+  "whenNotToUse": [
+    {
+      "when": "A heading inside a screen",
+      "why": "The screen has one title; a second page title flattens the hierarchy.",
+      "instead": "A form section title, or .h4."
+    },
+    {
+      "when": "A long-form or marketing page",
+      "why": "32px is sized for a screen read in passing, not a page read top to bottom.",
+      "instead": ".h1 with a .lede."
+    }
+  ]
+}

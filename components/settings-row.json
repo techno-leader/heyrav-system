@@ -1,0 +1,20 @@
+{
+  "classes": [
+    "setting-list",
+    "setting",
+    "setting-text",
+    "setting-title",
+    "setting-desc",
+    "setting-group",
+    "setting-group-head",
+    "setting-group-title"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "Changes that only make sense saved together, like an address",
+      "why": "A row applies on change, so half an address would be saved.",
+      "instead": "A form.",
+      "see": "form-layout"
+    }
+  ]
+}

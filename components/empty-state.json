@@ -1,0 +1,20 @@
+{
+  "classes": [
+    "empty",
+    "empty-title"
+  ],
+  "limits": {
+    "maxPerView": {
+      "selector": ".empty",
+      "max": 1
+    }
+  },
+  "whenNotToUse": [
+    {
+      "when": "Content that is still loading",
+      "why": "An empty state says there is nothing; loading says wait, and showing nothing first makes people leave.",
+      "instead": "Skeleton rows.",
+      "see": "skeleton"
+    }
+  ]
+}

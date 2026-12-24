@@ -39,6 +39,8 @@ Read DESIGN.md first. It gives every token its job and every component its rules
 ## Components
 
 - [Accordion](https://system.heyrav.in/accordion/): Native details and summary, restyled. Use it for FAQs and long reference material that most readers skip.
+- [Alert](https://system.heyrav.in/alert/): A message that stays on the screen until the situation changes: a card is about to expire, an import half failed. Neutral by default; ok, warn and danger tint it.
+- [App shell](https://system.heyrav.in/app-shell/): The frame of an app: a sidebar for the places, a top bar for the current one, the work in the middle. Under 900px the sidebar becomes a strip of links under the top bar.
 - [Avatar](https://system.heyrav.in/avatar/): A person or a client, in a circle. Photos sit grayscale to match the neutral surface; initials are the fallback.
 - [Badge](https://system.heyrav.in/badge/): A short mono label for status or category. Neutral by default; the status tints only when the state is the point.
 - [Breadcrumb](https://system.heyrav.in/breadcrumb/): Where you are, one level at a time. Text only - no icons in navigation chrome.
@@ -51,22 +53,28 @@ Read DESIGN.md first. It gives every token its job and every component its rules
 - [Divider](https://system.heyrav.in/divider/): One hairline colour for every rule. Rules separate; they never decorate.
 - [Drawer](https://system.heyrav.in/drawer/): A dialog that slides from the right, or rises as a sheet on phones. For settings and detail that keep the page in view.
 - [Drop zone](https://system.heyrav.in/drop-zone/): A dashed target for files. Dashed means empty and waiting; it turns solid once something is in it.
+- [Empty state](https://system.heyrav.in/empty-state/): What would be here, why it isn't yet, and the one action that fills it. It replaces the content, in the content's own place.
+- [Form layout](https://system.heyrav.in/form-layout/): One column of fields at a readable width, grouped into titled sections, with the actions at the end where the eye finishes. Nothing saves until the person says so.
 - [Glossary term](https://system.heyrav.in/glossary/): A term the reader may not know, defined in place on click - the sentence stays short and nobody leaves the page.
 - [Input](https://system.heyrav.in/input/): 44px tall, hairline border, ink on focus. Label above, help or error below - never placeholder-as-label.
 - [Kbd](https://system.heyrav.in/kbd/): A keyboard key. Mono, a hairline cap with a 1px base.
 - [Keycap](https://system.heyrav.in/keycap/): A key you can press. It sinks into its plate while held and springs back past rest, and while the world changes, rings in the new world's colours ripple out of it.
 - [Link](https://system.heyrav.in/link/): Inline links sit in --ink-2 over a 55% tint underline. On hover the text goes to ink and the underline darkens - the words never jump.
+- [List rows](https://system.heyrav.in/list/): One line that matters, a second that explains, one thing at the end. For things a person scans and opens, not values they compare across columns.
 - [Menu](https://system.heyrav.in/menu/): A list of actions under a button. Arrow keys move, Escape closes and returns focus.
 - [Morph button](https://system.heyrav.in/morph/): One control, every state. The button becomes its own progress readout, then its result, then grows into the panel it opened - no new window, no separate bar.
+- [Page header](https://system.heyrav.in/page-header/): One per screen: where you are, what the screen is, and what you can do from it. The title is 32px, not the 64px of a long-form page, because an app screen is read in passing.
 - [Pagination](https://system.heyrav.in/pagination/): Previous and next as two quiet cards at the end of a long page. The next one aligns right, the way you are reading.
 - [Popover](https://system.heyrav.in/popover/): Floating paper anchored to a trigger: hairline, --r-md, the one shadow. The glossary term is built on it.
 - [Progress](https://system.heyrav.in/progress/): The comet: a gradient whose tail is its own width, so near the top it is a short dark nib and at the bottom a long sweep.
 - [Radio group](https://system.heyrav.in/radio/): One of many, all visible. Native radios in a fieldset with a legend.
 - [Segmented control](https://system.heyrav.in/segmented/): Two to four exclusive options in one inset track. The pressed segment is paper, lifted by an inset ring, not a shadow.
 - [Select](https://system.heyrav.in/select/): A native select with the chevron drawn in CSS, so the platform picker still opens on phones.
+- [Settings row](https://system.heyrav.in/settings-row/): A setting that applies the moment it changes: what it is and what it does on the left, the control on the right, a hairline between. No Save button.
 - [Skeleton](https://system.heyrav.in/skeleton/): Placeholder bars in --surface-2 while content loads. The .wire filler inside device frames uses the same bars.
 - [Slider](https://system.heyrav.in/slider/): A 2px track that fills with ink up to the thumb, a hollow thumb, and the value in mono on the right.
 - [Spinner](https://system.heyrav.in/spinner/): An ink arc on a hairline ring. For waits under a few seconds; longer waits deserve a progress bar or a skeleton.
+- [Stack and cluster](https://system.heyrav.in/stack/): Space between things belongs to the parent. A stack runs down with one gap, a cluster runs across and wraps, and the children carry no margins of their own.
 - [Switch](https://system.heyrav.in/switch/): A setting that applies the moment you flip it. Ink when on, a hairline grey when off.
 - [Table](https://system.heyrav.in/table/): Mono headers, hairline rows, no zebra and no boxes. The comparison variant marks your own row with an ink rule.
 - [Tabs](https://system.heyrav.in/tabs/): Peer views of one thing. A 2px ink underline marks the current tab; arrow keys move between them.

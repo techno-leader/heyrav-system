@@ -1,0 +1,26 @@
+{
+  "classes": [
+    "alert",
+    "alert-body",
+    "alert-title",
+    "alert-actions",
+    "alert-ok",
+    "alert-warn",
+    "alert-danger",
+    "alert-banner"
+  ],
+  "whenNotToUse": [
+    {
+      "when": "Confirming what the person just did",
+      "why": "It stays on the screen after the moment has passed.",
+      "instead": "A toast.",
+      "see": "toast"
+    },
+    {
+      "when": "A problem with one field",
+      "why": "The message belongs next to the field, where it is read with it.",
+      "instead": "The field's .error line.",
+      "see": "input"
+    }
+  ]
+}

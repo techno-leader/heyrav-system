@@ -14,9 +14,9 @@
 
 <page slug="avatar" title="Avatar" status="experimental" lede="A person or a client, in a circle. Photos sit grayscale to match the neutral surface; initials are the fallback." keywords="profile picture user initials group">
 <example>
-  <span class="avatar avatar-sm">RP</span>
-  <span class="avatar">RP</span>
-  <span class="avatar avatar-lg">RP</span>
+  <span class="avatar avatar-sm">AS</span>
+  <span class="avatar">AS</span>
+  <span class="avatar avatar-lg">AS</span>
   <span class="avatar"><img src="../assets/img/observe.webp" alt="Priya Sharma"></span>
 </example>
 <h2>Group</h2>
@@ -52,7 +52,7 @@
 
 <page slug="breadcrumb" title="Breadcrumb" status="beta" lede="Where you are, one level at a time. Text only - no icons in navigation chrome." keywords="crumbs path navigation hierarchy" used="Tools rail">
 <example>
-  <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="#">heyrav</a></li><li class="sep" aria-hidden="true">/</li><li><a href="#">tools</a></li><li class="sep" aria-hidden="true">/</li><li><span aria-current="page">Line Field</span></li></ol></nav>
+  <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="#">Acme Studio</a></li><li class="sep" aria-hidden="true">/</li><li><a href="#">Settings</a></li><li class="sep" aria-hidden="true">/</li><li><span aria-current="page">Billing</span></li></ol></nav>
 </example>
 <h2>Path variant</h2>
 <p>The path variant reads a location as a path: uppercase mono, the current node in ink.</p>
@@ -116,7 +116,7 @@
 <page slug="card" title="Card" status="stable" lede="Cards are read, not clicked: flat paper, a hairline, no hover. When a card is a link, the border darkens - nothing lifts." keywords="tile panel box surface" used="Findings cards|case-viewryt.html,Case nav|case-irbs.html">
 <example class="block">
   <div class="cards">
-    <div class="card"><i>Finding 01</i><b>The page asked before it showed</b><p>The form sat above the product, so visitors were asked for a number before they knew what it bought.</p></div>
+    <div class="card"><i>Usage</i><b>Storage is 82% full</b><p>Archived projects take most of it. Deleting them frees space; exporting first keeps a copy.</p></div>
     <div class="card plain"><p>No subhead, so the sentence itself has to carry the card - it goes to ink.</p></div>
   </div>
 </example>
@@ -238,7 +238,7 @@
 
 <page slug="glossary" title="Glossary term" status="stable" lede="A term the reader may not know, defined in place on click - the sentence stays short and nobody leaves the page." keywords="define definition popover term tooltip inline" used="Case pages|case-viewryt.html,Home|index.html">
 <example class="left">
-  <p class="prose">The page converted through a <span class="define"><button class="define-t" aria-expanded="false" aria-controls="def-1">CTA<ph info class="define-i"/></button><span class="define-box" id="def-1" role="note" hidden>Call to action - the one button a section wants you to press.</span></span> placed under the fold.</p>
+  <p class="prose">Invoices are sent through your <span class="define"><button class="define-t" aria-expanded="false" aria-controls="def-1">SMTP<ph info class="define-i"/></button><span class="define-box" id="def-1" role="note" hidden>The mail server that delivers email on your behalf, so invoices come from your own address.</span></span> server, so replies reach you.</p>
 </example>
 <h2>Behaviour</h2>
 <ul><li>A real <code>&lt;button&gt;</code> with <code>aria-expanded</code> and <code>aria-controls</code>; the box is <code>hidden</code> until opened.</li><li>One open at a time; outside click or Escape closes and returns focus.</li><li>The Phosphor Info glyph is one shape, so nothing sits off-centre the way a bordered "i" did.</li></ul>
