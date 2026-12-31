@@ -71,7 +71,43 @@
 <div class="d-spec"><code><span class="badge badge-line">Experimental</span></code><span class="d-p">Specified and built from the same tokens, but not yet proven in a shipped product. Use it, and expect its API to move.</span></div>
 </page>
 
-<page slug="principles" title="Principles" lede="Six rules every decision in the system has been tested against. When two options both look fine, these decide." keywords="values rules philosophy">
+<page slug="principles" title="Principles" lede="Five principles behind every decision in heyrav, in order. When two pull against each other, the higher one wins." keywords="values guidelines philosophy ethics dark patterns kolam">
+<p>In South India, people clean the doorstep and draw a kolam in rice flour to welcome whoever comes. It starts with a grid of dots, the pulli. The same dots can become many different drawings. By the next day it is swept away, and a new one is drawn with the same care.</p>
+<p>heyrav works the same way. It gives you the foundation, and what you build on it is yours.</p>
+
+<h2>1. Never against the person using it</h2>
+<p>They did not choose the theme, the brand or the sales target. heyrav will not help shut them out, trick them or make them ill.</p>
+<p><strong>The other view:</strong> a business decides what goes on its own site. <strong>What this costs us:</strong> some brands will go elsewhere.</p>
+
+<h2>2. Working is not enough</h2>
+<p>People get through bad software because they need what is inside it. That is not proof the design is good. When nobody cared, people can tell.</p>
+<p><strong>The other view:</strong> if people can finish the task, ship it. <strong>What this costs us:</strong> more time on things that already work.</p>
+
+<h2>3. We give you the foundation. What you build is yours.</h2>
+<p>Change the colours, type, spacing and motion. Build your own components and screens. If nobody can tell a product came from heyrav, and every detail was cared for, that is the best result we can have.</p>
+<p><strong>The other view:</strong> a system's products should be recognisable anywhere. <strong>What this costs us:</strong> credit.</p>
+
+<h2>4. Add anything, but follow the guidelines</h2>
+<p>New parts are welcome when they follow the same guidelines as the rest. Twenty good components that each go their own way are not a system.</p>
+<p><strong>The other view:</strong> let each team move at its own speed. <strong>What this costs you:</strong> agreeing on your guidelines before you add to them.</p>
+
+<h2>5. Spend our time to save yours</h2>
+<p>We do the slow work once: the hover, the shadow, the small moment that makes someone smile. Then every theme has it, and both people and AI agents can build with it.</p>
+<p><strong>The other view:</strong> ship the basics and let teams finish the rest. <strong>What this costs us:</strong> heyrav grows slowly.</p>
+
+<h2>Where we draw the line</h2>
+<p>These come from the first principle, and a brand cannot opt out of them. The <a class="link" href="../theming/">theme compiler</a> does not check all of them yet, so the last column says what it does today.</p>
+<table class="d-tbl d-tbl-wrap"><thead><tr><th>We refuse</th><th>Instead</th><th>Checked today</th></tr></thead><tbody>
+<tr><td>Text many people cannot read</td><td>Use the closest colour that reads. Keep the pale one for decoration.</td><td>Yes, for the main text colours</td></tr>
+<tr><td>Error messages too faint to notice</td><td>Adjust the error colour until it reads on its background.</td><td>Not yet</td></tr>
+<tr><td>No visible focus ring</td><td>Restyle it to suit the brand, as long as it is easy to see.</td><td>Not yet</td></tr>
+<tr><td>Motion that ignores a request for less</td><td>Show the end state in one frame.</td><td>Built into heyrav's own motion, not checked in yours</td></tr>
+<tr><td>Anything hidden or worded to trick people</td><td>Make leaving as easy to find as joining.</td><td>No. A tool cannot judge intent, so this one is a promise.</td></tr>
+</tbody></table>
+<p>Everything else is your choice. For the look heyrav ships with, see <a class="link" href="../studio/">How Studio looks</a>.</p>
+</page>
+
+<page slug="studio" title="How Studio looks" lede="Studio is the look heyrav ships with. These guidelines keep it consistent. A theme or a world can go its own way on any of the visual ones." keywords="studio default look style neutral stepped flat calm">
 <h2>1. Neutral first, colour only where it means something</h2>
 <p>The whole interface is a single grey ramp. Colour appears only where it carries meaning: the accent on the one action that matters, text selection, and status colours where a form genuinely needs to say ok, careful or wrong. If colour does not carry information, it is noise.</p>
 <h2>2. One of everything</h2>
@@ -84,6 +120,7 @@
 <p>Contrast ratios are computed, lightness steps are measured in L*, webfonts are proven with width probes, and every colour in the system lists its ratio. Decisions here cite a number or a bench, not taste alone.</p>
 <h2>6. Calm motion, always optional</h2>
 <p>Motion settles (<code>--ease-out</code>), plays once on entry, and has a reduced-motion branch that removes it without removing meaning. Loading and layout responses still happen - they just happen in one frame.</p>
+<p>What holds in every theme is on the <a class="link" href="../principles/">Principles</a> page.</p>
 </page>
 
 <page slug="usage" title="Using the system" lede="Link one stylesheet or install the package, then use the classes. Every version stays at its own address, so nothing changes until you upgrade." keywords="install setup getting started tokens json css cdn npm package version semver upgrade changelog">

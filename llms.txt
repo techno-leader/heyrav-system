@@ -16,12 +16,13 @@ Read DESIGN.md first. It gives every token its job and every component its rules
 - [Introduction](https://system.heyrav.in/)
 - [Worlds](https://system.heyrav.in/worlds/): One set of components, many worlds. A world re-tunes type, colour, shape, depth, motion and texture through tokens, so the same markup becomes an 8-bit platformer, a paper garden, a polar night, a sunken ruin or a kolam at a threshold - in one click, the way light and dark switch.
 - [Assets](https://system.heyrav.in/world-assets/): The props a world carries with it: characters, plants, blocks, things to find. They come and go with the world, so this page shows the set of the world you are in - switch worlds to see another.
-- [Principles](https://system.heyrav.in/principles/): Six rules every decision in the system has been tested against. When two options both look fine, these decide.
+- [Principles](https://system.heyrav.in/principles/): Five principles behind every decision in heyrav, in order. When two pull against each other, the higher one wins.
 - [Using the system](https://system.heyrav.in/usage/): Link one stylesheet or install the package, then use the classes. Every version stays at its own address, so nothing changes until you upgrade.
 - [Theming](https://system.heyrav.in/theming/): A product makes the system its own with one JSON file: an accent, a density, a radius, its fonts and greys. A small compiler turns it into CSS, and refuses anything that would break contrast or reach inside a component.
 
 ## Foundations
 
+- [How Studio looks](https://system.heyrav.in/studio/): Studio is the look heyrav ships with. These guidelines keep it consistent. A theme or a world can go its own way on any of the visual ones.
 - [Brand](https://system.heyrav.in/brand/): Two marks: the swash lockup for signing things off, the master D for holding things. Pure black artwork - it dims, it never recolours.
 - [Colour](https://system.heyrav.in/colour/): One neutral ramp carries the whole interface. Every text grey is measured against paper, and each dark value mirrors its light ratio step for step.
 - [Typography](https://system.heyrav.in/typography/): Onest carries display and body alike. Redaction 35 italic is the accent - on single words, never a whole block. Mono is for labels and numbers.
